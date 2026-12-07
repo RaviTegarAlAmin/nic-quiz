@@ -1,0 +1,9 @@
+{
+    "permissions": {
+        "ask": [
+            "mcp__laravel-boost__database-query",
+            "mcp__laravel-boost__database-schema",
+            "mcp__laravel-boost__tinker"
+        ]
+    }
+}
