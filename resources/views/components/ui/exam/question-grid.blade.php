@@ -93,7 +93,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 border-b-line-thin border-ink bg-head px-4 py-3">
         <{{ $headingTag }} id="{{ $headingId }}" class="m-0 text-lg font-bold leading-tight [font-stretch:85%]">{{ $title }}</{{ $headingTag }}>
         @if ($total !== null)
-            <span class="text-[13px] font-semibold text-ink-2 [font-stretch:85%]">
+            <span class="text-meta font-semibold text-ink-2 [font-stretch:85%]">
                 <span aria-hidden="true">{{ $answered }}/{{ $total }}</span>
                 <span class="sr-only">{{ $answered }} dari {{ $total }} soal dijawab</span>
             </span>
@@ -120,7 +120,7 @@
     </ol>
 
     @if ($legend)
-        <ul class="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 border-t border-rule px-4 pb-3.5 pt-2.5 text-[13px]">
+        <ul class="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 border-t border-rule px-4 pb-3.5 pt-2.5 text-meta">
             <li class="flex items-center gap-2">
                 <span aria-hidden="true" class="{{ $swatchClass }} border-indigo bg-tint-2 text-indigo-text before:absolute before:inset-x-[2px] before:bottom-[2px] before:h-[2px] before:rounded-full before:bg-current before:content-['']"></span>
                 Dijawab @if (is_numeric($answered))<b class="{{ $countClass }}">{{ $answered }}</b>@endif

@@ -75,7 +75,7 @@
             <a href="{{ route('student.dashboard') }}"
                 class="flex items-center gap-2 whitespace-nowrap rounded-ui text-lg font-bold no-underline [font-stretch:85%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">
                 <span aria-hidden="true"
-                    class="grid size-7 place-items-center rounded-[5px] border-line-thin border-ink bg-indigo text-[15px] text-white shadow-[2px_2px_0_var(--ink)]">N</span>
+                    class="grid size-7 place-items-center rounded-[5px] border-line-thin border-ink bg-indigo text-body text-white shadow-[2px_2px_0_var(--ink)]">N</span>
                 NIC-Quiz
             </a>
 
@@ -108,11 +108,11 @@
                         <span class="hidden sm:block">
                             <span class="block text-sm font-semibold leading-tight">{{ $studentName }}</span>
                             @if ($classroomName)
-                                <span class="block text-[12.5px] text-ink-2">Kelas {{ $classroomName }}</span>
+                                <span class="block text-caption text-ink-2">Kelas {{ $classroomName }}</span>
                             @endif
                         </span>
                         <span aria-hidden="true"
-                            class="grid size-[34px] shrink-0 place-items-center rounded-full border-line-thin border-ink bg-tint text-[13px] font-bold text-indigo-text">{{ $initials }}</span>
+                            class="grid size-[34px] shrink-0 place-items-center rounded-full border-line-thin border-ink bg-tint text-meta font-bold text-indigo-text">{{ $initials }}</span>
                         <span class="sr-only">Buka menu profil</span>
                     </button>
 
@@ -121,7 +121,7 @@
                         <div class="border-b-line-thin border-ink bg-head px-4 py-3 sm:hidden">
                             <span class="block text-sm font-semibold">{{ $studentName }}</span>
                             @if ($classroomName)
-                                <span class="block text-[12.5px] text-ink-2">Kelas {{ $classroomName }}</span>
+                                <span class="block text-caption text-ink-2">Kelas {{ $classroomName }}</span>
                             @endif
                         </div>
                         <a href="{{ route('user.profile') }}"

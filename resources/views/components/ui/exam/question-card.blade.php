@@ -68,8 +68,8 @@
     <div @class(['grid gap-3.5 px-3.5 pb-4 pt-4 sm:px-[22px] sm:pb-[22px]', 'sm:pt-5' => ! $isEssay, 'sm:pt-[18px]' => $isEssay])>
         <div id="{{ $questionId }}" @class([
             'max-w-[66ch] leading-normal [&_p]:m-0 [&_p+p]:mt-2',
-            'text-[17px] sm:text-[19px]' => ! $isEssay,
-            'text-[17px]' => $isEssay,
+            'text-lead sm:text-question' => ! $isEssay,
+            'text-lead' => $isEssay,
         ])>{{ $question }}</div>
 
         @if ($isEssay)

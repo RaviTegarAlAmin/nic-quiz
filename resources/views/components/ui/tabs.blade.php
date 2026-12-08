@@ -57,8 +57,8 @@
         : ['min-w-0 overflow-hidden rounded-ui border-line-thin border-ink bg-sheet', $block ? 'flex w-full' : 'inline-flex'];
 
     $tabBase = $isLine
-        ? '-mb-[1.5px] flex h-11 items-center gap-[7px] whitespace-nowrap border-b-[3px] border-transparent px-3 text-[14.5px] font-semibold text-ink-2 hover:bg-head hover:text-ink aria-selected:border-indigo aria-selected:text-indigo-text aria-selected:hover:bg-transparent'
-        : 'flex items-center gap-1.5 whitespace-nowrap border-l-line-thin border-ink px-[11px] py-[5px] text-[13.5px] font-semibold text-ink first:border-l-0 hover:bg-head aria-selected:bg-tint aria-selected:text-indigo-text aria-selected:hover:bg-tint';
+        ? '-mb-[1.5px] flex h-11 items-center gap-[7px] whitespace-nowrap border-b-[3px] border-transparent px-3 text-control font-semibold text-ink-2 hover:bg-head hover:text-ink aria-selected:border-indigo aria-selected:text-indigo-text aria-selected:hover:bg-transparent'
+        : 'flex items-center gap-1.5 whitespace-nowrap border-l-line-thin border-ink px-[11px] py-[5px] text-small font-semibold text-ink first:border-l-0 hover:bg-head aria-selected:bg-tint aria-selected:text-indigo-text aria-selected:hover:bg-tint';
 
     $tabClasses = [
         'relative m-0 cursor-pointer select-none bg-transparent leading-snug',

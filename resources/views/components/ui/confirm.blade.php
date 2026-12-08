@@ -54,7 +54,7 @@
     {{ $attributes }}>
     <div class="flex items-start gap-3 rounded-ui border-line-thin px-3 py-3 {{ $toneStyle['box'] }}">
         <x-ui.icon :name="$toneStyle['icon']" size="md" :label="$toneStyle['word']" class="mt-0.5 {{ $toneStyle['iconClass'] }}" />
-        <div class="m-0 min-w-0 text-[14.5px] text-ink">{{ $slot }}</div>
+        <div class="m-0 min-w-0 text-control text-ink">{{ $slot }}</div>
     </div>
 
     <x-slot:footer>

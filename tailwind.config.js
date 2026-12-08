@@ -17,6 +17,23 @@ export default {
                 ui: ['"Instrument Sans Variable"', '"Instrument Sans"', '"Segoe UI"', 'system-ui', '-apple-system', '"Helvetica Neue"', 'Arial', 'sans-serif'],
             },
 
+            // B2 Tinta type scale (docs/mockups/option-b2-tinta.html). Size only: line height comes
+            // from the page (1.5) or a leading-* class, as with the mockup. Tailwind's own sm, lg, xl
+            // and 2xl stay in use for 14, 18, 20 and 24px.
+            fontSize: {
+                caption: '12.5px', // tags, table heads, meta under a name
+                meta: '13px', // help text, small labels, card footers
+                small: '13.5px', // small buttons, alerts, pagination
+                control: '14.5px', // buttons, tabs
+                body: '15px', // body text, inputs
+                lead: '17px', // answer options, scores
+                question: '19px', // question text
+                title: '28px', // page title
+                display: '40px', // countdown
+                figure: '46px', // stat numbers
+                clock: '52px', // exam timer
+            },
+
             // B2 Tinta tokens, values live in resources/css/tokens.css.
             borderWidth: {
                 line: 'var(--line-width)',

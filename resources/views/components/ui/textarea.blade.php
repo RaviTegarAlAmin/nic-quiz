@@ -55,7 +55,7 @@
             'aria-describedby' => $describedBy !== '' ? $describedBy : null,
         ])
         ->class([
-            'block min-h-32 w-full min-w-0 resize-y rounded-ui border-line-thin bg-sheet px-3.5 py-3 text-[15.5px] leading-relaxed text-ink',
+            'block min-h-32 w-full min-w-0 resize-y rounded-ui border-line-thin bg-sheet px-3.5 py-3 text-body leading-relaxed text-ink',
             'placeholder:text-idle',
             'disabled:cursor-not-allowed disabled:resize-none disabled:border-rule disabled:bg-ground disabled:text-ink-2',
             $stateClasses,

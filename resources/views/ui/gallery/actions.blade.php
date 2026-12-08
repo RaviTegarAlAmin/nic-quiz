@@ -24,8 +24,8 @@
         'menu', 'ellipsis-vertical', 'eye', 'eye-off', 'settings', 'log-out', 'inbox', 'book', 'loader-circle',
     ];
 
-    $labelClass = 'text-[13px] font-semibold text-ink-2 [font-stretch:85%]';
-    $codeClass = 'm-0 whitespace-pre-wrap break-words rounded-ui border-line-thin border-rule bg-head px-3 py-2 text-[13px] leading-relaxed';
+    $labelClass = 'text-meta font-semibold text-ink-2 [font-stretch:85%]';
+    $codeClass = 'm-0 whitespace-pre-wrap break-words rounded-ui border-line-thin border-rule bg-head px-3 py-2 text-meta leading-relaxed';
 @endphp
 
 <section id="{{ $sectionId }}" aria-labelledby="{{ $sectionId }}-judul" class="grid scroll-mt-20 gap-4">
@@ -188,7 +188,7 @@
                         <div class="flex items-center justify-between gap-3 rounded-ui border-line-thin border-ink px-3 py-2">
                             <div class="min-w-0 leading-tight">
                                 <span class="block truncate font-semibold">Rani Saputri</span>
-                                <span class="block text-[13px] text-ink-2">VIII B, NIS 2024081210</span>
+                                <span class="block text-meta text-ink-2">VIII B, NIS 2024081210</span>
                             </div>
                             <div class="flex shrink-0 gap-1.5">
                                 <x-ui.icon-button icon="pencil" label="Sunting Rani Saputri" />
@@ -262,7 +262,7 @@
                     @foreach ($iconNames as $iconName)
                         <li class="flex min-w-0 items-center gap-2 py-1">
                             <x-ui.icon :name="$iconName" />
-                            <span class="truncate text-[12.5px] text-ink-2">{{ $iconName }}</span>
+                            <span class="truncate text-caption text-ink-2">{{ $iconName }}</span>
                         </li>
                     @endforeach
                 </ul>

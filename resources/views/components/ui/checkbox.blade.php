@@ -72,7 +72,7 @@
     @if ($hasText)
         <x-ui.field :for="$checkboxId" :help="$help" :error="$errorMessages">
             @if (filled($label))
-                <label for="{{ $checkboxId }}" class="cursor-pointer text-[15px] leading-snug text-ink group-has-[:disabled]/check:cursor-not-allowed group-has-[:disabled]/check:text-ink-2">
+                <label for="{{ $checkboxId }}" class="cursor-pointer text-body leading-snug text-ink group-has-[:disabled]/check:cursor-not-allowed group-has-[:disabled]/check:text-ink-2">
                     {{ $label }}
                     @if ($required)<span class="text-ink-2">(wajib)</span>@endif
                 </label>

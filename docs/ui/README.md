@@ -32,6 +32,38 @@ Commit only `docs/ui/gallery.png` (1440).
 | `resources/css/tokens.css`, `tailwind.config.js` | B2 tokens (CSS variables and Tailwind theme values) |
 | `tests/Feature/UiGalleryTest.php` | Render test that writes the HTML file |
 
+### Type scale
+
+Use the named sizes, never `text-[13px]`. B2 steps (`tailwind.config.js` `fontSize`, size only,
+line height from the page or a `leading-*` class) plus Tailwind's own `sm`, `lg`, `xl`, `2xl`:
+
+| Class | px | For |
+| --- | --- | --- |
+| `text-caption` | 12.5 | tags, table heads, meta under a name |
+| `text-meta` | 13 | help text, small labels, card footers |
+| `text-small` | 13.5 | small buttons, alerts, pagination |
+| `text-sm` | 14 | field labels, table cells |
+| `text-control` | 14.5 | buttons, tabs |
+| `text-body` | 15 | body text, inputs |
+| `text-lead` | 17 | answer options, scores |
+| `text-lg` | 18 | card titles |
+| `text-question` | 19 | question text |
+| `text-xl` | 20 | dialog titles |
+| `text-2xl` | 24 | section titles |
+| `text-title` | 28 | page title |
+| `text-display` | 40 | countdown |
+| `text-figure` | 46 | stat numbers |
+| `text-clock` | 52 | exam timer |
+
+### Text contrast
+
+Every B2 text colour (`ink`, `ink-2`, `indigo-text`, `ok`, `warn`, `bad`, `idle`, and white on the
+fills) is at least 4.5:1 on every B2 surface (`sheet`, `ground`, `head`, `tint`, `tint-2`, the
+status backgrounds, `rule-soft`); the lowest is `bad` on `tint-2`, 4.50. `indigo` (#6546E0) is for
+fills, borders and icons only: as text it is 4.28:1 on `tint-2`, so text in indigo uses
+`indigo-text`. Disabled controls use `ink-2` or `idle`, which also pass; loading tables and
+pagination dim to 50% opacity while busy.
+
 ### Student layout
 
 `<x-layouts.student title="Ujian" active="ujian">...</x-layouts.student>`

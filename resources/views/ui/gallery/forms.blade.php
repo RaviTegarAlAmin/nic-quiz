@@ -7,7 +7,7 @@
     $subjects = [
         'mtk' => 'Matematika', 'ipa' => 'IPA', 'ips' => 'IPS', 'bindo' => 'Bahasa Indonesia', 'bing' => 'Bahasa Inggris',
     ];
-    $stateLabelClasses = 'm-0 text-[12.5px] text-ink-2';
+    $stateLabelClasses = 'm-0 text-caption text-ink-2';
 @endphp
 
 <section id="{{ $sectionId }}" aria-labelledby="{{ $sectionId }}-judul" class="grid scroll-mt-20 gap-4">
@@ -49,7 +49,7 @@
             <div class="grid content-start gap-1.5" x-data="{ nilai: 78 }">
                 <p class="{{ $stateLabelClasses }}">Dengan Alpine (x-model)</p>
                 <x-ui.input id="g-kkm" type="number" min="0" max="100" label="KKM" x-model.number="nilai" help="Nilai minimal untuk tuntas." />
-                <p class="m-0 text-[13px] text-ink-2" aria-live="polite">Siswa tuntas jika nilainya <span class="font-semibold text-ink" x-text="nilai">78</span> atau lebih.</p>
+                <p class="m-0 text-meta text-ink-2" aria-live="polite">Siswa tuntas jika nilainya <span class="font-semibold text-ink" x-text="nilai">78</span> atau lebih.</p>
             </div>
         </div>
     </x-ui.card>
@@ -60,7 +60,7 @@
                 <div class="grid content-start gap-1.5" x-data="{ jawaban: 'Karena 2x + 5 = 17, maka 2x = 12, jadi x = 6.' }">
                     <p class="{{ $stateLabelClasses }}">Biasa, dengan penghitung huruf (Alpine)</p>
                     <x-ui.textarea id="g-esai" label="Jawaban esai soal 27" x-model="jawaban" rows="4" maxlength="1000" help="Tulis langkah pengerjaannya, bukan hanya hasil akhir." />
-                    <p class="m-0 text-right text-[13px] text-ink-2"><span x-text="jawaban.length">44</span> dari 1000 karakter</p>
+                    <p class="m-0 text-right text-meta text-ink-2"><span x-text="jawaban.length">44</span> dari 1000 karakter</p>
                 </div>
                 <div class="grid content-start gap-1.5">
                     <p class="{{ $stateLabelClasses }}">Fokus</p>

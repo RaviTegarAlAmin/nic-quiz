@@ -48,7 +48,7 @@
     ];
 
     $pagerUrl = '#'.$sectionId.'-hal-{page}';
-    $labelClass = 'm-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]';
+    $labelClass = 'm-0 text-meta font-semibold text-ink-2 [font-stretch:85%]';
 @endphp
 
 <section id="{{ $sectionId }}" aria-labelledby="{{ $sectionId }}-judul" class="grid scroll-mt-20 gap-4">
@@ -73,7 +73,7 @@
                             <x-ui.tag code>{{ $exam['code'] }}</x-ui.tag>
                             <span class="min-w-0">
                                 <span class="block font-semibold leading-snug">{{ $exam['title'] }}</span>
-                                <span class="block text-[13px] text-ink-2">{{ $exam['detail'] }}</span>
+                                <span class="block text-meta text-ink-2">{{ $exam['detail'] }}</span>
                             </span>
                         </li>
                     @endforeach
@@ -87,7 +87,7 @@
                 <p x-show="selected === 'mapel'" class="m-0 text-sm">Enam mata pelajaran: IPA, Bahasa Indonesia, Bahasa Inggris, Matematika, IPS, dan PPKn.</p>
                 <p x-show="selected === 'remedial'" class="m-0 text-sm">UH Bab 2: Persamaan Linear, nilai 64,5. Remedial Kamis, 10 Des, 13.00.</p>
             </x-ui.tabs>
-            <p class="mb-0 mt-3 text-[13px] text-ink-2">Panah kiri dan kanan berpindah tab, Home dan End ke ujung. Tab "Arsip" nonaktif dan dilewati.</p>
+            <p class="mb-0 mt-3 text-meta text-ink-2">Panah kiri dan kanan berpindah tab, Home dan End ke ujung. Tab "Arsip" nonaktif dan dilewati.</p>
         </x-ui.card>
     </div>
 
@@ -151,7 +151,7 @@
             </x-slot:head>
             @foreach ($studentRows as $row)
                 <tr @if ($row['selected']) data-selected @endif @if ($row['preview']) data-preview="{{ $row['preview'] }}" @endif>
-                    <td class="w-44 text-[12.5px] font-semibold text-ink-2">{{ $row['state'] }}</td>
+                    <td class="w-44 text-caption font-semibold text-ink-2">{{ $row['state'] }}</td>
                     <td><x-ui.checkbox :id="$sectionId.'-pilih-'.$row['nis']" :checked="$row['selected']" :aria-label="'Pilih '.$row['name']" /></td>
                     <th scope="row" class="whitespace-nowrap">{{ $row['name'] }}</th>
                     <td>{{ $row['nis'] }}</td>
@@ -241,7 +241,7 @@
                     <x-ui.link-button :href="'#'.$sectionId" size="sm">Lihat jadwal</x-ui.link-button>
                 </x-slot:actions>
             </x-ui.alert>
-            <p class="m-0 text-[13px] text-ink-2">Setiap status punya ikon dan kata tersembunyi untuk pembaca layar ("Kesalahan:", "Peringatan:"), jadi tidak bergantung pada warna.</p>
+            <p class="m-0 text-meta text-ink-2">Setiap status punya ikon dan kata tersembunyi untuk pembaca layar ("Kesalahan:", "Peringatan:"), jadi tidak bergantung pada warna.</p>
         </div>
     </div>
 </section>

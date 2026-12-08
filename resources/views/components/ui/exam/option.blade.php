@@ -34,7 +34,7 @@
 @endphp
 
 <label @class([
-    'group/option relative grid min-h-[54px] w-full cursor-pointer grid-cols-[36px_minmax(0,1fr)_22px] items-center gap-2.5 rounded-ui border-line-thin border-ink bg-sheet py-2 pl-[9px] pr-3.5 text-left text-base leading-snug text-ink sm:gap-3.5 sm:text-[17px]',
+    'group/option relative grid min-h-[54px] w-full cursor-pointer grid-cols-[36px_minmax(0,1fr)_22px] items-center gap-2.5 rounded-ui border-line-thin border-ink bg-sheet py-2 pl-[9px] pr-3.5 text-left text-base leading-snug text-ink sm:gap-3.5 sm:text-lead',
     'transition-colors duration-100 motion-reduce:transition-none [&:hover:not(:has(:checked,:disabled))]:bg-head',
     'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo',
     'has-[:checked]:border-indigo has-[:checked]:bg-tint has-[:checked]:shadow-[inset_0_0_0_1px_var(--indigo)]',
@@ -44,7 +44,7 @@
 ])>
     <input {{ $inputAttributes }}>
     <span @class([
-        'grid size-9 place-items-center rounded-[5px] border-line-thin border-ink text-[15px] font-bold',
+        'grid size-9 place-items-center rounded-[5px] border-line-thin border-ink text-body font-bold',
         'group-has-[:checked]/option:border-indigo group-has-[:checked]/option:bg-indigo group-has-[:checked]/option:text-white',
         'group-has-[:disabled]/option:border-rule group-has-[:disabled:checked]/option:border-ink-2 group-has-[:disabled:checked]/option:bg-ink-2',
     ])>{{ $letter }}<span class="sr-only">.</span></span>

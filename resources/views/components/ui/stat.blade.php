@@ -26,7 +26,7 @@
     'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 bg-sheet px-[18px] py-3.5 text-ink no-underline',
     'hover:bg-head focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-indigo' => $href,
 ]) }}>
-    <span class="row-span-2 text-[46px] font-bold leading-none tabular-nums [font-stretch:80%]">{{ $value }}</span>
-    <span class="self-end text-[15px] font-bold leading-tight">{{ $label }}</span>
-    <span class="self-start text-[13px] leading-snug text-ink-2">{{ $slot->isEmpty() ? $hint : $slot }}</span>
+    <span class="row-span-2 text-figure font-bold leading-none tabular-nums [font-stretch:80%]">{{ $value }}</span>
+    <span class="self-end text-body font-bold leading-tight">{{ $label }}</span>
+    <span class="self-start text-meta leading-snug text-ink-2">{{ $slot->isEmpty() ? $hint : $slot }}</span>
 </{{ $tag }}>

@@ -28,7 +28,7 @@
 @endphp
 
 <span role="status" {{ $attributes->merge(['data-state' => $state])->class([
-    'group/save inline-flex h-7 max-w-full items-center gap-[7px] whitespace-nowrap rounded border border-current px-2.5 text-[13px] font-semibold leading-none',
+    'group/save inline-flex h-7 max-w-full items-center gap-[7px] whitespace-nowrap rounded border border-current px-2.5 text-meta font-semibold leading-none',
     'data-[state=saved]:bg-ok-bg data-[state=saved]:text-ok',
     'data-[state=saving]:bg-warn-bg data-[state=saving]:text-warn',
     'data-[state=error]:bg-bad-bg data-[state=error]:text-bad',

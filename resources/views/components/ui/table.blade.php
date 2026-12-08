@@ -63,7 +63,7 @@
 ]) }}>
     <table @if ($minWidth) style="min-width: {{ $minWidth }}" @endif @class([
         'w-full border-collapse bg-sheet text-left text-sm text-ink',
-        '[&_thead_th]:whitespace-nowrap [&_thead_th]:border-b-line-thin [&_thead_th]:border-ink [&_thead_th]:bg-head [&_thead_th]:text-[12.5px] [&_thead_th]:font-semibold [&_thead_th]:text-ink-2 [&_thead_th]:[font-stretch:85%]',
+        '[&_thead_th]:whitespace-nowrap [&_thead_th]:border-b-line-thin [&_thead_th]:border-ink [&_thead_th]:bg-head [&_thead_th]:text-caption [&_thead_th]:font-semibold [&_thead_th]:text-ink-2 [&_thead_th]:[font-stretch:85%]',
         '[&_tbody_th]:font-semibold [&_tbody_th]:text-ink',
         '[&_tbody>tr>*]:border-b [&_tbody>tr>*]:border-rule [&_tbody>tr:last-child>*]:border-b-0 [&_td]:align-middle [&_th]:align-middle',
         '[&_tbody>tr:hover>*]:bg-head [&_tbody>tr[data-preview=hover]>*]:bg-head',
@@ -74,7 +74,7 @@
     ])>
         <caption @class([
             'sr-only' => ! $captionVisible,
-            'caption-top px-3.5 py-2.5 text-left text-[13px] font-semibold text-ink-2' => $captionVisible,
+            'caption-top px-3.5 py-2.5 text-left text-meta font-semibold text-ink-2' => $captionVisible,
         ])>{{ $caption }}</caption>
         @isset($head)
             <thead>

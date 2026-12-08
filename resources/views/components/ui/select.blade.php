@@ -60,7 +60,7 @@
             'aria-describedby' => $describedBy !== '' ? $describedBy : null,
         ])
         ->class([
-            'block h-10 w-full min-w-0 cursor-pointer appearance-none rounded-ui border-line-thin bg-sheet py-0 pl-3 pr-9 text-[15px] text-ink',
+            'block h-10 w-full min-w-0 cursor-pointer appearance-none rounded-ui border-line-thin bg-sheet py-0 pl-3 pr-9 text-body text-ink',
             'disabled:cursor-not-allowed disabled:border-rule disabled:bg-ground disabled:text-ink-2',
             $stateClasses,
         ]);

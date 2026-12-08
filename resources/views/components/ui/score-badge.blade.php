@@ -40,7 +40,7 @@
 
 @if ($hasScore)
     <span {{ $attributes->class([
-        'inline-flex items-center gap-1 whitespace-nowrap text-[17px] font-bold leading-none tabular-nums [font-stretch:85%]',
+        'inline-flex items-center gap-1 whitespace-nowrap text-lead font-bold leading-none tabular-nums [font-stretch:85%]',
         'text-ink' => $status === 'ok',
         'text-warn' => $status === 'warn',
         'text-bad' => $status === 'bad',

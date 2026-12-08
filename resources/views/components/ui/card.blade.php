@@ -49,7 +49,7 @@
     </div>
 
     @isset($footer)
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t-line-thin border-ink bg-head px-4 py-2.5 text-[13px] text-ink-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t-line-thin border-ink bg-head px-4 py-2.5 text-meta text-ink-2">
             {{ $footer }}
         </div>
     @endisset

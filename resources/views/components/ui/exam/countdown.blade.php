@@ -77,18 +77,18 @@
 @endphp
 
 <div {{ $attributes->merge($rootAttributes)->class(['group/countdown grid min-w-0 justify-items-start gap-2.5']) }}>
-    <span class="text-[13px] font-semibold text-ink-2 [font-stretch:85%] group-data-[ended]/countdown:hidden">{{ $label }}</span>
+    <span class="text-meta font-semibold text-ink-2 [font-stretch:85%] group-data-[ended]/countdown:hidden">{{ $label }}</span>
 
     <div role="timer" aria-label="{{ $label }} {{ $spokenTime($seconds) }}"
         @if ($isLive) x-bind:aria-label="{{ \Illuminate\Support\Js::from($label.' ') }} + {{ $spokenExpression }}" @endif
         class="flex items-start gap-1.5 group-data-[ended]/countdown:hidden">
         @foreach ($units as $unit)
             @unless ($loop->first)
-                <span aria-hidden="true" class="pt-2.5 text-[40px] font-semibold leading-none text-ink-2">:</span>
+                <span aria-hidden="true" class="pt-2.5 text-display font-semibold leading-none text-ink-2">:</span>
             @endunless
             <span aria-hidden="true" class="grid justify-items-center gap-1">
                 <span @if ($isLive) x-text="(s => String({{ $unit['expression'] }}).padStart(2, '0'))({{ $secondsExpression }})" @endif
-                    class="min-w-[1.35em] rounded-ui border-line-thin border-ink bg-sheet px-1.5 pb-1.5 pt-2 text-center text-[54px] font-bold leading-none tabular-nums [font-stretch:80%] max-sm:text-[42px] group-data-[low]/countdown:border-warn group-data-[low]/countdown:bg-warn-bg group-data-[low]/countdown:text-warn">{{ str_pad((string) $unit['value'], 2, '0', STR_PAD_LEFT) }}</span>
+                    class="min-w-[1.35em] rounded-ui border-line-thin border-ink bg-sheet px-1.5 pb-1.5 pt-2 text-center text-clock font-bold leading-none tabular-nums [font-stretch:80%] max-sm:text-display group-data-[low]/countdown:border-warn group-data-[low]/countdown:bg-warn-bg group-data-[low]/countdown:text-warn">{{ str_pad((string) $unit['value'], 2, '0', STR_PAD_LEFT) }}</span>
                 <span class="text-xs font-semibold text-ink-2">{{ $unit['name'] }}</span>
             </span>
         @endforeach

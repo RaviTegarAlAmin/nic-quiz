@@ -16,7 +16,7 @@
         ['title' => 'Kuis Norma dan Keadilan', 'subject' => 'PPKn', 'score' => 58.0, 'status' => 'bad', 'tag' => 'Tidak lulus'],
     ];
 
-    $labelClass = 'm-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]';
+    $labelClass = 'm-0 text-meta font-semibold text-ink-2 [font-stretch:85%]';
 @endphp
 
 <section id="{{ $sectionId }}" aria-labelledby="{{ $sectionId }}-judul" class="grid scroll-mt-20 gap-4">
@@ -85,7 +85,7 @@
                         <x-ui.score-badge :score="58" />
                         <x-ui.score-badge :score="null" />
                     </div>
-                    <p class="m-0 text-[13px] text-ink-2">Di bawah KKM nilai diberi ikon panah atau tanda seru, bukan hanya warna.</p>
+                    <p class="m-0 text-meta text-ink-2">Di bawah KKM nilai diberi ikon panah atau tanda seru, bukan hanya warna.</p>
                 </div>
             </x-ui.card>
 
@@ -102,7 +102,7 @@
                     </div>
                     <div class="grid gap-1.5">
                         <p class="{{ $labelClass }}">Kecil, tanpa KKM: soal terjawab</p>
-                        <div class="flex items-center gap-3 text-[13.5px] text-ink-2">
+                        <div class="flex items-center gap-3 text-small text-ink-2">
                             <x-ui.progress size="sm" :value="18" :max="28" label="Soal terjawab" class="flex-1" />
                             <span class="whitespace-nowrap">18 dari 28 terjawab</span>
                         </div>
@@ -130,7 +130,7 @@
                     <li @class(['grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 px-4 py-2.5', 'border-t border-rule' => ! $loop->first])>
                         <span class="min-w-0">
                             <span class="block font-semibold leading-snug">{{ $result['title'] }}</span>
-                            <span class="block text-[13px] text-ink-2">{{ $result['subject'] }}</span>
+                            <span class="block text-meta text-ink-2">{{ $result['subject'] }}</span>
                         </span>
                         <x-ui.score-badge :score="$result['score']" />
                         <x-ui.tag :status="$result['status']" class="justify-self-start">{{ $result['tag'] }}</x-ui.tag>
@@ -152,10 +152,10 @@
                     <x-ui.avatar name="Bagas Pratama" />
                     <span class="leading-tight">
                         <span class="block text-sm font-bold">Bagas Pratama</span>
-                        <span class="block text-[12.5px] text-ink-2">Kelas VII A</span>
+                        <span class="block text-caption text-ink-2">Kelas VII A</span>
                     </span>
                 </div>
-                <p class="m-0 text-[13px] text-ink-2">Di samping nama, avatar disembunyikan dari pembaca layar. Sendirian, avatar membawa nama.</p>
+                <p class="m-0 text-meta text-ink-2">Di samping nama, avatar disembunyikan dari pembaca layar. Sendirian, avatar membawa nama.</p>
             </div>
         </x-ui.card>
     </div>

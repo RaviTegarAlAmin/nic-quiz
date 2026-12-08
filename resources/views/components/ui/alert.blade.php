@@ -50,7 +50,7 @@
 @endphp
 
 <div {{ $attributes->merge($rootAttributes)->class([
-    'flex items-start gap-[9px] rounded-ui border-line-thin px-3 py-2.5 text-[13.5px] leading-snug',
+    'flex items-start gap-[9px] rounded-ui border-line-thin px-3 py-2.5 text-small leading-snug',
     $config['classes'],
 ]) }}>
     <x-ui.icon :name="$config['icon']" class="mt-px" />

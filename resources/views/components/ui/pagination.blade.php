@@ -85,14 +85,14 @@
 
     $formatNumber = fn (int $number): string => number_format($number, 0, ',', '.');
 
-    $itemClasses = 'grid h-8 min-w-8 place-items-center rounded-ui border-line-thin border-ink bg-sheet px-1.5 text-[13.5px] font-semibold leading-none text-ink no-underline transition-colors duration-100 ease-out motion-reduce:transition-none hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo';
+    $itemClasses = 'grid h-8 min-w-8 place-items-center rounded-ui border-line-thin border-ink bg-sheet px-1.5 text-small font-semibold leading-none text-ink no-underline transition-colors duration-100 ease-out motion-reduce:transition-none hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo';
     $currentClasses = '!bg-ink !text-sheet';
     $disabledClasses = 'cursor-not-allowed !border-rule !bg-ground !text-idle';
 @endphp
 
 @if ($hasPages || ($summary && $total !== null))
     <div {{ $attributes->merge(['aria-busy' => $loading ? 'true' : null, 'data-loading' => $loading ? true : null])->class([
-        'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[13.5px] text-ink-2',
+        'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-small text-ink-2',
         '[&:is([data-loading],.is-loading)]:cursor-wait [&:is([data-loading],.is-loading)_nav]:pointer-events-none [&:is([data-loading],.is-loading)_nav]:opacity-50',
     ]) }}>
         @if ($summary && $total !== null)

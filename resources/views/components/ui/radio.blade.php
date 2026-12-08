@@ -65,7 +65,7 @@
     @if (filled($label) || filled($help))
         <x-ui.field :for="$radioId" :help="$help">
             @if (filled($label))
-                <label for="{{ $radioId }}" class="cursor-pointer text-[15px] leading-snug text-ink group-has-[:disabled]/radio:cursor-not-allowed group-has-[:disabled]/radio:text-ink-2">{{ $label }}</label>
+                <label for="{{ $radioId }}" class="cursor-pointer text-body leading-snug text-ink group-has-[:disabled]/radio:cursor-not-allowed group-has-[:disabled]/radio:text-ink-2">{{ $label }}</label>
             @endif
         </x-ui.field>
     @endif

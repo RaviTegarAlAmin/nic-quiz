@@ -22,7 +22,7 @@
     <div class="grid gap-8">
         <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
             <div class="grid gap-2">
-                <h1 class="m-0 text-[28px] font-bold leading-tight [font-stretch:85%]">Galeri komponen</h1>
+                <h1 class="m-0 text-title font-bold leading-tight [font-stretch:85%]">Galeri komponen</h1>
                 <p class="m-0 max-w-[70ch] text-ink-2">
                     Semua komponen B2 Tinta dalam setiap keadaannya, dengan isi aplikasi sendiri. Halaman ini hanya
                     untuk pengembang dan dibandingkan dengan mockup <code>docs/mockups/option-b2-tinta.html</code>.

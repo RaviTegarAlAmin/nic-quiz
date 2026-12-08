@@ -23,10 +23,10 @@
 @endphp
 
 @if ($code)
-    <span {{ $attributes->class('inline-grid h-[26px] min-w-[42px] place-items-center whitespace-nowrap rounded border-line-thin border-ink bg-sheet px-1.5 text-[13px] font-bold leading-none tracking-[.03em] text-ink [font-stretch:80%]') }}>{{ $slot }}</span>
+    <span {{ $attributes->class('inline-grid h-[26px] min-w-[42px] place-items-center whitespace-nowrap rounded border-line-thin border-ink bg-sheet px-1.5 text-meta font-bold leading-none tracking-[.03em] text-ink [font-stretch:80%]') }}>{{ $slot }}</span>
 @else
     <span {{ $attributes->class([
-        'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded border border-current px-2 text-[12.5px] font-semibold leading-none',
+        'inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded border border-current px-2 text-caption font-semibold leading-none',
         "before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-['']",
         $statusClasses[$status] ?? $statusClasses['none'],
     ]) }}>{{ $slot }}</span>

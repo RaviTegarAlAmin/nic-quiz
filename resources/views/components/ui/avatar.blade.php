@@ -23,9 +23,9 @@
         ->implode('');
 
     $sizeClasses = [
-        'sm' => 'size-7 text-[11.5px]',
-        'md' => 'size-[34px] text-[13px]',
-        'lg' => 'size-11 text-[15px]',
+        'sm' => 'size-7 text-caption',
+        'md' => 'size-[34px] text-meta',
+        'lg' => 'size-11 text-body',
     ];
 @endphp
 

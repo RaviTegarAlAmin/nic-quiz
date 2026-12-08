@@ -26,7 +26,7 @@
     $unansweredCount = $totalQuestions - $answeredCount;
     $essayWordCount = count(preg_split('/\s+/u', trim($essayAnswer)));
 
-    $labelClass = 'm-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]';
+    $labelClass = 'm-0 text-meta font-semibold text-ink-2 [font-stretch:85%]';
     $navClass = 'ml-auto flex gap-2.5 max-sm:ml-0 max-sm:w-full max-sm:[&>*]:flex-1';
 @endphp
 
@@ -41,9 +41,9 @@
         <div class="flex flex-wrap items-center gap-x-[18px] gap-y-2 border-b-line border-ink px-3 py-2.5 md:min-h-[60px] md:px-5">
             <div class="flex min-w-0 items-center gap-2.5">
                 <x-ui.tag code>MTK</x-ui.tag>
-                <h3 class="m-0 text-[17px] font-bold leading-tight [font-stretch:85%] md:truncate md:text-[19px]">UH Bab 3: Teorema Pythagoras</h3>
+                <h3 class="m-0 text-lead font-bold leading-tight [font-stretch:85%] md:truncate md:text-question">UH Bab 3: Teorema Pythagoras</h3>
             </div>
-            <span class="whitespace-nowrap text-[13.5px] text-ink-2 max-md:hidden">Bu Sri Wahyuni, VIII B</span>
+            <span class="whitespace-nowrap text-small text-ink-2 max-md:hidden">Bu Sri Wahyuni, VIII B</span>
             <x-ui.exam.autosave-badge state="saved" time="09.41" class="md:ml-auto" />
             <x-ui.avatar name="Rani Saputri" class="max-md:ml-auto" />
         </div>
@@ -70,7 +70,7 @@
                     </x-slot:footer>
                 </x-ui.exam.question-card>
 
-                <div class="flex items-center gap-3 px-0.5 text-[13.5px] text-ink-2">
+                <div class="flex items-center gap-3 px-0.5 text-small text-ink-2">
                     <span class="whitespace-nowrap">{{ $answeredCount }} dari {{ $totalQuestions }} soal terjawab</span>
                     <x-ui.progress size="sm" :value="$answeredCount" :max="$totalQuestions" label="Soal terjawab" :value-text="$answeredCount.' dari '.$totalQuestions.' soal terjawab'" />
                 </div>
@@ -96,7 +96,7 @@
                     </x-slot:actions>
 
                     <x-ui.textarea id="jawaban-27" name="jawaban-27" label="Jawaban soal 27" hide-label>{{ $essayAnswer }}</x-ui.textarea>
-                    <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] text-ink-2">
+                    <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-meta text-ink-2">
                         <span>{{ $essayWordCount }} kata</span>
                         <span>Jawaban esai diperiksa dan dinilai oleh guru.</span>
                     </div>
@@ -111,7 +111,7 @@
                     </x-slot:actions>
 
                     <x-ui.textarea id="jawaban-28" name="jawaban-28" label="Jawaban soal 28" hide-label placeholder="Tulis jawabanmu di sini." />
-                    <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] text-ink-2">
+                    <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-meta text-ink-2">
                         <span>0 kata</span>
                         <span>Terhitung dijawab setelah ada isinya.</span>
                     </div>
@@ -137,7 +137,7 @@
 
     {{-- Other states --}}
     <div class="grid items-start gap-4 lg:grid-cols-2">
-        <x-ui.card :id="$sectionId.'-waktu-keadaan'" title="Sisa waktu" variant="box">
+        <x-ui.card :id="$sectionId.'-waktu-keadaan'" title="Sisa waktu">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid content-start gap-1.5">
                     <p class="{{ $labelClass }}">Hampir habis (4 menit)</p>
@@ -150,7 +150,7 @@
             </div>
         </x-ui.card>
 
-        <x-ui.card :id="$sectionId.'-hitung-mundur'" title="Hitung mundur" variant="box">
+        <x-ui.card :id="$sectionId.'-hitung-mundur'" title="Hitung mundur">
             <div class="grid gap-4">
                 <div class="grid gap-1.5">
                     <p class="{{ $labelClass }}">Berjalan (detik berkurang sendiri)</p>
@@ -175,7 +175,7 @@
             </div>
         </x-ui.card>
 
-        <x-ui.card :id="$sectionId.'-simpan'" title="Status simpan" variant="box">
+        <x-ui.card :id="$sectionId.'-simpan'" title="Status simpan">
             <div class="flex flex-wrap items-center gap-3">
                 <x-ui.exam.autosave-badge state="saved" time="09.41" />
                 <x-ui.exam.autosave-badge state="saving" />
@@ -183,7 +183,7 @@
             </div>
         </x-ui.card>
 
-        <x-ui.card :id="$sectionId.'-pilihan'" title="Pilihan jawaban" variant="box">
+        <x-ui.card :id="$sectionId.'-pilihan'" title="Pilihan jawaban">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div role="radiogroup" aria-label="Contoh keadaan pilihan" class="grid content-start gap-2.5">
                     <p class="{{ $labelClass }}">Biasa, disorot, fokus, dipilih</p>
@@ -202,7 +202,7 @@
         </x-ui.card>
     </div>
 
-    <x-ui.card :id="$sectionId.'-kirim'" title="Kirim ujian" variant="box">
+    <x-ui.card :id="$sectionId.'-kirim'" title="Kirim ujian">
         <div class="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div class="grid content-start gap-1.5">
                 <p class="{{ $labelClass }}">Semua soal dijawab</p>

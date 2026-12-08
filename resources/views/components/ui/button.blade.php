@@ -36,9 +36,9 @@
     $isLink = $href !== null;
 
     $sizeClass = match ($size) {
-        'sm' => 'h-8 px-[11px] text-[13.5px]',
+        'sm' => 'h-8 px-[11px] text-small',
         'lg' => 'h-[46px] px-5 text-base',
-        default => 'h-[38px] px-3.5 text-[14.5px]',
+        default => 'h-[38px] px-3.5 text-control',
     };
 
     $variantClass = match ($variant) {

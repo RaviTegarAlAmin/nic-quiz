@@ -29,12 +29,23 @@
         ],
     ];
 
+    // B2 type scale (tailwind.config.js fontSize); text-sm, text-lg, text-xl and text-2xl are Tailwind's own steps.
     $typeScale = [
-        ['label' => 'Judul halaman, 28', 'class' => 'text-[28px] font-bold leading-tight [font-stretch:85%]', 'sample' => 'Selamat pagi, Rani'],
-        ['label' => 'Judul kartu, 18', 'class' => 'text-lg font-bold leading-tight [font-stretch:85%]', 'sample' => 'Ujian yang sedang dibuka'],
-        ['label' => 'Teks, 15', 'class' => 'text-[15px]', 'sample' => 'Matematika: Persamaan Linear Satu Variabel, kelas VIII B.'],
-        ['label' => 'Label, 13', 'class' => 'text-[13px] font-semibold text-ink-2 [font-stretch:85%]', 'sample' => 'Batas pengerjaan'],
-        ['label' => 'Angka, tabular', 'class' => 'text-[40px] font-bold leading-none [font-stretch:80%]', 'sample' => '01:45:09'],
+        ['label' => 'text-clock, 52: jam ujian', 'class' => 'text-clock font-bold leading-none [font-stretch:80%]', 'sample' => '01:12:40'],
+        ['label' => 'text-figure, 46: angka ringkas', 'class' => 'text-figure font-bold leading-none [font-stretch:80%]', 'sample' => '79,7'],
+        ['label' => 'text-display, 40: hitung mundur', 'class' => 'text-display font-bold leading-none [font-stretch:80%]', 'sample' => '01:45:09'],
+        ['label' => 'text-title, 28: judul halaman', 'class' => 'text-title font-bold leading-tight [font-stretch:85%]', 'sample' => 'Selamat pagi, Rani'],
+        ['label' => 'text-2xl, 24: judul bagian', 'class' => 'text-2xl font-bold leading-tight [font-stretch:85%]', 'sample' => 'Ujian aktif'],
+        ['label' => 'text-xl, 20: judul dialog', 'class' => 'text-xl font-bold leading-tight [font-stretch:85%]', 'sample' => 'Akhiri ujian sekarang?'],
+        ['label' => 'text-question, 19: teks soal', 'class' => 'text-question leading-snug', 'sample' => 'Panjang sisi miringnya adalah ...'],
+        ['label' => 'text-lg, 18: judul kartu', 'class' => 'text-lg font-bold leading-tight [font-stretch:85%]', 'sample' => 'Ujian yang sedang dibuka'],
+        ['label' => 'text-lead, 17: pilihan jawaban, nilai', 'class' => 'text-lead leading-snug', 'sample' => '10 cm'],
+        ['label' => 'text-body, 15: teks dan isian', 'class' => 'text-body', 'sample' => 'Matematika: Persamaan Linear, kelas VIII B.'],
+        ['label' => 'text-control, 14.5: tombol, tab', 'class' => 'text-control font-semibold', 'sample' => 'Mulai Ujian'],
+        ['label' => 'text-sm, 14: label isian, isi tabel', 'class' => 'text-sm font-semibold', 'sample' => 'Nama lengkap'],
+        ['label' => 'text-small, 13.5: tombol kecil, pesan', 'class' => 'text-small', 'sample' => 'Menampilkan 1-10 dari 34 siswa'],
+        ['label' => 'text-meta, 13: bantuan, label kecil', 'class' => 'text-meta font-semibold text-ink-2 [font-stretch:85%]', 'sample' => 'Batas pengerjaan'],
+        ['label' => 'text-caption, 12.5: tag, kepala tabel', 'class' => 'text-caption text-ink-2', 'sample' => 'Kelas VIII B'],
     ];
 @endphp
 
@@ -44,40 +55,28 @@
         <p class="m-0 max-w-[70ch] text-ink-2">Token warna, huruf, garis tinta, dan bagian tata letak siswa.</p>
     </div>
 
-    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div class="overflow-hidden rounded-ui border-line border-ink bg-sheet shadow-offset">
-            <h3 class="m-0 border-b-line-thin border-ink bg-head px-4 py-3 text-lg font-bold [font-stretch:85%]">Warna</h3>
-            <div class="grid gap-5 p-4">
-                @foreach ($colourGroups as $groupLabel => $colours)
-                    <div class="grid gap-2">
-                        <h4 class="m-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]">{{ $groupLabel }}</h4>
-                        <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
-                            @foreach ($colours as $colour)
-                                <li class="flex items-center gap-2.5">
-                                    <span aria-hidden="true" class="size-9 shrink-0 rounded-ui border-line-thin border-ink {{ $colour['class'] }}"></span>
-                                    <span class="min-w-0 leading-tight">
-                                        <span class="block text-sm font-semibold">{{ $colour['name'] }}</span>
-                                        <span class="block text-[12.5px] text-ink-2">{{ $colour['hex'] }}</span>
-                                    </span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
+    <div class="grid items-start gap-4 lg:grid-cols-2">
         <div class="grid content-start gap-4">
             <div class="overflow-hidden rounded-ui border-line border-ink bg-sheet shadow-offset">
-                <h3 class="m-0 border-b-line-thin border-ink bg-head px-4 py-3 text-lg font-bold [font-stretch:85%]">Huruf: Instrument Sans</h3>
-                <dl class="m-0 grid gap-3 p-4">
-                    @foreach ($typeScale as $type)
-                        <div class="grid gap-0.5">
-                            <dt class="text-[12.5px] text-ink-2">{{ $type['label'] }}</dt>
-                            <dd class="m-0 min-w-0 {{ $type['class'] }}">{{ $type['sample'] }}</dd>
+                <h3 class="m-0 border-b-line-thin border-ink bg-head px-4 py-3 text-lg font-bold [font-stretch:85%]">Warna</h3>
+                <div class="grid gap-5 p-4">
+                    @foreach ($colourGroups as $groupLabel => $colours)
+                        <div class="grid gap-2">
+                            <h4 class="m-0 text-meta font-semibold text-ink-2 [font-stretch:85%]">{{ $groupLabel }}</h4>
+                            <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+                                @foreach ($colours as $colour)
+                                    <li class="flex items-center gap-2.5">
+                                        <span aria-hidden="true" class="size-9 shrink-0 rounded-ui border-line-thin border-ink {{ $colour['class'] }}"></span>
+                                        <span class="min-w-0 leading-tight">
+                                            <span class="block text-sm font-semibold">{{ $colour['name'] }}</span>
+                                            <span class="block text-caption text-ink-2">{{ $colour['hex'] }}</span>
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endforeach
-                </dl>
+                </div>
             </div>
 
             <div class="overflow-hidden rounded-ui border-line border-ink bg-sheet shadow-offset">
@@ -85,18 +84,28 @@
                 <ul class="m-0 grid list-none grid-cols-3 gap-3 p-4">
                     <li class="grid gap-1.5">
                         <span aria-hidden="true" class="h-12 rounded-ui border-line border-ink bg-sheet"></span>
-                        <span class="text-[12.5px] text-ink-2">Garis 2px</span>
+                        <span class="text-caption text-ink-2">Garis 2px</span>
                     </li>
                     <li class="grid gap-1.5">
                         <span aria-hidden="true" class="h-12 rounded-ui border-line-thin border-ink bg-sheet"></span>
-                        <span class="text-[12.5px] text-ink-2">Garis 1,5px</span>
+                        <span class="text-caption text-ink-2">Garis 1,5px</span>
                     </li>
                     <li class="grid gap-1.5">
                         <span aria-hidden="true" class="h-12 rounded-ui border-line border-ink bg-tint shadow-offset"></span>
-                        <span class="text-[12.5px] text-ink-2">Sudut 6px, bayangan 3px</span>
+                        <span class="text-caption text-ink-2">Sudut 6px, bayangan 3px</span>
                     </li>
                 </ul>
             </div>
+        </div>
+
+        <div class="overflow-hidden rounded-ui border-line border-ink bg-sheet shadow-offset">
+            <h3 class="m-0 border-b-line-thin border-ink bg-head px-4 py-3 text-lg font-bold [font-stretch:85%]">Huruf: Instrument Sans</h3>
+            <dl class="m-0 grid items-baseline gap-x-4 gap-y-2.5 p-4 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                @foreach ($typeScale as $type)
+                    <dt class="text-caption text-ink-2">{{ $type['label'] }}</dt>
+                    <dd class="m-0 min-w-0 {{ $type['class'] }}">{{ $type['sample'] }}</dd>
+                @endforeach
+            </dl>
         </div>
     </div>
 
@@ -104,19 +113,19 @@
         <h3 class="m-0 border-b-line-thin border-ink bg-head px-4 py-3 text-lg font-bold [font-stretch:85%]">Tata letak siswa</h3>
         <div class="grid gap-4 p-4 md:grid-cols-3">
             <div class="grid content-start gap-1">
-                <h4 class="m-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]">Bilah tab</h4>
+                <h4 class="m-0 text-meta font-semibold text-ink-2 [font-stretch:85%]">Bilah tab</h4>
                 <p class="m-0">Dashboard, Ujian, Nilai, Kelas di atas halaman. Di layar kecil tab dilipat ke tombol Menu.</p>
             </div>
             <div class="grid content-start gap-1">
-                <h4 class="m-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]">Profil dan tautan lewati</h4>
+                <h4 class="m-0 text-meta font-semibold text-ink-2 [font-stretch:85%]">Profil dan tautan lewati</h4>
                 <p class="m-0">Nama dan kelas membuka menu profil. Tombol Tab pertama menampilkan "Lewati ke konten utama".</p>
             </div>
             <div class="grid content-start justify-items-start gap-2">
-                <h4 class="m-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]">Area pemberitahuan</h4>
+                <h4 class="m-0 text-meta font-semibold text-ink-2 [font-stretch:85%]">Area pemberitahuan</h4>
                 <p class="m-0">Pemberitahuan muncul di kanan bawah dan dibacakan pembaca layar.</p>
                 <button type="button"
                     x-on:click="$dispatch('toast', { type: 'ok', message: 'Jawaban tersimpan.' })"
-                    class="flex h-8 items-center rounded-ui border-line-thin border-ink bg-sheet px-3 text-[13.5px] font-semibold shadow-[2px_2px_0_var(--ink)] hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">
+                    class="flex h-8 items-center rounded-ui border-line-thin border-ink bg-sheet px-3 text-small font-semibold shadow-[2px_2px_0_var(--ink)] hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">
                     Coba pemberitahuan
                 </button>
             </div>

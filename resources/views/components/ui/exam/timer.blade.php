@@ -69,14 +69,14 @@
     <div class="flex flex-wrap items-center justify-between gap-3 border-b-line-thin border-ink bg-head px-4 py-3">
         <{{ $headingTag }} @if ($headingId) id="{{ $headingId }}" @endif class="m-0 text-lg font-bold leading-tight [font-stretch:85%]">{{ $title }}</{{ $headingTag }}>
         @if ($totalLabel)
-            <span class="text-[13px] font-semibold text-ink-2 [font-stretch:85%]">{{ $totalLabel }}</span>
+            <span class="text-meta font-semibold text-ink-2 [font-stretch:85%]">{{ $totalLabel }}</span>
         @endif
     </div>
 
     <div class="grid gap-2 px-4 pb-4 pt-3.5">
         <span role="timer"
             @if (filled($bind)) x-text="(s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'))({{ $remaining }})" @endif
-            class="text-[52px] font-bold leading-none tracking-[-0.01em] tabular-nums [font-stretch:80%] group-data-[low]/timer:text-bad">{{ $formatClock($seconds) }}</span>
+            class="text-clock font-bold leading-none tracking-[-0.01em] tabular-nums [font-stretch:80%] group-data-[low]/timer:text-bad">{{ $formatClock($seconds) }}</span>
 
         @if ($usedPercent !== null)
             <span aria-hidden="true" class="relative h-2 overflow-hidden rounded-sm border-line-thin border-ink bg-sheet">
@@ -93,7 +93,7 @@
         </p>
 
         @if (filled($started) || filled($ends))
-            <div class="flex flex-wrap justify-between gap-x-3 text-[13px] text-ink-2">
+            <div class="flex flex-wrap justify-between gap-x-3 text-meta text-ink-2">
                 @if (filled($started))
                     <span>Dimulai {{ $started }}</span>
                 @endif

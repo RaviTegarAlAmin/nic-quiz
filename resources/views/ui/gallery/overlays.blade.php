@@ -5,7 +5,7 @@
     real overlays, which trap focus and close on Escape.
 --}}
 @php
-    $labelClass = 'm-0 text-[13px] font-semibold text-ink-2 [font-stretch:85%]';
+    $labelClass = 'm-0 text-meta font-semibold text-ink-2 [font-stretch:85%]';
 
     $downloadItems = [
         ['label' => 'Unduh rapor (PDF)', 'icon' => 'file-down', 'href' => '#galeri-overlays'],
@@ -42,7 +42,7 @@
             <div class="grid gap-3">
                 <p class="{{ $labelClass }}">Terbuka (contoh di tempat)</p>
                 <x-ui.modal preview id="galeri-modal-contoh" title="Rincian nilai" description="UH Teks Eksposisi, Bahasa Indonesia">
-                    <dl class="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-[14.5px]">
+                    <dl class="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-control">
                         <dt class="text-ink-2">Pilihan ganda (20 soal)</dt><dd class="m-0 font-semibold">68</dd>
                         <dt class="text-ink-2">Esai (2 soal)</dt><dd class="m-0 font-semibold">18</dd>
                         <dt class="border-t-line-thin border-rule-soft pt-2 font-semibold">Nilai akhir</dt>
@@ -123,7 +123,7 @@
                     <p class="{{ $labelClass }}">Terbuka: item terpilih, item nonaktif, item hapus</p>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="min-h-[200px]"><x-ui.dropdown open label="Unduh" icon="download" :items="$downloadItems" /></div>
-                        <div class="flex min-h-[290px] justify-end"><x-ui.dropdown open icon-only label="Aksi untuk Bima Pratama" :items="$rowItems" align="right" /></div>
+                        <div class="flex min-h-[290px] items-start justify-end"><x-ui.dropdown open icon-only label="Aksi untuk Bima Pratama" :items="$rowItems" align="right" /></div>
                     </div>
                 </div>
             </div>

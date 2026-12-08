@@ -68,7 +68,7 @@
         @if ($errorMessages)
             <div @if ($errorId) id="{{ $errorId }}" @endif class="grid gap-0.5">
                 @foreach ($errorMessages as $message)
-                    <p class="m-0 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-bad">
+                    <p class="m-0 flex items-start gap-1.5 text-meta font-semibold leading-snug text-bad">
                         <svg class="mt-px size-4 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
                         <span><span class="sr-only">Kesalahan: </span>{{ $message }}</span>
                     </p>
@@ -77,7 +77,7 @@
         @endif
 
         @if (filled($help))
-            <p @if ($helpId) id="{{ $helpId }}" @endif class="m-0 text-[13px] leading-snug text-ink-2">{{ $help }}</p>
+            <p @if ($helpId) id="{{ $helpId }}" @endif class="m-0 text-meta leading-snug text-ink-2">{{ $help }}</p>
         @endif
 
 @if ($group)
