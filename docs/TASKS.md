@@ -7,7 +7,7 @@ The queue. Format and rules: `.agentic/core/workflow.md` section 3.
 States: `[ ]` todo, `[~]` doing, `[x]` done, `[!]` blocked. Only the owner sets a milestone to
 `status: approved`. Nothing under "Proposed" is ever run.
 
-## Milestone: m1-mockup-options | status: approved
+## Milestone: m1-mockup-options | status: done
 Spec: `docs/specs/m1-mockup-options.md`
 
 - [x] T001 | chore | hard | mockup: Foundations page in FigCraft (review settings, Theme and Scale variables, six components) | done when: page Foundations exists, design.audit on it has no high finding, docs/mockups/foundations.png and docs/mockups/README.md are committed
@@ -16,4 +16,15 @@ Spec: `docs/specs/m1-mockup-options.md`
 - [x] T004 | feat | hard | mockup: Option C - Rapor, single-page HTML (dashboard + component sheet) | done when: docs/mockups/option-c-rapor.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry | after: T001
 
 ## Proposed
+
+### After m1-mockup-options (proposed 2026-12-08)
+Recommended order: P1, P2, P3, P4, P5, P6, P7, P8
+- P1 | fix | boilerplate | Option C: Escape closes the account menu only when it is open | why: option-c-rapor.html:747 steals focus from the search box; B does it right at option-b-arena.html:780
+- P2 | fix | boilerplate | Option C: exam card "Mulai" matches its state | why: option-c-rapor.html:614-621 shows "Belum mulai" with an enabled primary button
+- P3 | fix | boilerplate | Contrast fixes in A and C | why: option-a-tenang.html:53,65 muted on sidebar is about 4.45:1; option-c-rapor.html:175 tab count is about 4.3:1
+- P4 | fix | boilerplate | Option C rail label fallback (shorter label or overflow-wrap) | why: option-c-rapor.html:61-64 "Dashboard" overflows without Plex Condensed
+- P5 | enhance | boilerplate | Option A: use the student grade table like B and C | why: option-a-tenang.html:488-514 is a teacher table, so the sheets do not compare like with like
+- P6 | fix | boilerplate | README: restructure the FigCraft section, remove stale sentences | why: docs/mockups/README.md:81-83,103-104,141-142
+- P7 | fix | boilerplate | DECISIONS.md: log the HTML-route decision, mark the FigCraft lines superseded | why: docs/DECISIONS.md:5-8
+- P8 | feat | hard | m2-ui-baseline: build the chosen direction into the UI baseline | why: next unfinished goal in GOALS.md; needs the owner's pick first (host fonts locally via Vite)
 
