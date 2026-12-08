@@ -3,10 +3,10 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08
 
 ## Now
-- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). Option C Rapor HTML mockup done (T004: docs/mockups/option-c-rapor.html and .png). All three options exist. Round 2 (Arena family): Option B1 Kertas done (T005: docs/mockups/option-b1-kertas.html and .png); Option B2 Tinta done (T006: docs/mockups/option-b2-tinta.html and .png); B3 Lembut (T007) still open.
+- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). Option C Rapor HTML mockup done (T004: docs/mockups/option-c-rapor.html and .png). All three options exist. Round 2 (Arena family): Option B1 Kertas done (T005: docs/mockups/option-b1-kertas.html and .png); Option B2 Tinta done (T006: docs/mockups/option-b2-tinta.html and .png); Option B3 Lembut done (T007: docs/mockups/option-b3-lembut.html and .png). All round 2 options exist.
 
 ## Next
-- Run T007, then the owner compares B1, B2 and B3.
+- The owner compares B1, B2 and B3 and picks a direction.
 
 ## Blocked
 - Nothing.
@@ -17,6 +17,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - B1 interactions (question navigation, Hapus pilihan, focus after redraw) and the 390 tab wrapping were checked by reading code only; click through once.
 - B2 Tinta: status column, bulk actions, status filter, pagination and the "belum pernah login" count are not in the app; Tambah Siswa follows AddStudent.php (no NIS field). Confirm if Tinta is chosen.
 - B2 review nits (minor, unfixed): "Selesai & Kirim" button stays visible when the confirm box opens (missing `[hidden]` rule); Tanggal Lahir shows US date format; Reset button is red; class filter changes only the heading, not the rows. Interactions checked by reading code only.
+- B3 Lembut: Status column and "Pindah kelas" are not in the app; admin sidebar uses Indonesian labels (app says Classrooms / Students / Teachers). Review nits (minor, unfixed): exam timer digits are muted instead of navy (`.clock .t`); README says "elapsed bar" but the bar shows time remaining; the "Akhiri Ujian Sekarang?" confirm is hidden in the PNG; clicking question 26 or 28 still shows the essay card as no. 27; Komponen cards Tombol and Tag status have empty space at the bottom. Interactions checked by reading code.
 - Pick a direction (or ask for changes) once the three HTML options exist.
 - The `impeccable` skill launcher was refused by the approval gate in T002 (outside workspace); its guidance was applied by hand. Say if it should be allowed.
 - The `impeccable` launcher was refused again in T003 and T004 (same reason); guidance applied by hand.
