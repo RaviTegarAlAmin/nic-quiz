@@ -165,6 +165,54 @@ ujian, Admin: Data Siswa, Komponen. Spec: "Round 2" in `docs/specs/m1-mockup-opt
   bar, the search box filters by name or NIS, the class filter changes the heading, and Tambah
   Siswa / the close button (or Esc) open and close the panel. Tab shows focus rings.
 
+### B3 - Lembut (`option-b3-lembut.html`, screenshot `option-b3-lembut.png`)
+
+- **What:** the student dashboard under a rounded top navigation bar; the exam page (a "Sisa
+  waktu" timer with an elapsed bar, a 28-question "Daftar Soal" grid with answered / unanswered /
+  current / flagged and a legend with counts, a multiple-choice question with B selected, an essay
+  question (no. 27) while it saves, Hapus pilihan / Kembali / Lanjut, Selesai & Kirim with the app's
+  "Akhiri Ujian Sekarang?" confirmation, autosave status); the admin "Data Siswa" screen (sidebar,
+  statistics row from the app's class info: Total Siswa, Total Murid, Laki-Laki, Perempuan; a row of
+  class chips as the class filter, Upload Excel / Download / Tambah Siswa, the "Tambahkan Siswa"
+  form open inline above the table with the app's own "Tanggal lahir tidak sesuai" error, the
+  student table with the app's columns Nama / Gender / NIS / Alamat plus Status, three rows selected
+  with the bulk action bar, search, edit and delete row actions, pagination); and a compact
+  component sheet of six cards.
+- **Idea:** the round-2 option that keeps most of Arena's character, made friendly rather than
+  loud. Chunky rounded shapes (14 to 16 px, 22 to 26 px on the big frames), Arena's Lilita One
+  numerals, navy outlines and a hard navy shadow on a soft blue-grey ground. Warm yellow is the one
+  accent: the only colour block is the student hero (a yellow block with white countdown tiles and
+  a navy "Mulai Ujian" button); everywhere else yellow marks what is chosen or the main action
+  (active nav, selected option, answered questions, checked rows, the primary button).
+- **How it differs:** of the three round-2 options, the softest and most "student" one. No dot
+  grid, no monospace, no square corners (B1), and no indigo tint system or condensed type (B2):
+  surfaces are white, selection is yellow, and hierarchy comes from Lilita One display numbers
+  against plain Figtree text. Statistic tiles are white with big numerals (Arena's coloured tiles are
+  gone). Subject averages are navy bars with a yellow KKM 75 line; below KKM the bar is amber-hatched
+  and the score amber. In the admin screen the shadow stays on the outer frame and buttons only,
+  inner lines are 2 px, the table head is pale grey (not yellow), selected rows are pale yellow and
+  the bulk action bar is a navy strip. The add form opens inline above the table instead of as a
+  modal or side panel, and classes are picked from chips, like the app's classroom cards.
+- **Fonts:** Lilita One (headings, numerals, course codes, timers) and Figtree (UI text, tabular
+  numerals; the app's own UI font), one Google Fonts stylesheet; fallbacks Arial Rounded MT Bold /
+  Trebuchet MS and Segoe UI / system sans.
+- **Palette:** ground `#E3E8F0`, panel heads and soft fills `#EEF2F7`, sheet `#FFFFFF`, navy
+  `#1D2340` (lines, text, shadow, current question, bulk bar), muted text `#4A5170`, inner rules
+  `#CBD3E1`; the one accent is warm yellow `#FFC93C` (hover `#F2B312`, tints `#FFF1C7` and
+  `#FFF8E3` for selected rows and the live exam), always with navy text. Status only, as text on a
+  light tint: green `#1D6E45` ("Lulus", "Aktif", "Tersimpan"), amber `#8A4B00` ("Remedial", "Belum
+  login", "Menyimpan", flagged questions, scores below KKM 75), red `#B02A20` ("Tidak Lulus",
+  errors, Hapus, scores below 60), grey `#4F5873` ("Menunggu", "Nonaktif").
+- **Open:** open `docs/mockups/option-b3-lembut.html` in a browser (works offline, then with
+  fallback fonts). The jump bar at the top links to the four sections. The countdowns tick. The
+  profile button opens its menu (Esc closes it), and the "Ujian Aktif" tabs filter the list. On the
+  exam page, clicking an option, Hapus pilihan, Tandai soal, Kembali / Lanjut or a question number
+  updates the grid, the legend, the answered count and the autosave badge; typing in the essay shows
+  "Menyimpan..." then "Tersimpan"; Selesai & Kirim asks "Akhiri Ujian Sekarang?". In the admin
+  screen, row checkboxes and "select all" drive the bulk bar, the search box filters by name or NIS,
+  the class chips change the heading and the statistics, and Tambah Siswa / the close button (or
+  Esc) open and close the form. Tab shows focus rings.
+
 ## FigCraft foundations (reference only)
 
 ## Where
