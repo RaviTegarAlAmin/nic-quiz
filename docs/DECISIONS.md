@@ -2,6 +2,13 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-08 | Design direction is B2 Tinta (`docs/mockups/option-b2-tinta.html`) | owner's pick
+2026-12-08 | In milestone worktrees agents may run composer install, npm ci, npm run build, artisan view commands, tests on in-memory SQLite, and migrations for that test setup; never against a real database, never in the main checkout | a UI rebuild cannot be checked without building and rendering; supersedes the provisional kickoff line below for worktrees
+2026-12-08 | Instrument Sans is self-hosted through Vite | exams must not depend on an outside host
+2026-12-08 | The live exam attempt is the Livewire one (route `exams.attempt`); the controller one (`exam-attempt`) is not rebuilt | owner
+2026-12-08 | "Student pages" includes login and the shared profile page | students see them
+2026-12-08 | Order: components and target structure first (m2), student pages (m3), structure cleanup (m4); B2 tokens are added beside the old palettes | teacher and admin pages must keep working until their turn
+2026-12-08 | No AI co-author line in commits; the 9 unpushed toolkit commits on main were rewritten to drop it and m1 was squash-merged (old state: branch `backup/main-before-cleanup`) | the owner is the only contributor
 2026-12-08 | Round 2 of mockups: three toned-down options in the Arena family (B1 Kertas, B2 Tinta, B3 Lembut), each with student dashboard, exam page, admin Data Siswa and components | the owner picked Arena and wants it usable for the admin application; two reference screenshots given
 2026-12-08 | Owner picked Option B - Arena as the base direction | he prefers its energy and structure over Tenang and Rapor
 2026-12-08 | Mockup options are single-page HTML files, not FigCraft pages | they can be built with the PC off; FigCraft foundations stay as reference

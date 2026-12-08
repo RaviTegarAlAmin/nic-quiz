@@ -1,44 +1,42 @@
 # Status
 
-One screen. Rewritten, not appended. Last updated: 2026-12-08 (handoff from the first planning session)
+One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session held in agentic-coding-master)
 
 ## Now
-- Milestone m1-mockup-options is done and pushed (`agent/m1-mockup-options`), not merged into `main`.
-- `docs/mockups/` holds round 1 (A Tenang, B Arena, C Rapor) and round 2, the Arena family toned down
-  for admin use (B1 Kertas, B2 Tinta, B3 Lembut). Each is one HTML file plus a PNG; README.md lists them.
-- Local `main` is 9 commits ahead of origin (toolkit files only), not pushed.
+- Design direction chosen: **B2 Tinta** (`docs/mockups/option-b2-tinta.html`).
+- m1-mockup-options is squash-merged into local `main`. `main` is ahead of origin and not pushed.
+- Two milestones are written and **proposed**, waiting for the owner's approval in `docs/TASKS.md`:
+  `m2-ui-foundation` (T008 to T013: environment proof, tokens and font, gallery and student
+  layout, all components in two parallel tasks, design pass) and `m3-student-pages` (T014 to
+  T021). Specs are in `docs/specs/`.
+- Toolkit updated: context guard (engineers hand off instead of running long, agents are never
+  resumed), parallel parts, usage log per agent, no co-author line in commits.
 
 ## Next
-- Owner picks B1, B2 or B3 (or asks for a mix). The planner's read: B1 Kertas holds up best across
-  student, exam and admin screens; B3 is friendliest but soft on dense tables; B2 is safe but plain.
-- Then `/requirements m2-ui-baseline`: tokens in `tailwind.config.js`, Blade components, icons,
-  layout, then screens one at a time. Set `ui_baseline: true` in `.agentic.json` when it lands.
-- Merge this branch into `main` before m2 starts (the next worktree is cut from `main`).
+- Owner reads the two specs and sets `m2-ui-foundation` to `status: approved`, then `/run --max 1`
+  for T008 (it proves install, build and tests work in a worktree; everything else depends on it).
+- After each m2 task: look at `orch_peak_ctx` and `agents` in `docs/USAGE.csv`; they are the
+  numbers the context guard is tuned from.
+- After m2 is merged: write the parallel parts for m3 into its spec, approve m3.
 
 ## Blocked
-- FigCraft is not reachable (the SSH task on the PC was closed). Mockups use the HTML route.
+- FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
-- Pick the design direction.
-- School level: mockups use SMA classes (XI IPA 2); the admin dashboard code suggests grades 7 to 9.
-- Mockups show things the app does not have: student status column, bulk actions ("Pindah kelas"),
-  status filter, pagination, and a NIS field in B1. Keep or drop for the chosen option.
-- Finish the kickoff before any code milestone: test commands, and whether agents may run tests and
-  builds in worktrees.
-- Proposals P1 to P11 in docs/TASKS.md (minor mockup fixes). Only those for the chosen option matter.
-- Allow the `impeccable` launcher (outside the workspace) in unattended runs, or keep it refused.
-- Mockup interactions were checked by reading code, not by clicking: click through the chosen one.
+- Approve m2 (and read the m3 task list).
+- Push `main` when ready. `origin/main` already has one older commit with a co-author line and
+  `origin/agent/m1-mockup-options` has 21; removing those needs a force push or deleting the
+  remote branch, which only the owner does.
+- School level for sample content: SMA classes (mockup) or grades 7 to 9 (admin dashboard code).
+- Whether to delete the old controller-based exam attempt (`exam-attempt` routes and views).
+- Allow or keep refusing the `impeccable` design skill launcher in unattended runs.
 
-## Milestone close review
-- Security: pass. Secret scan of history clean. Dependency audit not run (needs network): `composer audit --locked && npm audit --omit=dev`.
-- Code review: fix (9 findings, all minor, listed as proposals).
-- Round 2 re-close (B1, B2, B3): security pass (history secret scan clean, no external scripts beyond Google Fonts; dependency audit still not run). Code review pass with 2 minor bugs (proposals P9, P10).
+## Not verified yet
+- `composer install` and Laravel tests with the static PHP 8.4 build (T008 finds out). If the
+  migrations do not run on SQLite, page render tests in m3 need another plan.
+- Whether the Instrument Sans package ships the width axis the mockup uses (T009).
+- A real run with parallel parts and an engineer handoff (first seen in T011).
 
 ## Last unattended run
-2026-12-08 14:50, branch `agent/m1-mockup-options`
-- T005 feat: done (12.9 min, $5.0779)
-- T006 feat: done (10.3 min, $3.8127)
-- T007 feat: done (13.2 min, $4.636)
-- milestone close: done ($1.2533)
-- total: $14.78
-- left in this milestone: 0 open, 0 blocked
+2026-12-08 14:50, branch `agent/m1-mockup-options`: T005 to T007 done, milestone closed, total $14.78.
+Logged usage so far: $31.91 (`docs/USAGE.csv`).

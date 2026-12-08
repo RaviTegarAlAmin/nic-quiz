@@ -11,17 +11,17 @@
   "layout": "monolith",
   "ui_baseline": false,
   "tests": {
-    "smoke": false,
+    "smoke": true,
     "unit": false,
     "integration": false,
     "regression": false
   },
   "deploy_target": "none",
   "commands": {
-    "install": "",
-    "lint": "",
-    "build": "",
-    "test": "",
+    "install": "composer install --no-interaction --prefer-dist && npm ci",
+    "lint": "php artisan view:cache",
+    "build": "npm run build",
+    "test": "php artisan test",
     "run": ""
   },
   "mockup": {
@@ -46,7 +46,14 @@
     "max_usd_per_task": null,
     "orchestrator_model": "sonnet",
     "orchestrator_effort": "medium",
-    "allow": []
+    "allow": [
+      "Bash(composer *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(node *)",
+      "Bash(php *)",
+      "Bash(vendor/bin/*)"
+    ]
   },
   "gates": {
     "extra_patterns": []
