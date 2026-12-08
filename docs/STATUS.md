@@ -6,7 +6,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (handoff from the 
 - Milestone m1-mockup-options is done and pushed (`agent/m1-mockup-options`), not merged into `main`.
 - `docs/mockups/` holds round 1 (A Tenang, B Arena, C Rapor) and round 2, the Arena family toned down
   for admin use (B1 Kertas, B2 Tinta, B3 Lembut). Each is one HTML file plus a PNG; README.md lists them.
-- Local `main` is 8 commits ahead of origin (toolkit files only), not pushed.
+- Local `main` is 9 commits ahead of origin (toolkit files only), not pushed.
 
 ## Next
 - Owner picks B1, B2 or B3 (or asks for a mix). The planner's read: B1 Kertas holds up best across
