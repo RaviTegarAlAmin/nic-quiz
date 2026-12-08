@@ -50,6 +50,19 @@ ABS_PATH = re.compile(r"""(?:^|(?<=[\s'"=(<>]))(~(?=/|\s|$)|\$HOME\b|\$\{HOME\}|
 ALWAYS_OK_PREFIXES = ("/tmp", "/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr", "/proc/self")
 
 
+def commit_text_removed(cmd):
+    """A commit message may name a secrets file ("no .env needed") without touching it. In a
+    command that is only git add / git commit, drop the quoted text and here-documents before
+    the file-name check; any other command is checked whole."""
+    bare = re.sub(r"<<-?\s*(['\"]?)(\w+)\1.*?^\s*\2\s*$", " ", cmd, flags=re.S | re.M)
+    bare = re.sub(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", " ", bare)
+    parts = [x.strip() for x in re.split(r"&&|\|\||;|\n", re.sub(r"\$\(\s*cat\s*\)", " ", bare)) if x.strip()]
+    if parts and all(re.match(r"git\s+(-C\s+\S+\s+)?(add|commit|status|diff|log|rev-parse)\b", x) or x == ")" for x in parts) \
+            and any(re.match(r"git\s+(-C\s+\S+\s+)?commit\b", x) for x in parts):
+        return bare
+    return cmd
+
+
 def load_config(project_dir):
     try:
         with open(os.path.join(project_dir, ".agentic.json")) as f:
@@ -85,7 +98,7 @@ def check(data, cfg):
                     return "project gate /%s/" % pat
             except re.error:
                 continue
-        if SECRET_FILE.search(cmd):
+        if SECRET_FILE.search(commit_text_removed(cmd)):
             return "touching a secrets file"
         if unattended:
             for name, pat in UNATTENDED_ONLY:
