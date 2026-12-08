@@ -3,10 +3,10 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08
 
 ## Now
-- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). Option C Rapor HTML mockup done (T004: docs/mockups/option-c-rapor.html and .png). All three options exist. Round 2 (Arena family): Option B1 Kertas done (T005: docs/mockups/option-b1-kertas.html and .png); B2 Tinta (T006) and B3 Lembut (T007) still open.
+- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). Option C Rapor HTML mockup done (T004: docs/mockups/option-c-rapor.html and .png). All three options exist. Round 2 (Arena family): Option B1 Kertas done (T005: docs/mockups/option-b1-kertas.html and .png); Option B2 Tinta done (T006: docs/mockups/option-b2-tinta.html and .png); B3 Lembut (T007) still open.
 
 ## Next
-- Run T006 and T007, then the owner compares B1, B2 and B3.
+- Run T007, then the owner compares B1, B2 and B3.
 
 ## Blocked
 - Nothing.
@@ -15,6 +15,8 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - Round 2 data: B1 keeps SMA classes (XI IPA 2) like round 1, but the admin dashboard Blade suggests grades 7 to 9. Say which the real school uses.
 - B1 adds a student status column (Aktif / Belum login / Nonaktif) and a NIS field in "Tambah siswa"; neither exists in the app today. Confirm if Kertas is chosen.
 - B1 interactions (question navigation, Hapus pilihan, focus after redraw) and the 390 tab wrapping were checked by reading code only; click through once.
+- B2 Tinta: status column, bulk actions, status filter, pagination and the "belum pernah login" count are not in the app; Tambah Siswa follows AddStudent.php (no NIS field). Confirm if Tinta is chosen.
+- B2 review nits (minor, unfixed): "Selesai & Kirim" button stays visible when the confirm box opens (missing `[hidden]` rule); Tanggal Lahir shows US date format; Reset button is red; class filter changes only the heading, not the rows. Interactions checked by reading code only.
 - Pick a direction (or ask for changes) once the three HTML options exist.
 - The `impeccable` skill launcher was refused by the approval gate in T002 (outside workspace); its guidance was applied by hand. Say if it should be allowed.
 - The `impeccable` launcher was refused again in T003 and T004 (same reason); guidance applied by hand.

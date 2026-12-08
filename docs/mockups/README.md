@@ -121,6 +121,50 @@ ujian, Admin: Data Siswa, Komponen. Spec: "Round 2" in `docs/specs/m1-mockup-opt
   the bulk bar, the search box filters rows, and Tambah Siswa / the close button open and close
   the panel. Tab shows focus rings.
 
+### B2 - Tinta (`option-b2-tinta.html`, screenshot `option-b2-tinta.png`)
+
+- **What:** the student dashboard inside an app window with a top tab bar; the exam page (a
+  "Sisa waktu" timer, a 28-question "Daftar Soal" grid with answered / unanswered / current /
+  flagged and a legend with counts, a multiple-choice question with B selected, an essay question
+  (no. 27) while it saves, Hapus pilihan / Kembali / Lanjut, Selesai & Kirim with its confirmation,
+  autosave status); the admin "Data Siswa" screen (sidebar, statistics row, student table for
+  XI IPA 2 with search, class and status filters, Impor Excel / Ekspor / Tambah Siswa, three rows
+  selected with the bulk action bar, status tags, edit and delete row actions, pagination, and the
+  "Tambah Siswa" side panel open with the app's own "Alamat terlalu pendek" error); and a compact
+  component sheet laid out as one ruled grid.
+- **Idea:** the sober, admin-first option: brutalist structure with the volume turned down. Ink-navy
+  lines of 1.5 to 2 px, 6 px corners, a short 3 px offset shadow only on the outer frames and main
+  actions, and the app's own indigo as the one colour that means "act here" or "this is chosen".
+  Selection is always a pale indigo tint (selected option, answered questions, selected rows,
+  active menu item), never a new colour.
+- **How it differs:** the calmest and densest of the three round-2 options. No dot grid, no lime,
+  no monospace: labels are small sentence-case condensed text, and hierarchy comes from width and
+  weight of one family. Facts are set in ruled cells (the hero's Mata pelajaran / Durasi / Soal /
+  Guru strip, a four-cell statistics strip with big condensed tabular numerals) rather than
+  blocks. The countdown is navy digits in outlined cells on an indigo tint; the exam timer is
+  plain big numerals over a thin elapsed-time bar. Subject averages are indigo bars with a solid
+  KKM 75 tick; below KKM the bar is amber-hatched and the score amber. In the admin screen the
+  bulk bar is an indigo-tint strip, and the Tambah Siswa form is a side panel, not a modal, so the
+  table stays visible.
+- **Fonts:** Instrument Sans (variable width 75 to 100 and weight 400 to 700: condensed 700 for
+  headings and big numerals, normal width for UI text, tabular numerals everywhere), one Google
+  Fonts stylesheet; fallback Segoe UI / system sans.
+- **Palette:** ground `#ECEEF2`, sheet `#FFFFFF`, panel heads `#F5F6F9`, ink-navy `#1A2238`
+  (lines, text, shadow, current question), muted text `#4A5168`, inner rules `#CDD2DC`; the one
+  accent and action colour is indigo `#6546E0` (white text 6:1; pressed `#5233C9`, text on tint
+  `#4B2FC0`), tints `#F0ECFD` and `#DED5FB` for selection. Status only, as text on a light tint:
+  green `#1E6B45` ("Lulus", "Aktif", "Tersimpan"), amber `#8A5300` ("Remedial", "Belum login",
+  "Menyimpan", flagged questions, scores below KKM 75), red `#B0322A` ("Tidak lulus", errors,
+  Hapus, scores below 60), grey `#555C70` ("Menunggu", "Nonaktif").
+- **Open:** open `docs/mockups/option-b2-tinta.html` in a browser (works offline, then with the
+  fallback font). The jump bar at the top links to the four sections. The countdowns tick, and the
+  "Ujian Aktif" tabs filter the list. On the exam page, clicking an option, Hapus pilihan, Tandai
+  soal, Kembali / Lanjut or a question number updates the grid, the legend, the progress line and
+  the autosave badge; typing in the essay shows "Menyimpan..." then "Tersimpan"; Selesai & Kirim
+  asks "Akhiri ujian sekarang?". In the admin table, row checkboxes and "select all" drive the bulk
+  bar, the search box filters by name or NIS, the class filter changes the heading, and Tambah
+  Siswa / the close button (or Esc) open and close the panel. Tab shows focus rings.
+
 ## FigCraft foundations (reference only)
 
 ## Where
