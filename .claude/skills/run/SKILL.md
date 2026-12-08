@@ -12,7 +12,8 @@ session started by the runner, on its own model, so this conversation stays clea
 2. Tell the owner what will run (milestone, first task, how many tasks at most) and that the
    branch `agent/<slug>` will be pushed at the end. Start it only when they say yes.
 3. Start it: `.agentic/scripts/run.sh $ARGUMENTS`. It returns at once; the work goes on in tmux.
-4. Do not wait for it and do not do any of its tasks yourself. The owner checks with
-   `.agentic/scripts/run.sh status`, or reads `docs/STATUS.md` on the pushed branch.
+4. Do not wait for it and do not do any of its tasks yourself. Tell the owner to open a second
+   terminal tab in the project folder and run `.agentic/scripts/run.sh watch` to follow it
+   (Ctrl-C there stops watching, not the run). `.agentic/scripts/run.sh status` gives a snapshot.
 5. When asked for results later: read "Last unattended run" in the worktree's `docs/STATUS.md`
    and the last rows of its `docs/USAGE.csv`, and summarise them.
