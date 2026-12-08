@@ -1,31 +1,33 @@
 # Status
 
-One screen. Rewritten, not appended. Last updated: 2026-12-08
+One screen. Rewritten, not appended. Last updated: 2026-12-08 (handoff from the first planning session)
 
 ## Now
-- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). Option C Rapor HTML mockup done (T004: docs/mockups/option-c-rapor.html and .png). All three options exist. Round 2 (Arena family): Option B1 Kertas done (T005: docs/mockups/option-b1-kertas.html and .png); Option B2 Tinta done (T006: docs/mockups/option-b2-tinta.html and .png); Option B3 Lembut done (T007: docs/mockups/option-b3-lembut.html and .png). All round 2 options exist.
+- Milestone m1-mockup-options is done and pushed (`agent/m1-mockup-options`), not merged into `main`.
+- `docs/mockups/` holds round 1 (A Tenang, B Arena, C Rapor) and round 2, the Arena family toned down
+  for admin use (B1 Kertas, B2 Tinta, B3 Lembut). Each is one HTML file plus a PNG; README.md lists them.
+- Local `main` is 8 commits ahead of origin (toolkit files only), not pushed.
 
 ## Next
-- The owner compares B1, B2 and B3 and picks a direction.
+- Owner picks B1, B2 or B3 (or asks for a mix). The planner's read: B1 Kertas holds up best across
+  student, exam and admin screens; B3 is friendliest but soft on dense tables; B2 is safe but plain.
+- Then `/requirements m2-ui-baseline`: tokens in `tailwind.config.js`, Blade components, icons,
+  layout, then screens one at a time. Set `ui_baseline: true` in `.agentic.json` when it lands.
+- Merge this branch into `main` before m2 starts (the next worktree is cut from `main`).
 
 ## Blocked
-- Nothing.
+- FigCraft is not reachable (the SSH task on the PC was closed). Mockups use the HTML route.
 
 ## Needs me
-- B2 Tinta: question 27 (essay) shows as unanswered in the grid and legend; B1 and B2: clicking grid number 26 to 28 shows the multiple-choice card. Fixes proposed as P9 and P10.
-- Round 2 data: B1 keeps SMA classes (XI IPA 2) like round 1, but the admin dashboard Blade suggests grades 7 to 9. Say which the real school uses.
-- B1 adds a student status column (Aktif / Belum login / Nonaktif) and a NIS field in "Tambah siswa"; neither exists in the app today. Confirm if Kertas is chosen.
-- B1 interactions (question navigation, Hapus pilihan, focus after redraw) and the 390 tab wrapping were checked by reading code only; click through once.
-- B2 Tinta: status column, bulk actions, status filter, pagination and the "belum pernah login" count are not in the app; Tambah Siswa follows AddStudent.php (no NIS field). Confirm if Tinta is chosen.
-- B2 review nits (minor, unfixed): "Selesai & Kirim" button stays visible when the confirm box opens (missing `[hidden]` rule); Tanggal Lahir shows US date format; Reset button is red; class filter changes only the heading, not the rows. Interactions checked by reading code only.
-- B3 Lembut: Status column and "Pindah kelas" are not in the app; admin sidebar uses Indonesian labels (app says Classrooms / Students / Teachers). Review nits (minor, unfixed): exam timer digits are muted instead of navy (`.clock .t`); README says "elapsed bar" but the bar shows time remaining; the "Akhiri Ujian Sekarang?" confirm is hidden in the PNG; clicking question 26 or 28 still shows the essay card as no. 27; Komponen cards Tombol and Tag status have empty space at the bottom. Interactions checked by reading code.
-- Pick a direction (or ask for changes) once the three HTML options exist.
-- The `impeccable` skill launcher was refused by the approval gate in T002 (outside workspace); its guidance was applied by hand. Say if it should be allowed.
-- The `impeccable` launcher was refused again in T003 and T004 (same reason); guidance applied by hand.
-- Option B: the streak chip and the Lulus / Remedial / Tidak Lulus labels are design suggestions (no data source in the app today). Confirm if Arena is chosen.
-- Review fixes are proposed in docs/TASKS.md (Proposed): Option C Esc handler steals focus; C exam card has an enabled "Mulai" on a not-yet-open exam; low-contrast muted text in A and C; C rail label may overflow without Plex Condensed; A's table is the teacher table while B and C use the student grade table; README FigCraft section is stale; DECISIONS.md lacks the HTML-route decision.
-- Mockups load Google Fonts (fine for mockups). Host fonts locally via Vite when the chosen design is built.
-- Later, before the first code milestone: finish the kickoff (tests, check commands, whether agents may run tests and builds in worktrees).
+- Pick the design direction.
+- School level: mockups use SMA classes (XI IPA 2); the admin dashboard code suggests grades 7 to 9.
+- Mockups show things the app does not have: student status column, bulk actions ("Pindah kelas"),
+  status filter, pagination, and a NIS field in B1. Keep or drop for the chosen option.
+- Finish the kickoff before any code milestone: test commands, and whether agents may run tests and
+  builds in worktrees.
+- Proposals P1 to P11 in docs/TASKS.md (minor mockup fixes). Only those for the chosen option matter.
+- Allow the `impeccable` launcher (outside the workspace) in unattended runs, or keep it refused.
+- Mockup interactions were checked by reading code, not by clicking: click through the chosen one.
 
 ## Milestone close review
 - Security: pass. Secret scan of history clean. Dependency audit not run (needs network): `composer audit --locked && npm audit --omit=dev`.
