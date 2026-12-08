@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C - Rapor: Dashboard Siswa dan Komponen</title>
+<!-- Self-contained mockup (task T004). Inline CSS and JS; the only external request is the font stylesheet below. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --paper: #EEEEEA;
+    --sheet: #FFFFFF;
+    --ink: #17191C;
+    --ink-2: #3D4248;
+    --muted: #5E646B;
+    --rule: #D3D4CE;
+    --rule-strong: #A9ABA4;
+    --wash: #F6F6F3;
+    --accent: #0D5C63;
+    --accent-ink: #08454A;
+    --accent-wash: #E3EEEE;
+    --ok: #2E6A3C;   --ok-wash: #E6F0E7;
+    --warn: #875C00; --warn-wash: #F6EED9;
+    --bad: #A1352A;  --bad-wash: #F7E5E1;
+    --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --cond: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", sans-serif;
+    --r: 3px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 14px/1.45 var(--sans); font-variant-numeric: tabular-nums lining-nums;
+  }
+  ::selection { background: var(--accent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button, input, select { font: inherit; color: inherit; }
+  h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+  p { margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .cond { font-family: var(--cond); }
+  .muted { color: var(--muted); }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .note { background: var(--ink); color: #E9EAE6; font: 12px/1.4 var(--cond); padding: 6px 20px 6px 84px; }
+
+  /* ---------- shell ---------- */
+  .shell { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 100vh; }
+  .rail-col { background: var(--sheet); border-right: 1px solid var(--rule); min-width: 0; }
+  .rail {
+    display: flex; flex-direction: column; align-items: center; padding: 14px 0 16px; gap: 4px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .mark {
+    width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: var(--r);
+    display: grid; place-items: center; font: 600 13px/1 var(--cond); letter-spacing: .02em; margin-bottom: 14px;
+  }
+  .nav { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0 6px; }
+  .nav a {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px;
+    color: var(--muted); text-decoration: none; border-radius: var(--r); border: 1px solid transparent;
+    font: 500 11px/1.1 var(--cond); transition: background .15s, color .15s, border-color .15s;
+  }
+  .nav a:hover, .nav a.is-hover { color: var(--ink); background: var(--wash); border-color: var(--rule); }
+  .nav a[aria-current="page"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .nav a.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rail-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--rule-strong); background: var(--wash);
+    display: grid; place-items: center; font: 600 12px/1 var(--cond); cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .avatar:hover, .avatar.is-hover { border-color: var(--ink); background: #fff; }
+  .avatar[aria-expanded="true"], .avatar.is-open { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pmenu {
+    position: absolute; left: 52px; bottom: 0; width: 220px; background: var(--sheet); border: 1px solid var(--rule-strong);
+    border-radius: var(--r); box-shadow: 0 8px 24px -8px rgba(23,25,28,.22); z-index: 20; display: none;
+  }
+  .pmenu.open { display: block; }
+  .pmenu.static { position: static; display: block; box-shadow: none; }
+  .pmenu-head { padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  .pmenu-head b { display: block; font-weight: 600; }
+  .pmenu-head span { font: 12px/1.3 var(--cond); color: var(--muted); }
+  .pmenu button {
+    display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 8px 12px;
+    background: none; border: 0; cursor: pointer;
+  }
+  .pmenu button:hover { background: var(--wash); }
+  .pmenu button.out { color: var(--bad); border-top: 1px solid var(--rule); }
+  .pmenu button.out:hover { background: var(--bad-wash); }
+
+  main { min-width: 0; padding: 22px 28px 48px; }
+  .page { max-width: 1320px; margin: 0 auto; }
+
+  /* ---------- report header ---------- */
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+  .head h1 { font-size: 26px; line-height: 1.1; letter-spacing: -.01em; }
+  .head .sub { font: 13px/1.3 var(--cond); color: var(--muted); margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; }
+  .ident {
+    display: grid; grid-template-columns: 1.6fr 1fr .9fr 1.2fr 1.3fr; background: var(--sheet);
+    border: 1px solid var(--rule); border-top: 0;
+  }
+  .ident div { padding: 8px 12px; border-left: 1px solid var(--rule); min-width: 0; }
+  .ident div:first-child { border-left: 0; }
+  .ident dt { font: 12px/1.2 var(--cond); color: var(--muted); }
+  .ident dd { margin: 2px 0 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* KPI strip */
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--sheet); border: 1px solid var(--rule); margin-top: 16px; }
+  .kpi { padding: 12px 14px 12px; border-left: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 8px; }
+  .kpi:first-child { border-left: 0; }
+  .kpi dt { grid-column: 1 / -1; font: 500 13px/1.2 var(--cond); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .kpi dd { margin: 0; font-size: 30px; line-height: 1; font-weight: 600; letter-spacing: -.02em; }
+  .kpi dd small { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .kpi .foot { grid-column: 1 / -1; font: 12px/1.3 var(--cond); color: var(--muted); margin-top: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.live { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-wash); }
+  .dot.up { background: var(--accent); }
+  .dot.done { background: var(--ink); }
+  .spark { width: 72px; height: 22px; display: block; }
+  .spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .spark .kkm { stroke: var(--rule-strong); stroke-dasharray: 2 2; stroke-width: 1; }
+  .spark circle { fill: var(--accent); }
+
+  /* ---------- columns ---------- */
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 16px; align-items: start; }
+  .stack { display: grid; gap: 16px; min-width: 0; }
+  .panel { background: var(--sheet); border: 1px solid var(--rule); min-width: 0; }
+  .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--rule); min-height: 46px; }
+  .panel-h h2 { font-size: 15px; }
+  .panel-h .meta { font: 12px/1.3 var(--cond); color: var(--muted); }
+  .panel-f { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--rule); font: 12px/1.3 var(--cond); color: var(--muted); flex-wrap: wrap; }
+
+  /* report table */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font: 500 12px/1.2 var(--cond); color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule-strong); white-space: nowrap; background: var(--wash); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: #F9FAF8; }
+  .r { text-align: right; }
+  .c { text-align: center; }
+  .code { font: 600 12px/1 var(--cond); letter-spacing: .03em; color: var(--ink-2); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 3px 5px; display: inline-block; min-width: 38px; text-align: center; }
+  .score { font-weight: 600; font-size: 15px; }
+  .score.low { color: var(--warn); }
+  .score.fail { color: var(--bad); }
+  .bar { position: relative; height: 8px; background: var(--wash); border: 1px solid var(--rule); min-width: 120px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+  .bar i.low { background: var(--warn); }
+  .bar::after { content: ""; position: absolute; left: 75%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+  .grade { font: 600 13px/1 var(--cond); width: 24px; height: 24px; display: inline-grid; place-items: center; border: 1px solid var(--rule-strong); border-radius: 2px; }
+  .grade.a { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tfoot td { background: var(--wash); font-weight: 600; border-top: 1px solid var(--rule-strong); }
+  .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .tick { width: 1px; height: 12px; background: var(--ink); display: inline-block; }
+  .legend .sw { width: 14px; height: 8px; display: inline-block; }
+
+  /* extremes row */
+  .ext { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .ext div { padding: 10px 14px; border-left: 1px solid var(--rule); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ext div:first-child { border-left: 0; }
+  .ext dt { font: 12px/1.2 var(--cond); color: var(--muted); width: 100%; }
+  .ext dd { margin: 0; font-size: 20px; font-weight: 600; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 0; border: 1px solid var(--rule-strong); border-radius: var(--r); overflow: hidden; }
+  .tabs button { background: var(--sheet); border: 0; border-left: 1px solid var(--rule-strong); padding: 5px 10px; font: 500 12px/1.2 var(--cond); cursor: pointer; color: var(--ink-2); }
+  .tabs button:first-child { border-left: 0; }
+  .tabs button:hover { background: var(--wash); }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .tabs .count { opacity: .7; margin-left: 4px; }
+
+  /* exam rows */
+  .exam { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--rule); align-items: center; }
+  .exam:last-child { border-bottom: 0; }
+  .exam .t { font-weight: 600; line-height: 1.3; }
+  .exam .m { font: 12.5px/1.35 var(--cond); color: var(--muted); display: flex; gap: 4px 12px; flex-wrap: wrap; margin-top: 2px; }
+  .exam .m span { display: inline-flex; align-items: center; gap: 4px; }
+  .exam .m svg.i { width: 13px; height: 13px; }
+  .timer { font: 600 13px/1 var(--sans); color: var(--bad); }
+  .tl { height: 3px; background: var(--wash); margin-top: 8px; position: relative; grid-column: 2 / 3; }
+  .tl i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bad); }
+  [role="tabpanel"][hidden] { display: none; }
+
+  /* latest */
+  .latest td { padding: 9px 10px; }
+  .latest td:first-child { padding-left: 14px; }
+  .latest td:last-child { padding-right: 14px; }
+  .latest .t { font-weight: 500; line-height: 1.3; }
+  .latest .s { font: 12px/1.3 var(--cond); color: var(--muted); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px;
+    border-radius: var(--r); border: 1px solid transparent; font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s, transform .08s;
+  }
+  .btn svg.i { width: 15px; height: 15px; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .btn-secondary { background: var(--sheet); color: var(--ink); border-color: var(--rule-strong); }
+  .btn-secondary:hover, .btn-secondary.is-hover { border-color: var(--ink); background: var(--wash); }
+  .btn-danger { background: var(--sheet); color: var(--bad); border-color: #D9A69F; }
+  .btn-danger:hover, .btn-danger.is-hover { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .btn:disabled, .btn.is-disabled { background: var(--wash); color: #8E9399; border-color: var(--rule); cursor: not-allowed; transform: none; }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+  .btn-icon { width: 30px; height: 30px; padding: 0; }
+
+  /* ---------- tags ---------- */
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 2px; font: 500 12px/1 var(--cond); border: 1px solid; white-space: nowrap; }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag.ok { color: var(--ok); background: var(--ok-wash); border-color: #B9D3BD; }
+  .tag.warn { color: var(--warn); background: var(--warn-wash); border-color: #E2CD98; }
+  .tag.bad { color: var(--bad); background: var(--bad-wash); border-color: #E3B8B1; }
+  .tag.neu { color: var(--ink-2); background: var(--wash); border-color: var(--rule); }
+
+  /* ---------- component sheet ---------- */
+  .sheet-title { margin-top: 48px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+  .sheet-title h2 { font-size: 26px; letter-spacing: -.01em; }
+  .sheet-title p { font: 13px/1.3 var(--cond); color: var(--muted); }
+  .group { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule-strong); }
+  .group > header h3 { font-size: 15px; }
+  .group > header p { font-size: 13px; color: var(--muted); margin-top: 4px; max-width: 30ch; }
+  .spec { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; min-width: 0; }
+  .spec figure { margin: 0; display: grid; gap: 8px; justify-items: start; }
+  .spec figcaption { font: 12px/1.2 var(--cond); color: var(--muted); }
+
+  .rail-demo { display: flex; background: var(--sheet); border: 1px solid var(--rule); }
+  .rail-demo .nav { width: 76px; padding: 8px 6px; border-right: 1px solid var(--rule); }
+  .state-col { display: grid; gap: 2px; width: 76px; }
+  .state-strip { display: flex; gap: 14px; flex-wrap: wrap; }
+  .state-strip .cell { display: grid; gap: 6px; justify-items: center; }
+  .state-strip .cell .nav { padding: 0; width: 72px; }
+
+  .dt-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search { position: relative; }
+  .search svg.i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
+  .search input { height: 32px; width: 240px; padding: 0 10px 0 30px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: var(--sheet); }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .chips { display: none; gap: 6px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--rule); background: var(--wash); }
+  .chips.open { display: flex; }
+  .chip { height: 26px; padding: 0 10px; border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 13px; font: 500 12px/1 var(--cond); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pager { display: flex; gap: 4px; align-items: center; }
+  .pager button { min-width: 28px; height: 28px; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--r); cursor: pointer; font-size: 12.5px; display: inline-grid; place-items: center; }
+  .pager button:hover { border-color: var(--ink); }
+  .pager button[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pager button:disabled { color: #A5A9AE; cursor: not-allowed; border-color: var(--rule); }
+  .pager svg.i { width: 14px; height: 14px; }
+  .row-act { display: flex; gap: 4px; justify-content: flex-end; }
+  .no-rows td { text-align: center; color: var(--muted); padding: 22px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+  .card { background: var(--sheet); border: 1px solid var(--rule); padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .card .lbl { font: 500 13px/1.2 var(--cond); color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; }
+  .card .big { font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -.02em; }
+  .card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .card dl dt { font-family: var(--cond); color: var(--muted); }
+  .card dl dd { margin: 0; text-align: right; }
+  .card .split { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .mini-bars { display: grid; gap: 6px; }
+  .mini-bars div { display: grid; grid-template-columns: 36px 1fr 56px; gap: 8px; align-items: center; font-size: 12.5px; }
+  .mini-bars .bar { min-width: 0; }
+
+  .field { display: grid; gap: 5px; width: 300px; max-width: 100%; }
+  .field label { font-weight: 500; font-size: 13px; }
+  .field input { height: 36px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: var(--sheet); }
+  .field input:hover { border-color: var(--ink-2); }
+  .field input:focus, .field input.is-focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .field .help { font-size: 12.5px; color: var(--muted); }
+  .field.err input { border-color: var(--bad); background: #FFFCFB; }
+  .field.err .help { color: var(--bad); display: flex; gap: 5px; align-items: flex-start; }
+  .field.err .help svg.i { width: 14px; height: 14px; margin-top: 2px; }
+
+  .empty { width: 100%; max-width: 560px; background: var(--sheet); border: 1px dashed var(--rule-strong); padding: 26px 24px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+  .empty .ic { grid-row: span 3; width: 44px; height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--r); display: grid; place-items: center; color: var(--muted); }
+  .empty h4 { font-size: 15px; }
+  .empty p { color: var(--muted); font-size: 13px; max-width: 52ch; }
+  .empty .acts { display: flex; gap: 8px; margin-top: 6px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1180px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi:nth-child(4) { border-left: 0; }
+    .kpi:nth-child(n+4) { border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 760px) {
+    .note { padding-left: 16px; }
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .rail-col { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .rail { position: static; height: auto; flex-direction: row; padding: 8px 12px; }
+    .mark { margin: 0 8px 0 0; width: 32px; height: 32px; }
+    .rail > .nav { flex-direction: row; padding: 0; gap: 2px; width: auto; flex: 1; }
+    .rail > .nav a { flex: 1; padding: 6px 0 4px; }
+    .rail-foot { margin: 0 0 0 8px; }
+    .rail .pmenu { left: auto; right: 0; bottom: auto; top: 44px; }
+    main { padding: 16px 14px 40px; }
+    .head { flex-direction: column; align-items: flex-start; }
+    .head h1 { font-size: 22px; }
+    .ident { grid-template-columns: 1fr 1fr; }
+    .ident div:nth-child(odd) { border-left: 0; }
+    .ident div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .ident div:first-child { grid-column: 1 / -1; }
+    .ident div:nth-child(2) { border-left: 0; border-top: 1px solid var(--rule); }
+    .ident div:nth-child(3) { border-left: 1px solid var(--rule); }
+    .ident div:nth-child(4) { border-left: 0; }
+    .ident div:nth-child(5) { border-left: 1px solid var(--rule); }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi { border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+    .kpi:nth-child(odd) { border-left: 0; }
+    .kpi:nth-child(-n+2) { border-top: 0; }
+    .kpi:nth-child(5) { grid-column: 1 / -1; }
+    .kpi dd { font-size: 26px; }
+    .ext { grid-template-columns: 1fr; }
+    .ext div { border-left: 0; border-top: 1px solid var(--rule); }
+    .ext div:first-child { border-top: 0; }
+    .exam { grid-template-columns: auto minmax(0, 1fr); }
+    .exam > :nth-child(3) { grid-column: 2 / 3; justify-self: start; text-align: left !important; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .exam > :nth-child(3) .btn { margin-top: 0 !important; }
+    .exam > p:nth-child(3) br { display: none; }
+    .group { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .search input { width: 100%; }
+    .search { flex: 1; min-width: 0; }
+    .sheet-title { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .hide-sm { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="note">Mockup, bukan aplikasi asli. Opsi C, Rapor (T004). Data contoh. Terakhir diubah 8 Desember 2026.</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24"><path d="M12 21V7"/><path d="m16 12 2 2 4-4"/><path d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3"/></symbol>
+    <symbol id="i-grade" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/></symbol>
+    <symbol id="i-class" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-teacher" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 4h6v8h-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <!-- ===== Icon rail ===== -->
+  <div class="rail-col">
+  <aside class="rail" aria-label="Navigasi siswa">
+    <div class="mark" title="NIC-Quiz">NQ</div>
+    <nav class="nav">
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a>
+      <a href="#"><svg class="i"><use href="#i-exam"/></svg>Ujian</a>
+      <a href="#"><svg class="i"><use href="#i-grade"/></svg>Nilai</a>
+      <a href="#"><svg class="i"><use href="#i-class"/></svg>Kelas</a>
+    </nav>
+    <div class="rail-foot">
+      <button class="avatar" id="avatarBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="pmenu" aria-label="Akun Dinda Ayu Lestari">DL</button>
+      <div class="pmenu" id="pmenu" role="menu">
+        <div class="pmenu-head"><b>Dinda Ayu Lestari</b><span>Siswa, XI IPA 2</span></div>
+        <button role="menuitem"><svg class="i"><use href="#i-user"/></svg>Profil saya</button>
+        <button role="menuitem" class="out"><svg class="i"><use href="#i-out"/></svg>Keluar</button>
+      </div>
+    </div>
+  </aside>
+  </div>
+
+  <main>
+    <div class="page">
+
+      <!-- ===== Part 1: Dashboard Siswa ===== -->
+      <header class="head">
+        <div>
+          <h1>Dashboard Siswa</h1>
+          <p class="sub">Selasa, 8 Desember 2026, pukul 09.18 WIB</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-secondary"><svg class="i"><use href="#i-print"/></svg>Cetak ringkasan</button>
+          <button class="btn btn-primary"><svg class="i"><use href="#i-play"/></svg>Lanjutkan ujian</button>
+        </div>
+      </header>
+      <dl class="ident" style="margin:0">
+        <div><dt>Nama siswa</dt><dd>Dinda Ayu Lestari</dd></div>
+        <div><dt>NIS</dt><dd class="num">2324.10.0147</dd></div>
+        <div><dt>Kelas</dt><dd>XI IPA 2</dd></div>
+        <div><dt>Semester</dt><dd>Ganjil 2026/2027</dd></div>
+        <div><dt>Wali kelas</dt><dd>Ibu Sri Wahyuni, S.Pd.</dd></div>
+      </dl>
+
+      <dl class="kpis" aria-label="Statistik ujian">
+        <div class="kpi"><dt><span class="dot up"></span>Ujian mendatang</dt><dd>3</dd><span></span><p class="foot">Berikutnya Kamis, 10 Des 07.30</p></div>
+        <div class="kpi"><dt><span class="dot live"></span>Ujian berlangsung</dt><dd>2</dd><span></span><p class="foot">1 aktif, 1 ditunda guru</p></div>
+        <div class="kpi"><dt><span class="dot done"></span>Ujian selesai</dt><dd>18</dd><span></span><p class="foot">Semester ini</p></div>
+        <div class="kpi"><dt>Ujian dinilai</dt><dd>16 <small>dari 18</small></dd><span></span><p class="foot">2 esai menunggu penilaian</p></div>
+        <div class="kpi"><dt>Rata-rata keseluruhan</dt><dd>80,7</dd>
+          <svg class="spark" viewBox="0 0 72 22" aria-label="Tren rata-rata lima bulan: 77,1 sampai 80,7"><line class="kkm" x1="0" y1="21" x2="72" y2="21"/><polyline points="2,16 19,12 36,13 53,10.5 70,7"/><circle cx="70" cy="7" r="2"/></svg>
+          <p class="foot">Naik 1,4 dari bulan lalu, KKM 75</p></div>
+      </dl>
+
+      <div class="cols">
+        <!-- left column -->
+        <div class="stack">
+          <section class="panel" aria-labelledby="h-avg">
+            <div class="panel-h">
+              <h2 id="h-avg">Rata-rata mata pelajaran</h2>
+              <div class="legend meta"><span><i class="sw" style="background:var(--accent)"></i>Tuntas</span><span><i class="sw" style="background:var(--warn)"></i>Di bawah KKM</span><span><i class="tick"></i>KKM 75</span></div>
+            </div>
+            <div class="scroll">
+              <table style="min-width:620px">
+                <thead><tr><th>Kode</th><th>Mata pelajaran</th><th class="r">Ujian</th><th style="width:34%">Rata-rata</th><th class="r"></th><th>Nilai per ujian</th><th class="c">Predikat</th></tr></thead>
+                <tbody id="avgBody"></tbody>
+                <tfoot><tr class="tfoot"><td></td><td>Rata-rata keseluruhan <span class="cond muted" style="font-size:12px;font-weight:400">(dari 8 mapel)</span></td><td class="r num">16</td><td><div class="bar"><i style="width:80.7%"></i></div></td><td class="r score num">80,7</td><td></td><td class="c"><span class="grade">B</span></td></tr></tfoot>
+              </table>
+            </div>
+            <dl class="ext" style="margin:0">
+              <div><dt>Tertinggi</dt><dd class="num">88,6</dd><span class="code">BIO</span></div>
+              <div><dt>Terendah</dt><dd class="num" style="color:var(--warn)">71,4</dd><span class="code">FIS</span></div>
+              <div><dt>Mapel di bawah KKM</dt><dd class="num">2 <span class="muted" style="font-size:14px;font-weight:500">dari 8</span></dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- right column -->
+        <div class="stack">
+          <section class="panel" aria-labelledby="h-active">
+            <div class="panel-h">
+              <h2 id="h-active">Ujian aktif</h2>
+              <div class="tabs" role="tablist" aria-label="Ujian aktif">
+                <button role="tab" aria-selected="true" aria-controls="tp-now" id="tb-now">Berlangsung<span class="count">2</span></button>
+                <button role="tab" aria-selected="false" aria-controls="tp-next" id="tb-next">Akan datang<span class="count">3</span></button>
+              </div>
+            </div>
+            <div role="tabpanel" id="tp-now" aria-labelledby="tb-now">
+              <div class="exam">
+                <span class="dot live"></span>
+                <div>
+                  <p class="t">UH Bab 3: Larutan Penyangga</p>
+                  <p class="m"><span class="code">KIM</span><span><svg class="i"><use href="#i-teacher"/></svg>Bpk. Agus Santoso</span><span><svg class="i"><use href="#i-clock"/></svg>60 menit</span></p>
+                </div>
+                <div style="text-align:right">
+                  <p class="timer num">Sisa 00:42:15</p>
+                  <button class="btn btn-primary btn-sm" style="margin-top:6px">Lanjutkan</button>
+                </div>
+                <div class="tl"><i style="width:30%"></i></div>
+              </div>
+              <div class="exam">
+                <span class="dot" style="background:var(--warn)"></span>
+                <div>
+                  <p class="t">Penilaian Tengah Semester Sejarah Indonesia</p>
+                  <p class="m"><span class="code">SEJ</span><span><svg class="i"><use href="#i-teacher"/></svg>Ibu Rahmawati</span><span>Berakhir Senin, 14 Des 15.00</span></p>
+                </div>
+                <div style="text-align:right">
+                  <p class="cond" style="font-size:12.5px;color:var(--warn)">Dijeda oleh guru</p>
+                  <button class="btn btn-sm" disabled style="margin-top:6px">Ditunda</button>
+                </div>
+              </div>
+            </div>
+            <div role="tabpanel" id="tp-next" aria-labelledby="tb-next" hidden>
+              <div class="exam">
+                <span class="dot up"></span>
+                <div>
+                  <p class="t">Kuis Vektor dan Gerak Parabola</p>
+                  <p class="m"><span class="code">FIS</span><span><svg class="i"><use href="#i-teacher"/></svg>Bpk. Hendra Wijaya</span><span><svg class="i"><use href="#i-clock"/></svg>45 menit</span></p>
+                </div>
+                <p class="cond num" style="text-align:right;font-size:13px">Kamis, 10 Des <br><b>07.30</b></p>
+              </div>
+              <div class="exam">
+                <span class="dot up"></span>
+                <div>
+                  <p class="t">Esai Teks Eksposisi</p>
+                  <p class="m"><span class="code">BIN</span><span><svg class="i"><use href="#i-teacher"/></svg>Ibu Ratna Sari</span><span><svg class="i"><use href="#i-clock"/></svg>90 menit</span></p>
+                </div>
+                <p class="cond num" style="text-align:right;font-size:13px">Jumat, 11 Des <br><b>09.00</b></p>
+              </div>
+              <div class="exam">
+                <span class="dot up"></span>
+                <div>
+                  <p class="t">Listening Test Unit 4</p>
+                  <p class="m"><span class="code">BIG</span><span><svg class="i"><use href="#i-teacher"/></svg>Ibu Anita Putri</span><span><svg class="i"><use href="#i-clock"/></svg>60 menit</span></p>
+                </div>
+                <p class="cond num" style="text-align:right;font-size:13px">Senin, 14 Des <br><b>10.15</b></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel latest" aria-labelledby="h-latest">
+            <div class="panel-h"><h2 id="h-latest">Aktivitas terakhir</h2><span class="meta">5 ujian terbaru</span></div>
+            <table>
+              <tbody>
+                <tr><td><p class="t">UH Turunan Fungsi</p><p class="s">Matematika, 7 Des</p></td><td class="r"><span class="tag ok">Lulus</span></td><td class="r score num" style="width:56px">82,0</td></tr>
+                <tr><td><p class="t">Esai Teks Eksplanasi</p><p class="s">Bahasa Indonesia, 4 Des</p></td><td class="r"><span class="tag neu">Menunggu</span></td><td class="r score num muted">&ndash;</td></tr>
+                <tr><td><p class="t">UH Sistem Peredaran Darah</p><p class="s">Biologi, 3 Des</p></td><td class="r"><span class="tag ok">Lulus</span></td><td class="r score num">91,5</td></tr>
+                <tr><td><p class="t">Kuis Hukum Newton</p><p class="s">Fisika, 1 Des</p></td><td class="r"><span class="tag warn">Remedial</span></td><td class="r score low num">64,0</td></tr>
+                <tr><td><p class="t">UH Asam dan Basa</p><p class="s">Kimia, 30 Nov</p></td><td class="r"><span class="tag bad">Tidak lulus</span></td><td class="r score fail num">57,5</td></tr>
+              </tbody>
+            </table>
+            <div class="panel-f"><span>Nilai di bawah 75 perlu remedial</span><a href="#" style="color:var(--accent);font-weight:500">Lihat semua nilai</a></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Part 2: Komponen ===== -->
+      <div class="sheet-title">
+        <h2>Komponen</h2>
+        <p>Elemen yang sama di ketiga opsi, versi Rapor</p>
+      </div>
+
+      <section class="group" aria-labelledby="g-nav">
+        <header><h3 id="g-nav">Navigasi</h3><p>Rel ikon 64 px dengan label pendek. Akun dan tombol keluar ada di bawah rel.</p></header>
+        <div class="spec">
+          <figure>
+            <div class="rail-demo"><nav class="nav" aria-label="Contoh rel"><a href="#" aria-current="page"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a><a href="#"><svg class="i"><use href="#i-exam"/></svg>Ujian</a><a href="#"><svg class="i"><use href="#i-grade"/></svg>Nilai</a><a href="#"><svg class="i"><use href="#i-class"/></svg>Kelas</a></nav></div>
+            <figcaption>Menu siswa lengkap</figcaption>
+          </figure>
+          <figure>
+            <div class="state-strip">
+              <div class="cell"><div class="nav"><a href="#"><svg class="i"><use href="#i-exam"/></svg>Ujian</a></div><span class="cond muted" style="font-size:12px">Bawaan</span></div>
+              <div class="cell"><div class="nav"><a href="#" class="is-hover"><svg class="i"><use href="#i-exam"/></svg>Ujian</a></div><span class="cond muted" style="font-size:12px">Hover</span></div>
+              <div class="cell"><div class="nav"><a href="#" class="is-focus"><svg class="i"><use href="#i-exam"/></svg>Ujian</a></div><span class="cond muted" style="font-size:12px">Fokus</span></div>
+              <div class="cell"><div class="nav"><a href="#" aria-current="page"><svg class="i"><use href="#i-exam"/></svg>Ujian</a></div><span class="cond muted" style="font-size:12px">Aktif</span></div>
+            </div>
+            <figcaption>Status item menu</figcaption>
+          </figure>
+          <figure>
+            <div class="state-strip">
+              <div class="cell"><span class="avatar">DL</span><span class="cond muted" style="font-size:12px">Bawaan</span></div>
+              <div class="cell"><span class="avatar is-hover">DL</span><span class="cond muted" style="font-size:12px">Hover</span></div>
+              <div class="cell"><span class="avatar is-open">DL</span><span class="cond muted" style="font-size:12px">Terbuka</span></div>
+            </div>
+            <figcaption>Tombol akun</figcaption>
+          </figure>
+          <figure>
+            <div class="pmenu static" role="menu" aria-label="Contoh menu akun">
+              <div class="pmenu-head"><b>Dinda Ayu Lestari</b><span>Siswa, XI IPA 2</span></div>
+              <button role="menuitem"><svg class="i"><use href="#i-user"/></svg>Profil saya</button>
+              <button role="menuitem" class="out"><svg class="i"><use href="#i-out"/></svg>Keluar</button>
+            </div>
+            <figcaption>Menu akun terbuka, Keluar dengan hover merah</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g-table">
+        <header><h3 id="g-table">Tabel data</h3><p>Nilai saya. Cari, saring status, lihat detail, pindah halaman.</p></header>
+        <div class="spec" style="display:block">
+          <div class="panel">
+            <div class="panel-h" style="flex-wrap:wrap">
+              <h2>Nilai saya</h2>
+              <div class="dt-tools">
+                <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="dtSearch" type="search" placeholder="Cari ujian atau mapel" aria-label="Cari ujian atau mata pelajaran"></label>
+                <button class="btn btn-secondary" id="filterBtn" aria-expanded="false" aria-controls="chips"><svg class="i"><use href="#i-filter"/></svg>Filter status</button>
+              </div>
+            </div>
+            <div class="chips" id="chips" role="group" aria-label="Saring status">
+              <button class="chip" aria-pressed="true" data-f="all">Semua</button>
+              <button class="chip" aria-pressed="false" data-f="Lulus">Lulus</button>
+              <button class="chip" aria-pressed="false" data-f="Remedial">Remedial</button>
+              <button class="chip" aria-pressed="false" data-f="Tidak lulus">Tidak lulus</button>
+              <button class="chip" aria-pressed="false" data-f="Menunggu">Menunggu</button>
+            </div>
+            <div class="scroll">
+              <table style="min-width:760px">
+                <thead><tr><th class="r" style="width:44px">No</th><th>Judul ujian</th><th>Mapel</th><th class="hide-sm">Guru</th><th>Selesai</th><th class="r">Durasi</th><th class="r">Nilai</th><th>Status</th><th class="r">Aksi</th></tr></thead>
+                <tbody id="dtBody"></tbody>
+              </table>
+            </div>
+            <div class="panel-f">
+              <span id="dtInfo">Menampilkan 1 sampai 8 dari 18 ujian</span>
+              <div class="pager" aria-label="Halaman">
+                <button disabled aria-label="Sebelumnya"><svg class="i"><use href="#i-left"/></svg></button>
+                <button aria-current="page">1</button><button>2</button><button>3</button>
+                <button aria-label="Berikutnya"><svg class="i"><use href="#i-right"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g-cards">
+        <header><h3 id="g-cards">Kartu dashboard</h3><p>Kartu statistik, kartu ujian dengan aksi, dan kartu nilai.</p></header>
+        <div class="spec">
+          <div class="cards">
+            <article class="card">
+              <p class="lbl"><span>Ujian selesai</span><span class="dot done"></span></p>
+              <p class="big num">18</p>
+              <dl>
+                <dt>Bulan ini</dt><dd class="num">4 ujian</dd>
+                <dt>Tepat waktu</dt><dd class="num">17 dari 18</dd>
+                <dt>Rata-rata durasi</dt><dd class="num">48 menit</dd>
+              </dl>
+              <div class="split"><span class="cond muted" style="font-size:12.5px">16 dinilai, 2 menunggu</span>
+                <svg class="spark" viewBox="0 0 72 22" aria-label="Ujian selesai per bulan"><polyline points="2,18 19,14 36,15 53,10 70,5"/><circle cx="70" cy="5" r="2"/></svg></div>
+            </article>
+            <article class="card">
+              <p class="lbl"><span>Kuis Vektor dan Gerak Parabola</span><span class="tag neu">Belum mulai</span></p>
+              <dl>
+                <dt>Mapel</dt><dd>Fisika <span class="code" style="margin-left:4px">FIS</span></dd>
+                <dt>Waktu</dt><dd class="num">Kamis, 10 Des, 07.30</dd>
+                <dt>Durasi</dt><dd class="num">45 menit, 20 soal</dd>
+                <dt>Guru</dt><dd>Bpk. Hendra Wijaya</dd>
+              </dl>
+              <div class="split"><span class="cond muted" style="font-size:12.5px">Dibuka 2 hari lagi</span><button class="btn btn-primary btn-sm"><svg class="i"><use href="#i-play"/></svg>Mulai</button></div>
+            </article>
+            <article class="card">
+              <p class="lbl"><span>UH Sistem Peredaran Darah</span><span class="tag ok">Lulus</span></p>
+              <div style="display:flex;align-items:baseline;gap:8px"><p class="big num">91,5</p><span class="muted">/ 100</span></div>
+              <div class="mini-bars">
+                <div><span class="cond muted">PG</span><span class="bar"><i style="width:95%"></i></span><span class="r num">38/40</span></div>
+                <div><span class="cond muted">Esai</span><span class="bar"><i style="width:89%"></i></span><span class="r num">53,5/60</span></div>
+              </div>
+              <div class="split"><span class="cond muted" style="font-size:12.5px">Biologi, dinilai 3 Des</span><a href="#" style="color:var(--accent);font-size:13px;font-weight:500">Detail</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g-btn">
+        <header><h3 id="g-btn">Tombol dan tag</h3><p>Satu warna aksen untuk aksi utama. Warna status hanya untuk status.</p></header>
+        <div class="spec">
+          <figure><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary">Mulai ujian</button><button class="btn btn-secondary">Lihat detail</button><button class="btn btn-danger"><svg class="i"><use href="#i-out"/></svg>Keluar</button><button class="btn" disabled>Ditunda</button></div><figcaption>Primer, sekunder, bahaya, nonaktif</figcaption></figure>
+          <figure><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary is-hover">Mulai ujian</button><button class="btn btn-secondary is-hover">Lihat detail</button><button class="btn btn-danger is-hover"><svg class="i"><use href="#i-out"/></svg>Keluar</button></div><figcaption>Hover</figcaption></figure>
+          <figure><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag ok">Lulus</span><span class="tag warn">Remedial</span><span class="tag bad">Tidak lulus</span><span class="tag neu">Menunggu</span></div><figcaption>Sukses, peringatan, bahaya, netral</figcaption></figure>
+          <figure><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="grade a">A</span><span class="grade">B</span><span class="grade">C</span><span class="code">MTK</span><span class="code">BIN</span></div><figcaption>Predikat dan kode mapel</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g-form">
+        <header><h3 id="g-form">Input formulir</h3><p>Label di atas, bantuan di bawah, galat menyebut masalah dan cara memperbaikinya.</p></header>
+        <div class="spec">
+          <figure><div class="field"><label for="f1">Token ujian</label><input id="f1" placeholder="6 karakter, mis. K7Q2XA"><span class="help">Token dibagikan guru di kelas sebelum ujian dimulai.</span></div><figcaption>Bawaan</figcaption></figure>
+          <figure><div class="field"><label for="f2">Token ujian</label><input id="f2" class="is-focus" value="K7Q2"><span class="help">Token dibagikan guru di kelas sebelum ujian dimulai.</span></div><figcaption>Fokus</figcaption></figure>
+          <figure><div class="field err"><label for="f3">Token ujian</label><input id="f3" value="K7Q2X" aria-invalid="true" aria-describedby="f3e"><span class="help" id="f3e"><svg class="i"><use href="#i-alert"/></svg>Token harus 6 karakter. Periksa lagi huruf terakhirnya.</span></div><figcaption>Galat</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g-empty" style="border-bottom:0">
+        <header><h3 id="g-empty">Keadaan kosong</h3><p>Bila tidak ada data, katakan apa yang terjadi berikutnya.</p></header>
+        <div class="spec">
+          <div class="empty">
+            <span class="ic"><svg class="i" style="width:22px;height:22px"><use href="#i-inbox"/></svg></span>
+            <h4>Belum ada ujian berlangsung</h4>
+            <p>Ujian akan muncul di sini saat guru membukanya. Ujian berikutnya: Kuis Vektor dan Gerak Parabola, Kamis 10 Des pukul 07.30.</p>
+            <div class="acts"><button class="btn btn-secondary btn-sm"><svg class="i"><use href="#i-cal"/></svg>Lihat jadwal ujian</button></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Average scores per subject (report table)
+  // Graded exam scores per subject, oldest first. Count, average and trend all come from this list.
+  const subjects = [
+    ['MTK','Matematika',[74,79.5,82]],
+    ['BIN','Bahasa Indonesia',[85.4,87]],
+    ['BIG','Bahasa Inggris',[80,84]],
+    ['FIS','Fisika',[78.8,64]],
+    ['KIM','Kimia',[90.5,57.5]],
+    ['BIO','Biologi',[85.7,91.5]],
+    ['SEJ','Sejarah Indonesia',[80.5]],
+    ['PKN','PPKn',[84.2,85.2]],
+  ];
+  const fmt = n => n.toFixed(1).replace('.', ',');
+  const predikat = n => n >= 86 ? 'A' : n >= 75 ? 'B' : n >= 60 ? 'C' : 'D';
+  function spark(vals) {
+    const lo = 50, hi = 100, w = 72, h = 22;
+    const pts = vals.map((v, i) => [vals.length === 1 ? w / 2 : 2 + i * (w - 4) / (vals.length - 1), h - 2 - (v - lo) / (hi - lo) * (h - 4)]);
+    const k = h - 2 - (75 - lo) / (hi - lo) * (h - 4);
+    const last = pts[pts.length - 1];
+    const col = vals[vals.length - 1] < 75 ? 'var(--warn)' : 'var(--accent)';
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-label="Nilai ujian: ${vals.map(fmt).join(', ')}"><line class="kkm" x1="0" y1="${k.toFixed(1)}" x2="${w}" y2="${k.toFixed(1)}"/><polyline points="${pts.map(p => p.map(c => c.toFixed(1)).join(',')).join(' ')}"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2" style="fill:${col}"/></svg>`;
+  }
+  document.getElementById('avgBody').innerHTML = subjects.map(([code, name, tr]) => {
+    const n = tr.length, avg = Math.round(tr.reduce((a, b) => a + b, 0) / n * 10) / 10;
+    const low = avg < 75, g = predikat(avg);
+    return `<tr><td><span class="code">${code}</span></td><td>${name}</td><td class="r num">${n}</td><td><div class="bar"><i class="${low ? 'low' : ''}" style="width:${avg}%"></i></div></td><td class="r score num ${low ? 'low' : ''}">${fmt(avg)}</td><td>${spark(tr)}</td><td class="c"><span class="grade ${g === 'A' ? 'a' : ''}">${g}</span></td></tr>`;
+  }).join('');
+
+  // Data table: Nilai saya
+  const rows = [
+    ['UH Turunan Fungsi','MTK','Bpk. Bambang Hartono','Sen, 7 Des 2026','60 mnt',82.0,'Lulus'],
+    ['Esai Teks Eksplanasi','BIN','Ibu Ratna Sari','Jum, 4 Des 2026','90 mnt',null,'Menunggu'],
+    ['UH Sistem Peredaran Darah','BIO','Ibu Dewi Kartika','Kam, 3 Des 2026','60 mnt',91.5,'Lulus'],
+    ['Kuis Hukum Newton','FIS','Bpk. Hendra Wijaya','Sel, 1 Des 2026','30 mnt',64.0,'Remedial'],
+    ['UH Asam dan Basa','KIM','Bpk. Agus Santoso','Sen, 30 Nov 2026','60 mnt',57.5,'Tidak lulus'],
+    ['Reading Comprehension Unit 3','BIG','Ibu Anita Putri','Jum, 27 Nov 2026','45 mnt',84.0,'Lulus'],
+    ['Esai Nilai-Nilai Pancasila','PKN','Ibu Maya Lestari','Kam, 26 Nov 2026','90 mnt',null,'Menunggu'],
+    ['UH Pergerakan Nasional','SEJ','Ibu Rahmawati','Rab, 25 Nov 2026','60 mnt',80.5,'Lulus'],
+  ];
+  const tagClass = { 'Lulus': 'ok', 'Remedial': 'warn', 'Tidak lulus': 'bad', 'Menunggu': 'neu' };
+  const body = document.getElementById('dtBody');
+  const info = document.getElementById('dtInfo');
+  let filter = 'all';
+  function render() {
+    const q = document.getElementById('dtSearch').value.trim().toLowerCase();
+    const list = rows.filter(r => (filter === 'all' || r[6] === filter) && (!q || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().includes(q)));
+    body.innerHTML = list.length ? list.map((r, i) => {
+      const s = r[5], cls = s === null ? 'muted' : s < 60 ? 'fail' : s < 75 ? 'low' : '';
+      return `<tr><td class="r num muted">${i + 1}</td><td style="font-weight:500">${r[0]}</td><td><span class="code">${r[1]}</span></td><td class="hide-sm">${r[2]}</td><td class="num cond" style="white-space:nowrap">${r[3]}</td><td class="r num">${r[4]}</td><td class="r score num ${cls}">${s === null ? '&ndash;' : fmt(s)}</td><td><span class="tag ${tagClass[r[6]]}">${r[6]}</span></td><td><div class="row-act"><button class="btn btn-secondary btn-sm"><svg class="i"><use href="#i-eye"/></svg>Detail</button></div></td></tr>`;
+    }).join('') : `<tr class="no-rows"><td colspan="9">Tidak ada ujian yang cocok. Ubah kata kunci atau pilih status lain.</td></tr>`;
+    info.textContent = (q || filter !== 'all') ? `${list.length} hasil di halaman ini` : 'Menampilkan 1 sampai 8 dari 18 ujian';
+  }
+  document.getElementById('dtSearch').addEventListener('input', render);
+  const chips = document.getElementById('chips');
+  document.getElementById('filterBtn').addEventListener('click', e => {
+    const open = chips.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open);
+  });
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    filter = b.dataset.f; render();
+  });
+  render();
+
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(o => { o.setAttribute('aria-selected', o === t); document.getElementById(o.getAttribute('aria-controls')).hidden = o !== t; });
+  }));
+
+  // Profile menu
+  const av = document.getElementById('avatarBtn'), pm = document.getElementById('pmenu');
+  av.addEventListener('click', e => { e.stopPropagation(); const o = pm.classList.toggle('open'); av.setAttribute('aria-expanded', o); });
+  document.addEventListener('click', e => { if (!pm.contains(e.target)) { pm.classList.remove('open'); av.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { pm.classList.remove('open'); av.setAttribute('aria-expanded', 'false'); av.focus(); } });
+</script>
+</body>
+</html>

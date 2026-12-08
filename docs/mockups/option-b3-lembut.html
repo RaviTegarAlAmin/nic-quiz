@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B3 - Lembut: Dashboard Siswa, Halaman ujian, Admin Data Siswa, Komponen</title>
+<!-- Self-contained mockup (T007, round 2). Inline CSS and JS; the only external request is one Google Fonts stylesheet. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Lilita+One&display=swap">
+<style>
+  :root {
+    --ground: #E3E8F0;
+    --ground-2: #EEF2F7;
+    --paper: #FFFFFF;
+    --ink: #1D2340;
+    --ink-soft: #4A5170;
+    --rule: #CBD3E1;
+    --sun: #FFC93C;
+    --sun-deep: #F2B312;
+    --sun-tint: #FFF1C7;
+    --sun-pale: #FFF8E3;
+    --ok: #1D6E45;     --ok-tint: #DCF2E5;
+    --warn: #8A4B00;   --warn-tint: #FDE8D2;
+    --bad: #B02A20;    --bad-tint: #FCE1DD;
+    --grey: #4F5873;   --grey-tint: #E8ECF2;
+    --off-bg: #DDE2EA; --off-ink: #5D6580;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+    --text: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --line: 2.5px solid var(--ink);
+    --line-2: 2px solid var(--ink);
+    --lift: 4px 4px 0 var(--ink);
+    --lift-sm: 3px 3px 0 var(--ink);
+    --lift-big: 6px 6px 0 var(--ink);
+    --r-xl: 22px;
+    --r-lg: 16px;
+    --r-md: 14px;
+    --r-sm: 10px;
+    --r-pill: 999px;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scrollbar-color: var(--ink) var(--ground); }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 400 16px/1.5 var(--text); font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--sun); color: var(--ink); }
+  h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: .005em; line-height: 1.08; text-wrap: balance; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.s { width: 16px; height: 16px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--sun); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  .muted { color: var(--ink-soft); }
+
+  /* ---------- Mockup chrome: note + jump bar ---------- */
+  .note { background: var(--ink); color: #fff; font-size: 13px; padding: 7px 24px; text-align: center; }
+  .jump { position: sticky; top: 0; z-index: 30; background: rgba(227,232,240,.94); backdrop-filter: blur(6px); border-bottom: 2px solid var(--rule); }
+  .jump .wrap { display: flex; align-items: center; gap: 14px; padding-top: 10px; padding-bottom: 10px; }
+  .jump strong { font-family: var(--display); font-weight: 400; font-size: 20px; margin-right: 6px; white-space: nowrap; }
+  .jump ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+  .jump a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 6px 14px 6px 6px; border: var(--line-2); border-radius: var(--r-pill); background: var(--paper); transition: background .15s, transform .12s; }
+  .jump a:hover { background: var(--sun-tint); transform: translateY(-1px); }
+  .jump a b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12.5px; }
+
+  .part { padding: 56px 0 8px; scroll-margin-top: 64px; }
+  .part-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .part-head h2 { font-size: 40px; }
+  .part-head p { max-width: 60ch; color: var(--ink-soft); font-size: 15px; }
+
+  /* ---------- Shared pieces ---------- */
+  .block { background: var(--paper); border: var(--line); border-radius: var(--r-lg); box-shadow: var(--lift); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: var(--line-2); border-radius: var(--r-pill); padding: 3px 11px; font-size: 13.5px; font-weight: 600; background: var(--paper); white-space: nowrap; }
+  .code { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .04em; padding: 3px 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none;
+    font-weight: 700; font-size: 15.5px; padding: 10px 18px; border: var(--line); border-radius: var(--r-md);
+    background: var(--paper); box-shadow: var(--lift-sm); transition: transform .12s ease-out, box-shadow .12s ease-out, background .12s;
+    white-space: nowrap; min-height: 44px;
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn-primary { background: var(--sun); }
+  .btn-primary:hover { background: var(--sun-deep); }
+  .btn-secondary:hover { background: var(--ground-2); }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-dark:hover { background: #2B3360; }
+  .btn-danger { background: var(--paper); color: var(--bad); border-color: var(--bad); box-shadow: 3px 3px 0 var(--bad); }
+  .btn-danger:hover { background: var(--bad-tint); box-shadow: 4px 4px 0 var(--bad); }
+  .btn-ghost { border-color: transparent; box-shadow: none; background: none; }
+  .btn-ghost:hover { background: var(--ground-2); border-color: var(--ink); box-shadow: none; transform: none; }
+  .btn[disabled] { background: var(--off-bg); color: var(--off-ink); border-color: #9AA2B8; box-shadow: none; cursor: not-allowed; transform: none; }
+  .btn-lg { font-size: 19px; padding: 13px 26px; border-radius: 16px; min-height: 54px; }
+  .btn-sm { font-size: 14px; padding: 6px 12px; border-radius: 11px; min-height: 38px; border-width: 2px; }
+  .btn-icon { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 11px; border-width: 2px; box-shadow: none; }
+  .btn-icon:hover { box-shadow: var(--lift-sm); }
+
+  .tag { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); padding: 3px 11px 3px 9px; font-size: 13px; font-weight: 700; white-space: nowrap; line-height: 1.35; }
+  .tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .tag-ok { background: var(--ok-tint); color: var(--ok); }
+  .tag-warn { background: var(--warn-tint); color: var(--warn); }
+  .tag-bad { background: var(--bad-tint); color: var(--bad); }
+  .tag-grey { background: var(--grey-tint); color: var(--grey); }
+  .tag-accent { background: var(--sun-tint); color: var(--ink); }
+  .tag-accent::before { background: var(--sun-deep); box-shadow: 0 0 0 1.5px var(--ink); }
+
+  .save { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+  .save i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+  .save.is-saving { color: var(--warn); }
+  .save.is-saving i { background: var(--warn); animation: pulse 1s ease-in-out infinite; }
+  .save.is-done { color: var(--ok); }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ---------- Part 1: Dashboard Siswa ---------- */
+  .nav { display: flex; align-items: center; gap: 18px; background: var(--paper); border: var(--line); border-radius: var(--r-xl); box-shadow: var(--lift); padding: 10px 12px 10px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-mark { width: 40px; height: 40px; border: var(--line); border-radius: 13px; background: var(--sun); display: grid; place-items: center; font-family: var(--display); font-size: 21px; line-height: 1; }
+  .brand-name { font-family: var(--display); font-size: 23px; }
+  .menu { display: flex; gap: 4px; margin: 0 auto 0 10px; padding: 0; list-style: none; }
+  .menu a { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 15px; border: 2px solid transparent; border-radius: var(--r-pill); transition: background .15s, border-color .15s; }
+  .menu a:hover, .menu a.is-hover { background: var(--ground-2); border-color: var(--rule); }
+  .menu a[aria-current="page"], .menu a.is-active { background: var(--sun); border-color: var(--ink); }
+  .menu a.is-focus { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .profile { position: relative; }
+  .profile-btn { display: flex; align-items: center; gap: 10px; background: none; border: 2px solid transparent; border-radius: var(--r-pill); padding: 3px 10px 3px 3px; cursor: pointer; text-align: left; transition: background .15s, border-color .15s; }
+  .profile-btn:hover, .profile-btn[aria-expanded="true"] { background: var(--ground-2); border-color: var(--ink); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; border: var(--line-2); background: var(--sun-tint); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+  .who b { display: block; font-size: 14px; line-height: 1.2; }
+  .who span { font-size: 12.5px; color: var(--ink-soft); }
+  .dropdown { position: absolute; right: 0; top: calc(100% + 10px); width: 220px; z-index: 20; background: var(--paper); border: var(--line); border-radius: var(--r-md); box-shadow: var(--lift); padding: 6px; }
+  .dropdown a, .dropdown button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: none; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .dropdown a:hover { background: var(--ground-2); }
+  .dropdown .logout { color: var(--bad); }
+  .dropdown .logout:hover { background: var(--bad-tint); }
+  .dropdown hr { border: 0; border-top: 2px solid var(--ground-2); margin: 4px 6px; }
+
+  .hello { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 34px 0 20px; }
+  .hello h3 { font-size: 46px; }
+  .hello p { font-size: 17px; margin-top: 4px; color: var(--ink-soft); }
+
+  .arena { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
+  .hero { position: relative; overflow: hidden; background: var(--sun); border: var(--line); border-radius: 26px; box-shadow: var(--lift-big); padding: 30px 34px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 26px 32px; align-items: end; }
+  .hero::before { content: ""; position: absolute; right: -90px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; background: rgba(255,255,255,.28); pointer-events: none; }
+  .hero > * { position: relative; }
+  .hero .tag { background: var(--paper); border: var(--line-2); padding: 3px 12px 3px 9px; color: var(--ok); }
+  .hero .tag::before { animation: pulse 1.6s ease-in-out infinite; }
+  .hero h4 { font-size: 46px; margin: 16px 0 14px; max-width: 16ch; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .timer-hero small { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; text-align: right; }
+  .digits { display: flex; gap: 6px; align-items: flex-start; font-family: var(--display); }
+  .digits .unit { display: grid; justify-items: center; gap: 6px; }
+  .digits span { background: var(--paper); border: var(--line); border-radius: 16px; font-size: 60px; line-height: 1; padding: 10px 10px 6px; min-width: 2.1ch; text-align: center; box-shadow: var(--lift); }
+  .digits em { font: 600 13px/1 var(--text); font-style: normal; }
+  .digits b { font-size: 44px; font-weight: 400; padding-top: 14px; }
+  .hero-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .hero-foot p { font-size: 15px; max-width: 48ch; }
+
+  .tiles { display: grid; grid-template-rows: repeat(3, 1fr); gap: 14px; }
+  .tile { display: flex; align-items: center; gap: 16px; background: var(--paper); border: var(--line); border-radius: var(--r-lg); box-shadow: var(--lift-sm); padding: 12px 18px; text-decoration: none; transition: transform .12s ease-out, box-shadow .12s ease-out; }
+  .tile:hover { transform: translate(-1px, -1px); box-shadow: var(--lift); }
+  .tile .n { font-family: var(--display); font-size: 54px; line-height: .95; min-width: 1.3ch; }
+  .tile b { display: block; font-size: 16.5px; }
+  .tile span span { font-size: 14px; color: var(--ink-soft); }
+  .tile .ico { margin-left: auto; width: 44px; height: 44px; border-radius: 14px; background: var(--ground-2); border: 2px solid var(--rule); display: grid; place-items: center; }
+
+  .row2 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; margin-top: 28px; }
+  .panel { padding: 22px 24px 24px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .panel-head h4 { font-size: 27px; }
+
+  .seg { display: inline-flex; gap: 4px; background: var(--ground-2); border: var(--line-2); border-radius: var(--r-pill); padding: 4px; }
+  .seg button { border: 0; background: none; border-radius: var(--r-pill); padding: 6px 13px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; gap: 6px; align-items: center; min-height: 34px; }
+  .seg button:hover { background: #fff; }
+  .seg button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .seg .count { font-size: 12px; background: var(--sun); color: var(--ink); border-radius: var(--r-pill); padding: 0 7px; font-weight: 800; }
+
+  .exam-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .exam-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 14px; align-items: center; border: var(--line-2); border-radius: var(--r-md); padding: 10px 12px 10px 10px; background: #fff; }
+  .exam-row.is-live { background: var(--sun-pale); }
+  .badge { width: 50px; height: 50px; border: var(--line-2); border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-size: 15.5px; background: var(--ground-2); }
+  .exam-row.is-live .badge { background: var(--sun); }
+  .exam-row h5 { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.3; }
+  .exam-row .sub { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+  .exam-row .sub span { display: inline-flex; gap: 5px; align-items: center; }
+
+  .avg-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; }
+  .ring { position: relative; width: 140px; height: 140px; }
+  .ring svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring .val b { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1; }
+  .ring .val span { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .facts { display: grid; gap: 9px; }
+  .fact { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--ground-2); padding-bottom: 8px; }
+  .fact:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fact span { font-size: 14.5px; font-weight: 500; }
+  .fact b { font-family: var(--display); font-weight: 400; font-size: 23px; display: flex; align-items: center; gap: 8px; }
+  .fact b small { font-family: var(--text); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .bars { margin-top: 20px; display: grid; gap: 8px; }
+  .bars h5 { margin: 0 0 4px; font-weight: 700; font-size: 15.5px; display: flex; justify-content: space-between; gap: 8px; }
+  .bars h5 span { font-weight: 500; font-size: 13px; color: var(--ink-soft); }
+  .bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 14px; }
+  .bar .lbl { font-family: var(--display); font-size: 15px; letter-spacing: .03em; }
+  .bar .track { position: relative; height: 18px; border: var(--line-2); border-radius: var(--r-pill); background: var(--ground-2); overflow: hidden; }
+  .bar .fill { position: absolute; inset: 0 auto 0 0; border-right: var(--line-2); border-radius: var(--r-pill); background: var(--ink); }
+  .bar .fill.under { background: repeating-linear-gradient(135deg, var(--warn-tint) 0 5px, #F3C9A0 5px 9px); }
+  .bar .track::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: 75%; border-left: 3px solid var(--sun-deep); }
+  .bar .v { font-weight: 800; text-align: right; }
+  .bar .v.under { color: var(--warn); }
+
+  .recent { margin-top: 28px; padding: 22px 24px 24px; }
+  .recent-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .rc { border: var(--line-2); border-radius: var(--r-md); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+  .rc .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rc h5 { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.3; min-height: 2.6em; }
+  .rc .big { font-family: var(--display); font-size: 44px; line-height: 1; }
+  .rc .big.wait { font-family: var(--text); font-weight: 700; font-size: 18px; color: var(--grey); padding: 12px 0 9px; }
+  .rc .when { font-size: 13px; color: var(--ink-soft); }
+
+  /* ---------- Part 2: Halaman ujian ---------- */
+  .exam-shell { background: var(--paper); border: var(--line); border-radius: var(--r-xl); box-shadow: var(--lift-big); overflow: hidden; }
+  .exam-bar { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-bottom: var(--line); background: var(--paper); }
+  .exam-bar .title { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
+  .exam-bar h3 { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .exam-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; padding: 22px; background: var(--ground-2); }
+  .q-card { padding: 22px 24px; }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .q-num { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+  .q-num b { font-family: var(--display); font-weight: 400; font-size: 26px; background: var(--ink); color: #fff; border-radius: 12px; padding: 4px 12px 2px; }
+  .flag-btn[aria-pressed="true"] { background: var(--sun-tint); border-color: var(--ink); }
+  .flag-btn[aria-pressed="true"] svg { fill: var(--ink); }
+  .q-text { font-size: 20px; line-height: 1.55; max-width: 62ch; }
+  .q-text .frac { font-weight: 700; }
+  .q-count { margin-top: 14px; font-size: 14px; color: var(--ink-soft); text-align: right; }
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; text-align: left; cursor: pointer; background: var(--paper); border: var(--line); border-radius: var(--r-md); padding: 10px 14px 10px 10px; font-size: 18px; font-weight: 600; transition: transform .12s, box-shadow .12s, background .12s; }
+  .opt:hover { background: var(--sun-pale); transform: translate(-1px, -1px); box-shadow: var(--lift-sm); }
+  .opt .letter { width: 40px; height: 40px; flex: none; border-radius: 50%; border: var(--line-2); display: grid; place-items: center; font-family: var(--display); font-size: 19px; font-weight: 400; background: var(--ground-2); }
+  .opt .tick { margin-left: auto; opacity: 0; }
+  .opt[aria-checked="true"] { background: var(--sun); box-shadow: var(--lift); }
+  .opt[aria-checked="true"] .letter { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .opt[aria-checked="true"] .tick { opacity: 1; }
+  .q-nav { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .q-nav .spacer { margin-right: auto; }
+  .essay { margin-top: 22px; padding: 22px 24px; }
+  .essay textarea { display: block; width: 100%; min-height: 132px; resize: vertical; border: var(--line); border-radius: var(--r-md); padding: 12px 14px; font-size: 16px; line-height: 1.55; background: #fff; outline: none; }
+  .essay textarea:focus { box-shadow: 0 0 0 4px var(--sun); }
+  .essay-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 13.5px; flex-wrap: wrap; }
+
+  .side { display: grid; gap: 18px; align-content: start; }
+  .clock { padding: 18px 20px; }
+  .clock small { display: flex; justify-content: space-between; font-weight: 700; font-size: 14.5px; }
+  .clock .t { font-family: var(--display); font-size: 58px; line-height: 1; margin: 8px 0 12px; letter-spacing: .02em; }
+  .clock .track { height: 14px; border: var(--line-2); border-radius: var(--r-pill); background: var(--ground-2); overflow: hidden; }
+  .clock .track i { display: block; height: 100%; background: var(--sun); border-right: var(--line-2); border-radius: var(--r-pill); }
+  .clock p { font-size: 13.5px; color: var(--ink-soft); margin-top: 8px; }
+  .qlist { padding: 18px 18px 16px; }
+  .qlist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .qlist-head h4 { font-size: 24px; }
+  .grid-q { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+  .grid-q button { position: relative; aspect-ratio: 1; border: var(--line-2); border-radius: var(--r-sm); background: #fff; font-weight: 800; font-size: 14.5px; cursor: pointer; transition: transform .1s; padding: 0; }
+  .grid-q button:hover { transform: translateY(-1px); box-shadow: 2px 2px 0 var(--ink); }
+  .grid-q button.answered { background: var(--sun); }
+  .grid-q button.current { background: var(--ink); color: #fff; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+  .grid-q button.flagged::after { content: ""; position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--warn); border: 2px solid #fff; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 14px; font-size: 13.5px; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .legend i { width: 18px; height: 18px; border-radius: 6px; border: var(--line-2); flex: none; position: relative; }
+  .legend .l-ans { background: var(--sun); } .legend .l-cur { background: var(--ink); } .legend .l-no { background: #fff; }
+  .legend .l-flag::after { content: ""; position: absolute; top: -5px; right: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); border: 2px solid #fff; }
+  .legend b { margin-left: auto; }
+  .submit-box { display: grid; gap: 10px; }
+  .submit-box .btn { width: 100%; }
+  .confirm { background: var(--paper); border: var(--line); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--lift); }
+  .confirm h5 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+  .confirm p { font-size: 14px; color: var(--ink-soft); margin-bottom: 12px; }
+  .confirm .row { display: flex; gap: 8px; }
+  .confirm .row .btn { flex: 1; }
+
+  /* ---------- Part 3: Admin Data Siswa ---------- */
+  .admin { display: grid; grid-template-columns: 236px minmax(0, 1fr); background: var(--paper); border: var(--line); border-radius: var(--r-xl); box-shadow: var(--lift-big); overflow: hidden; }
+  .aside { border-right: var(--line-2); padding: 18px 14px; display: flex; flex-direction: column; gap: 18px; background: var(--paper); }
+  .aside .brand { padding: 0 4px; }
+  .aside nav p { font-size: 13px; font-weight: 700; color: var(--ink-soft); padding: 0 10px 6px; }
+  .aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .aside a { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 12px; border: 2px solid transparent; border-radius: 12px; }
+  .aside a:hover { background: var(--ground-2); }
+  .aside a[aria-current="page"] { background: var(--sun); border-color: var(--ink); }
+  .aside .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid var(--rule); border-radius: 14px; font-size: 13.5px; }
+  .aside .me b { display: block; font-size: 14px; }
+  .main { padding: 22px 26px 26px; min-width: 0; background: var(--paper); }
+  .main-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .main-head h3 { font-size: 34px; }
+  .crumb { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 2px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat { border: var(--line-2); border-radius: var(--r-lg); padding: 12px 16px; display: flex; align-items: center; gap: 14px; }
+  .stat .n { font-family: var(--display); font-size: 40px; line-height: 1; }
+  .stat b { display: block; font-size: 14.5px; }
+  .stat span span { font-size: 13px; color: var(--ink-soft); }
+
+  .classes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .classes > span { font-weight: 700; font-size: 14px; margin-right: 4px; }
+  .classes button { display: inline-flex; align-items: center; gap: 8px; border: var(--line-2); background: #fff; border-radius: var(--r-pill); padding: 5px 6px 5px 13px; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 36px; }
+  .classes button small { font-size: 12px; font-weight: 700; background: var(--ground-2); border-radius: var(--r-pill); padding: 1px 8px; }
+  .classes button:hover { background: var(--ground-2); }
+  .classes button[aria-pressed="true"] { background: var(--sun); }
+  .classes button[aria-pressed="true"] small { background: #fff; }
+
+  .addform { border: var(--line); border-radius: var(--r-lg); margin-bottom: 18px; overflow: hidden; }
+  .addform-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 18px; background: var(--sun-pale); border-bottom: var(--line-2); }
+  .addform-head h4 { font-size: 22px; }
+  .addform-body { padding: 16px 18px 18px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px 16px; }
+  .addform-body .wide { grid-column: 1 / -1; }
+  .addform-foot { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .addform-foot p { font-size: 13.5px; color: var(--ink-soft); margin-left: auto; }
+
+  .field { display: grid; gap: 6px; align-content: start; }
+  .field label { font-weight: 700; font-size: 14.5px; }
+  .field input, .field select { height: 46px; border: var(--line-2); border-radius: 12px; padding: 0 13px; background: #fff; font-size: 15.5px; outline: none; transition: box-shadow .12s; width: 100%; }
+  .field input::placeholder { color: #6A7190; }
+  .field input:focus, .field select:focus, .field input.is-focus { box-shadow: 0 0 0 4px var(--sun); }
+  .field .help { font-size: 13px; color: var(--ink-soft); }
+  .field.has-error input { border-color: var(--bad); background: #FFF6F4; }
+  .field.has-error .help { color: var(--bad); font-weight: 700; display: flex; gap: 6px; align-items: start; }
+  .field input[disabled] { background: var(--off-bg); border-color: #9AA2B8; color: var(--off-ink); cursor: not-allowed; }
+
+  .table-card { border: var(--line-2); border-radius: var(--r-lg); overflow: hidden; }
+  .table-tools { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: var(--line-2); flex-wrap: wrap; }
+  .table-tools h4 { font-family: var(--text); font-weight: 800; font-size: 16.5px; margin-right: auto; }
+  .search { display: flex; align-items: center; gap: 8px; border: var(--line-2); border-radius: 12px; padding: 0 12px; background: #fff; width: 280px; height: 42px; }
+  .search:focus-within { box-shadow: 0 0 0 4px var(--sun); }
+  .search input { border: 0; outline: 0; background: none; width: 100%; font-size: 15px; }
+  .search input::placeholder { color: #6A7190; }
+  .bulk { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--ink); color: #fff; flex-wrap: wrap; }
+  .bulk .count { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; margin-right: auto; }
+  .bulk .count b { background: var(--sun); color: var(--ink); border-radius: var(--r-pill); padding: 0 9px; font-size: 14px; }
+  .bulk .btn { background: transparent; color: #fff; border-color: #fff; box-shadow: none; }
+  .bulk .btn:hover { background: rgba(255,255,255,.12); transform: none; }
+  .bulk .btn.del { border-color: #FFB4AA; color: #FFD3CC; }
+  .scroll-x { overflow-x: auto; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; background: #fff; }
+  th { text-align: left; font-size: 13.5px; font-weight: 800; background: var(--ground-2); padding: 10px 14px; border-bottom: var(--line-2); white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1.5px solid var(--ground); font-size: 15px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #F7F9FC; }
+  tbody tr.is-selected td { background: var(--sun-pale); }
+  td.nis { font-variant-numeric: tabular-nums; font-weight: 600; }
+  td.addr { color: var(--ink-soft); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td .name { font-weight: 700; text-decoration: none; white-space: nowrap; }
+  td .name:hover { text-decoration: underline; }
+  td.c, th.c { width: 46px; padding-right: 0; }
+  td.act { text-align: right; white-space: nowrap; }
+  td.act .btn-icon + .btn-icon { margin-left: 6px; }
+  .btn-icon.del { color: var(--bad); border-color: var(--bad); }
+  .btn-icon.del:hover { background: var(--bad-tint); box-shadow: 3px 3px 0 var(--bad); }
+  .gender { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--ground-2); font-weight: 800; font-size: 13.5px; }
+  .check { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border: var(--line-2); border-radius: 7px; background: #fff; display: grid; place-items: center; cursor: pointer; vertical-align: middle; }
+  .check::after { content: ""; width: 10px; height: 6px; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .check:checked { background: var(--sun); }
+  .check:checked::after { opacity: 1; }
+  .check:indeterminate { background: var(--sun); }
+  .check:indeterminate::after { opacity: 1; width: 10px; height: 0; border-left: 0; transform: none; }
+  .no-rows td { text-align: center; color: var(--ink-soft); padding: 26px; }
+  .table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: var(--line-2); flex-wrap: wrap; font-size: 14px; }
+  .pager { display: flex; gap: 6px; }
+  .pager button { min-width: 36px; height: 36px; border: var(--line-2); background: #fff; border-radius: 10px; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0 6px; }
+  .pager button:hover { background: var(--ground-2); }
+  .pager button[aria-current="page"] { background: var(--ink); color: #fff; }
+  .pager button[disabled] { opacity: .45; cursor: not-allowed; }
+
+  /* ---------- Part 4: Komponen ---------- */
+  .sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: 64px; }
+  .spec { background: var(--paper); border: var(--line-2); border-radius: var(--r-lg); padding: 18px 20px 20px; }
+  .spec.span-2 { grid-column: span 2; }
+  .spec > h4 { font-size: 22px; margin-bottom: 14px; }
+  .label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; }
+  .row-flex { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .stack { display: grid; gap: 14px; }
+  .mini-card { border: var(--line); border-radius: var(--r-lg); box-shadow: var(--lift-sm); padding: 16px; display: grid; gap: 10px; }
+  .mini-card .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mini-card h5 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .mini-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 14px; }
+  .mini-card dt { color: var(--ink-soft); }
+  .mini-card dd { margin: 0; font-weight: 600; }
+  .empty { text-align: center; padding: 22px 16px; display: grid; justify-items: center; gap: 8px; border: 2px dashed var(--rule); border-radius: var(--r-lg); }
+  .empty .pic { width: 68px; height: 68px; border: var(--line); border-radius: 20px; background: var(--sun-tint); display: grid; place-items: center; margin-bottom: 4px; }
+  .empty .pic svg.i { width: 32px; height: 32px; }
+  .empty h5 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; }
+  .empty p { color: var(--ink-soft); max-width: 36ch; font-size: 14.5px; margin-bottom: 6px; }
+  .spec { min-width: 0; }
+  .demo-table { border: var(--line-2); border-radius: var(--r-md); overflow-x: auto; }
+  .demo-table table { min-width: 0; }
+  .foot { text-align: center; color: var(--ink-soft); font-size: 13px; padding: 0 0 40px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .arena { grid-template-columns: 1fr; }
+    .tiles { grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .row2 { grid-template-columns: 1fr; }
+    .recent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .exam-body { grid-template-columns: 1fr; }
+    .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin { grid-template-columns: minmax(0, 1fr); }
+    .aside { min-width: 0; }
+    .aside { border-right: 0; border-bottom: var(--line-2); flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .aside nav { display: flex; align-items: center; gap: 8px; }
+    .aside nav p { display: none; }
+    .aside ul { display: flex; flex-wrap: wrap; }
+    .aside .me { margin: 0 0 0 auto; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .wrap { padding: 0 16px; }
+    .jump strong { display: none; }
+    .jump ol { flex-wrap: nowrap; overflow-x: auto; }
+    .jump a { font-size: 13.5px; white-space: nowrap; }
+    .part { padding-top: 40px; }
+    .part-head { flex-direction: column; align-items: start; gap: 6px; }
+    .part-head h2 { font-size: 32px; }
+    .nav { flex-wrap: wrap; gap: 10px; }
+    .menu { order: 3; width: 100%; margin: 0; justify-content: space-between; gap: 2px; }
+    .menu li { flex: 1; }
+    .menu a { width: 100%; justify-content: center; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 12.5px; }
+    .profile { margin-left: auto; }
+    .who { display: none; }
+    .hello { flex-direction: column; align-items: start; padding: 26px 0 16px; gap: 4px; }
+    .hello h3 { font-size: 36px; }
+    .hero { grid-template-columns: 1fr; padding: 22px 18px; border-radius: 22px; }
+    .hero h4 { font-size: 32px; }
+    .timer-hero small { text-align: left; }
+    .digits span { font-size: 42px; border-radius: 12px; }
+    .digits b { font-size: 32px; padding-top: 10px; }
+    .hero-foot .btn { width: 100%; }
+    .tiles { grid-template-columns: 1fr; }
+    .tile .n { font-size: 46px; }
+    .panel, .recent { padding: 18px 14px; }
+    .panel-head .seg { width: 100%; }
+    .seg button { flex: 1; justify-content: center; padding: 6px; font-size: 13px; }
+    .seg .count { display: none; }
+    .exam-row { grid-template-columns: 44px minmax(0, 1fr); }
+    .badge { width: 44px; height: 44px; font-size: 14px; }
+    .exam-row > :last-child { grid-column: 1 / -1; }
+    .exam-row > :last-child .btn { width: 100%; }
+    .avg-top { grid-template-columns: 1fr; justify-items: center; }
+    .facts { width: 100%; }
+    .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .exam-bar { flex-wrap: wrap; padding: 12px 14px; }
+    .exam-bar .title { width: 100%; }
+    .exam-bar h3 { font-size: 19px; white-space: normal; }
+    .exam-bar .who { display: none; }
+    .exam-body { padding: 14px; gap: 16px; }
+    .q-card, .essay { padding: 16px 14px; }
+    .q-text { font-size: 17.5px; }
+    .options { grid-template-columns: 1fr; }
+    .opt { font-size: 16.5px; min-height: 56px; }
+    .q-nav .btn { flex: 1; }
+    .q-nav .spacer { flex: 1 1 100%; margin: 0; }
+    .side { grid-template-columns: 1fr; }
+    .clock .t { font-size: 48px; }
+    .main { padding: 16px 14px 18px; }
+    .main-head h3 { font-size: 28px; }
+    .actions { width: 100%; }
+    .actions .btn { flex: 1 1 auto; }
+    .stats { gap: 10px; }
+    .stat { padding: 10px 12px; gap: 10px; }
+    .stat .n { font-size: 32px; }
+    .aside { gap: 10px; }
+    .aside .me { display: none; }
+    .aside nav { width: 100%; overflow-x: auto; }
+    .aside ul { flex-wrap: nowrap; }
+    .aside a { white-space: nowrap; padding: 8px 10px; font-size: 14px; }
+    .addform-body { grid-template-columns: 1fr; }
+    .addform-foot p { margin-left: 0; }
+    .addform-foot .btn { flex: 1; }
+    .search { width: 100%; }
+    .sheet { grid-template-columns: minmax(0, 1fr); }
+    .spec.span-2 { grid-column: auto; }
+  }
+  @media (max-width: 520px) {
+    .recent-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat { flex-direction: column; align-items: start; gap: 4px; }
+    .side .legend { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24"><path d="M12 21V7"/><path d="m16 12 2 2 4-4"/><path d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3"/></symbol>
+    <symbol id="i-grade" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/></symbol>
+    <symbol id="i-class" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-teacher" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  </defs>
+</svg>
+
+<div class="note">Mockup B3 - Lembut, bukan aplikasi asli. Task T007, putaran 2. Data contoh. Terakhir diubah 8 Desember 2026.</div>
+
+<nav class="jump" aria-label="Lompat ke bagian">
+  <div class="wrap">
+    <strong>B3 Lembut</strong>
+    <ol>
+      <li><a href="#dashboard"><b>1</b>Dashboard Siswa</a></li>
+      <li><a href="#ujian"><b>2</b>Halaman ujian</a></li>
+      <li><a href="#admin"><b>3</b>Admin: Data Siswa</a></li>
+      <li><a href="#komponen"><b>4</b>Komponen</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<!-- =================== PART 1: DASHBOARD SISWA =================== -->
+<section class="part wrap" id="dashboard" aria-labelledby="p1">
+  <div class="part-head">
+    <h2 id="p1">Dashboard Siswa</h2>
+    <p>Ujian yang sedang dibuka jadi blok utama. Kuning hanya muncul di sini sebagai blok warna; sisanya putih dengan garis navy.</p>
+  </div>
+
+  <header>
+    <div class="nav">
+      <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">N</span><span class="brand-name">NIC-Quiz</span></a>
+      <ul class="menu">
+        <li><a href="#dashboard" aria-current="page"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a></li>
+        <li><a href="#ujian"><svg class="i"><use href="#i-exam"/></svg>Ujian</a></li>
+        <li><a href="#dashboard"><svg class="i"><use href="#i-grade"/></svg>Nilai</a></li>
+        <li><a href="#dashboard"><svg class="i"><use href="#i-class"/></svg>Kelas</a></li>
+      </ul>
+      <div class="profile">
+        <button class="profile-btn" type="button" aria-expanded="false" aria-controls="profile-menu" id="profile-btn">
+          <span class="avatar" aria-hidden="true">RS</span>
+          <span class="who"><b>Rani Saputri</b><span>XI IPA 2</span></span>
+          <svg class="i"><use href="#i-down"/></svg>
+        </button>
+        <div class="dropdown" id="profile-menu" hidden>
+          <a href="#dashboard"><svg class="i"><use href="#i-user"/></svg>Profil Saya</a>
+          <hr>
+          <button type="button" class="logout"><svg class="i"><use href="#i-out"/></svg>Keluar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hello">
+    <div>
+      <h3>Halo, Rani!</h3>
+      <p>Satu ujian sudah dibuka. Tiga lagi sudah dijadwalkan.</p>
+    </div>
+    <span class="muted" style="font-size:14.5px">Selasa, 8 Desember 2026</span>
+  </div>
+
+  <div class="arena">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="tag">Sudah dibuka</span>
+        <h4 id="hero-title">Ulangan Harian Bab 3: Trigonometri</h4>
+        <div class="meta">
+          <span class="chip code">MTK</span>
+          <span class="chip"><svg class="i s"><use href="#i-clock"/></svg>90 menit</span>
+          <span class="chip"><svg class="i s"><use href="#i-list"/></svg>25 pilihan ganda, 3 esai</span>
+          <span class="chip"><svg class="i s"><use href="#i-teacher"/></svg>Bu Sri Wahyuni</span>
+        </div>
+      </div>
+      <div class="timer-hero">
+        <small>Ditutup dalam</small>
+        <div class="digits" data-countdown="7800" role="timer" aria-label="Ditutup dalam">
+          <div class="unit"><span data-h>02</span><em>jam</em></div><b>:</b><div class="unit"><span data-m>10</span><em>menit</em></div><b>:</b><div class="unit"><span data-s>00</span><em>detik</em></div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <a class="btn btn-dark btn-lg" href="#ujian"><svg class="i"><use href="#i-play"/></svg>Mulai Ujian</a>
+        <p>Waktu 90 menit berjalan sejak kamu menekan Mulai. Jawaban tersimpan otomatis.</p>
+      </div>
+    </section>
+
+    <div class="tiles">
+      <a class="tile" href="#dashboard"><span class="n">3</span><span><b>Ujian Mendatang</b><span>terdekat besok, 07.30</span></span><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span></a>
+      <a class="tile" href="#dashboard"><span class="n">2</span><span><b>Ujian Aktif</b><span>1 dibuka, 1 ditunda</span></span><span class="ico"><svg class="i"><use href="#i-live"/></svg></span></a>
+      <a class="tile" href="#dashboard"><span class="n">12</span><span><b>Ujian Selesai</b><span>semester ganjil</span></span><span class="ico"><svg class="i"><use href="#i-check"/></svg></span></a>
+    </div>
+  </div>
+
+  <div class="row2">
+    <section class="block panel" aria-labelledby="aktif-title">
+      <div class="panel-head">
+        <h4 id="aktif-title">Ujian Aktif</h4>
+        <div class="seg" role="tablist" aria-label="Saring ujian">
+          <button role="tab" type="button" aria-selected="true" data-filter="all">Semua <span class="count">5</span></button>
+          <button role="tab" type="button" aria-selected="false" data-filter="live">Berlangsung <span class="count">2</span></button>
+          <button role="tab" type="button" aria-selected="false" data-filter="soon">Akan Datang <span class="count">3</span></button>
+        </div>
+      </div>
+      <ul class="exam-list" id="exam-list">
+        <li class="exam-row is-live" data-kind="live">
+          <span class="badge">MTK</span>
+          <div><h5>UH Bab 3: Trigonometri</h5><div class="sub"><span><svg class="i s"><use href="#i-clock"/></svg>Berakhir: 2 jam lagi</span><span>90 menit</span></div></div>
+          <div><a class="btn btn-primary btn-sm" href="#ujian">Mulai</a></div>
+        </li>
+        <li class="exam-row" data-kind="live">
+          <span class="badge">KIM</span>
+          <div><h5>Simulasi UTS Kimia</h5><div class="sub"><span><svg class="i s"><use href="#i-clock"/></svg>Berakhir: 2 jam lagi</span><span>Dihentikan pengawas</span></div></div>
+          <div><button class="btn btn-sm" type="button" disabled><svg class="i s"><use href="#i-pause"/></svg>Ditunda</button></div>
+        </li>
+        <li class="exam-row" data-kind="soon">
+          <span class="badge">BIO</span>
+          <div><h5>Kuis Sel dan Jaringan</h5><div class="sub"><span><svg class="i s"><use href="#i-cal"/></svg>Mulai: besok, 07.30</span><span>45 menit</span><span>Pak Hendra Gunawan</span></div></div>
+          <div><span class="chip">Besok</span></div>
+        </li>
+        <li class="exam-row" data-kind="soon">
+          <span class="badge">BIN</span>
+          <div><h5>UH Teks Negosiasi</h5><div class="sub"><span><svg class="i s"><use href="#i-cal"/></svg>Mulai: 3 hari lagi</span><span>60 menit</span><span>Bu Dewi Lestari</span></div></div>
+          <div><span class="chip">Jum, 11 Des</span></div>
+        </li>
+        <li class="exam-row" data-kind="soon">
+          <span class="badge">FIS</span>
+          <div><h5>Kuis Vektor</h5><div class="sub"><span><svg class="i s"><use href="#i-cal"/></svg>Mulai: 6 hari lagi</span><span>30 menit</span><span>Pak Agus Salim</span></div></div>
+          <div><span class="chip">Sen, 14 Des</span></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block panel" aria-labelledby="avg-title">
+      <div class="panel-head"><h4 id="avg-title">Rata-Rata</h4><span class="chip">KKM 75</span></div>
+      <div class="avg-top">
+        <div class="ring" role="img" aria-label="Rata-rata 79,7 dari 100">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#1D2340" stroke-width="20"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#EEF2F7" stroke-width="14"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#FFC93C" stroke-width="14" stroke-linecap="round" stroke-dasharray="275.4 345.6"/>
+          </svg>
+          <div class="val"><b>79,7</b><span>dari 100</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Ujian Dinilai</span><b>11 <small>dari 12</small></b></div>
+          <div class="fact"><span>Tertinggi</span><b>88,3 <span class="chip code">BIO</span></b></div>
+          <div class="fact"><span>Terendah</span><b>69,4 <span class="chip code">SEJ</span></b></div>
+        </div>
+      </div>
+      <div class="bars" role="list" aria-label="Rata-rata mata pelajaran">
+        <h5>Rata-Rata Mata Pelajaran <span>garis kuning = KKM 75</span></h5>
+        <div class="bar" role="listitem"><span class="lbl">BIO</span><span class="track"><span class="fill" style="width:88.3%"></span></span><span class="v">88,3</span></div>
+        <div class="bar" role="listitem"><span class="lbl">BIN</span><span class="track"><span class="fill" style="width:86.5%"></span></span><span class="v">86,5</span></div>
+        <div class="bar" role="listitem"><span class="lbl">KIM</span><span class="track"><span class="fill" style="width:84%"></span></span><span class="v">84,0</span></div>
+        <div class="bar" role="listitem"><span class="lbl">BIG</span><span class="track"><span class="fill" style="width:80.1%"></span></span><span class="v">80,1</span></div>
+        <div class="bar" role="listitem"><span class="lbl">MTK</span><span class="track"><span class="fill" style="width:78.5%"></span></span><span class="v">78,5</span></div>
+        <div class="bar" role="listitem"><span class="lbl">FIS</span><span class="track"><span class="fill under" style="width:71.2%"></span></span><span class="v under">71,2</span></div>
+        <div class="bar" role="listitem"><span class="lbl">SEJ</span><span class="track"><span class="fill under" style="width:69.4%"></span></span><span class="v under">69,4</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="block recent" aria-labelledby="recent-title">
+    <div class="panel-head"><h4 id="recent-title">Aktivitas Terakhir</h4><a class="btn btn-secondary btn-sm" href="#dashboard">Lihat semua nilai</a></div>
+    <div class="recent-grid">
+      <article class="rc"><div class="top"><span class="chip code">BIN</span><span class="tag tag-grey">Menunggu</span></div><h5>UH Teks Eksposisi</h5><p class="big wait">Belum dinilai</p><p class="when">3 jam yang lalu</p></article>
+      <article class="rc"><div class="top"><span class="chip code">BIO</span><span class="tag tag-ok">Lulus</span></div><h5>Kuis Sistem Pencernaan</h5><p class="big">92,0</p><p class="when">2 hari yang lalu</p></article>
+      <article class="rc"><div class="top"><span class="chip code">FIS</span><span class="tag tag-warn">Remedial</span></div><h5>UH Hukum Newton</h5><p class="big" style="color:var(--warn)">64,5</p><p class="when">5 hari yang lalu</p></article>
+      <article class="rc"><div class="top"><span class="chip code">KIM</span><span class="tag tag-ok">Lulus</span></div><h5>Kuis Stoikiometri</h5><p class="big">85,0</p><p class="when">1 minggu yang lalu</p></article>
+      <article class="rc"><div class="top"><span class="chip code">SEJ</span><span class="tag tag-bad">Tidak Lulus</span></div><h5>UH Perang Dunia II</h5><p class="big" style="color:var(--bad)">58,0</p><p class="when">1 minggu yang lalu</p></article>
+    </div>
+  </section>
+</section>
+
+<!-- =================== PART 2: HALAMAN UJIAN =================== -->
+<section class="part wrap" id="ujian" aria-labelledby="p2">
+  <div class="part-head">
+    <h2 id="p2">Halaman ujian</h2>
+    <p>Tenang dan besar: satu soal, pilihan jawaban selebar jari, daftar soal di kanan. Kuning berarti sudah dijawab atau sedang dipilih.</p>
+  </div>
+
+  <div class="exam-shell">
+    <div class="exam-bar">
+      <div class="title"><span class="brand-mark" aria-hidden="true">N</span><span class="chip code">MTK</span><h3>Ulangan Harian Bab 3: Trigonometri</h3></div>
+      <span class="save is-done" id="save-top" role="status"><i aria-hidden="true"></i><span>Tersimpan otomatis, 10.42</span></span>
+      <span class="profile-btn" style="cursor:default"><span class="avatar" aria-hidden="true">RS</span><span class="who"><b>Rani Saputri</b><span>XI IPA 2</span></span></span>
+    </div>
+
+    <div class="exam-body">
+      <div>
+        <section class="block q-card" aria-labelledby="q-label">
+          <div class="q-top">
+            <span class="q-num" id="q-label">Pertanyaan <b id="q-no">12</b></span>
+            <button class="btn btn-sm btn-secondary flag-btn" type="button" id="flag-btn" aria-pressed="false"><svg class="i s"><use href="#i-book"/></svg><span>Tandai soal</span></button>
+          </div>
+          <p class="q-text" id="q-text">Diketahui sin A = <span class="frac">3/5</span> dengan A sudut lancip. Nilai cos A + tan A adalah ...</p>
+          <div class="options" role="radiogroup" aria-labelledby="q-label" id="options">
+            <button class="opt" type="button" role="radio" aria-checked="false" data-opt="A"><span class="letter">A</span><span class="txt">7/5</span><svg class="i tick"><use href="#i-tick"/></svg></button>
+            <button class="opt" type="button" role="radio" aria-checked="true" data-opt="B"><span class="letter">B</span><span class="txt">31/20</span><svg class="i tick"><use href="#i-tick"/></svg></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-opt="C"><span class="letter">C</span><span class="txt">8/5</span><svg class="i tick"><use href="#i-tick"/></svg></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-opt="D"><span class="letter">D</span><span class="txt">17/12</span><svg class="i tick"><use href="#i-tick"/></svg></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-opt="E"><span class="letter">E</span><span class="txt">27/20</span><svg class="i tick"><use href="#i-tick"/></svg></button>
+          </div>
+          <p class="q-count" id="q-count">14 Dari 28 Soal Terjawab</p>
+        </section>
+
+        <div class="q-nav">
+          <button class="btn btn-ghost spacer" type="button" id="clear-btn"><svg class="i"><use href="#i-erase"/></svg>Hapus pilihan</button>
+          <button class="btn btn-secondary" type="button" id="prev-btn"><svg class="i"><use href="#i-left"/></svg>Kembali</button>
+          <button class="btn btn-secondary" type="button" id="next-btn">Lanjut<svg class="i"><use href="#i-right"/></svg></button>
+        </div>
+
+        <section class="block essay" aria-labelledby="essay-label">
+          <div class="q-top">
+            <span class="q-num" id="essay-label">Pertanyaan <b>27</b></span>
+            <span class="tag tag-accent">Esai</span>
+          </div>
+          <p class="q-text" style="margin-bottom:14px">Buktikan identitas sin²x + cos²x = 1 dengan memakai segitiga siku-siku. Tuliskan langkahnya.</p>
+          <label class="sr" for="essay">Jawaban esai pertanyaan 27</label>
+          <textarea id="essay">Ambil segitiga siku-siku dengan sisi miring r, sisi depan y dan sisi samping x. Maka sin x = y/r dan cos x = x/r. Menurut Pythagoras, x² + y² = r², lalu kedua ruas dibagi r²</textarea>
+          <div class="essay-foot">
+            <span class="save is-saving" id="save-essay" role="status"><i aria-hidden="true"></i><span>Menyimpan...</span></span>
+            <span class="muted" id="essay-len">198 karakter</span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side" aria-label="Waktu dan daftar soal">
+        <section class="block clock" aria-labelledby="clock-label">
+          <small><span id="clock-label">Sisa waktu</span><span class="muted">dari 90 menit</span></small>
+          <p class="t" data-countdown="2832" data-compact role="timer" aria-labelledby="clock-label"><span data-h>00</span>:<span data-m>47</span>:<span data-s>12</span></p>
+          <div class="track" aria-hidden="true"><i id="clock-bar" style="width:52%"></i></div>
+          <p>Saat waktu habis, jawaban dikirim otomatis.</p>
+        </section>
+
+        <section class="block qlist" aria-labelledby="ql-title">
+          <div class="qlist-head"><h4 id="ql-title">Daftar Soal</h4><span class="muted" style="font-size:13.5px">1-25 PG, 26-28 esai</span></div>
+          <div class="grid-q" id="grid-q"></div>
+          <div class="legend" id="legend">
+            <span><i class="l-ans"></i>Dijawab <b data-c="ans">0</b></span>
+            <span><i class="l-no"></i>Belum <b data-c="no">0</b></span>
+            <span><i class="l-cur"></i>Sedang dibuka</span>
+            <span><i class="l-no l-flag"></i>Ditandai <b data-c="flag">0</b></span>
+          </div>
+        </section>
+
+        <div class="submit-box">
+          <button class="btn btn-primary btn-lg" type="button" id="submit-btn"><svg class="i"><use href="#i-send"/></svg>Selesai &amp; Kirim</button>
+          <div class="confirm" id="confirm" hidden role="dialog" aria-labelledby="confirm-title">
+            <h5 id="confirm-title">Akhiri Ujian Sekarang?</h5>
+            <p id="confirm-text">Masih ada 14 soal yang belum dijawab. Jawaban tidak bisa diubah setelah dikirim.</p>
+            <div class="row"><button class="btn btn-secondary btn-sm" type="button" id="confirm-no">Batal</button><button class="btn btn-primary btn-sm" type="button">Konfirmasi</button></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PART 3: ADMIN DATA SISWA =================== -->
+<section class="part wrap" id="admin" aria-labelledby="p3">
+  <div class="part-head">
+    <h2 id="p3">Admin: Data Siswa</h2>
+    <p>Permukaan putih yang tenang, garis lebih tipis, bayangan hanya di bingkai luar dan tombol. Kuning tetap berarti "terpilih" atau "aksi utama".</p>
+  </div>
+
+  <div class="admin">
+    <aside class="aside">
+      <a class="brand" href="#admin"><span class="brand-mark" aria-hidden="true">N</span><span class="brand-name">NIC-Quiz</span></a>
+      <nav aria-label="Menu admin">
+        <p>Admin</p>
+        <ul>
+          <li><a href="#admin"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a></li>
+          <li><a href="#admin"><svg class="i"><use href="#i-door"/></svg>Data Kelas</a></li>
+          <li><a href="#admin" aria-current="page"><svg class="i"><use href="#i-users"/></svg>Data Siswa</a></li>
+          <li><a href="#admin"><svg class="i"><use href="#i-cap"/></svg>Data Guru</a></li>
+        </ul>
+      </nav>
+      <div class="me"><span class="avatar" aria-hidden="true">AF</span><span><b>Ahmad Fauzi</b><span class="muted">Admin sekolah</span></span></div>
+    </aside>
+
+    <div class="main">
+      <div class="main-head">
+        <div><p class="crumb">Admin / Data Siswa</p><h3>Data Siswa</h3></div>
+        <div class="actions">
+          <button class="btn btn-secondary" type="button"><svg class="i"><use href="#i-up"/></svg>Upload Excel</button>
+          <button class="btn btn-secondary" type="button"><svg class="i"><use href="#i-dl"/></svg>Download</button>
+          <button class="btn btn-primary" type="button" id="add-btn" aria-expanded="true" aria-controls="addform"><svg class="i"><use href="#i-plus"/></svg>Tambah Siswa</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="n">412</span><span><b>Total Siswa</b><span>di 12 kelas</span></span></div>
+        <div class="stat"><span class="n" id="stat-total">34</span><span><b>Total Murid</b><span id="stat-class">XI IPA 2</span></span></div>
+        <div class="stat"><span class="n" id="stat-m">16</span><span><b>Laki-Laki</b><span>di kelas ini</span></span></div>
+        <div class="stat"><span class="n" id="stat-f">18</span><span><b>Perempuan</b><span>di kelas ini</span></span></div>
+      </div>
+
+      <div class="classes" role="group" aria-label="Pilih kelas">
+        <span>Kelas</span>
+        <button type="button" aria-pressed="false" data-class="X IPA 1" data-n="36" data-m="17" data-f="19">X IPA 1 <small>36</small></button>
+        <button type="button" aria-pressed="false" data-class="XI IPA 1" data-n="35" data-m="18" data-f="17">XI IPA 1 <small>35</small></button>
+        <button type="button" aria-pressed="true" data-class="XI IPA 2" data-n="34" data-m="16" data-f="18">XI IPA 2 <small>34</small></button>
+        <button type="button" aria-pressed="false" data-class="XI IPS 1" data-n="33" data-m="15" data-f="18">XI IPS 1 <small>33</small></button>
+        <button type="button" aria-pressed="false" data-class="XII IPA 1" data-n="32" data-m="14" data-f="18">XII IPA 1 <small>32</small></button>
+        <button type="button" aria-pressed="false" data-class="XII IPS 2" data-n="31" data-m="16" data-f="15">XII IPS 2 <small>31</small></button>
+      </div>
+
+      <section class="addform" id="addform" aria-labelledby="add-title">
+        <div class="addform-head">
+          <h4 id="add-title">Tambahkan Siswa ke <span class="cls-name">XI IPA 2</span></h4>
+          <button class="btn btn-icon btn-ghost" type="button" id="add-close" aria-label="Tutup formulir"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="addform-body">
+          <div class="field"><label for="f-name">Nama</label><input id="f-name" type="text" value="Nayla Putri Ramadhani"></div>
+          <div class="field"><label for="f-gender">Jenis Kelamin</label><select id="f-gender"><option>Perempuan</option><option>Laki-Laki</option></select></div>
+          <div class="field has-error"><label for="f-born">Tanggal Lahir</label><input id="f-born" type="text" value="14/03/2027" aria-invalid="true" aria-describedby="f-born-err"><span class="help" id="f-born-err"><svg class="i s"><use href="#i-alert"/></svg>Tanggal lahir tidak sesuai</span></div>
+          <div class="field wide"><label for="f-addr">Alamat</label><input id="f-addr" type="text" value="Jl. Cempaka Putih Raya, Kel. Sukajadi, Bandung"><span class="help">NIS dibuat otomatis setelah siswa disimpan.</span></div>
+          <div class="addform-foot">
+            <button class="btn btn-primary" type="button"><svg class="i"><use href="#i-plus"/></svg>Tambahkan Siswa</button>
+            <button class="btn btn-danger" type="button">Reset</button>
+            <p>Perbaiki 1 isian sebelum menyimpan.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="table-card">
+        <div class="table-tools">
+          <h4>Tabel Siswa Kelas <span class="cls-name">XI IPA 2</span></h4>
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Cari nama atau NIS</span><input id="student-q" type="search" placeholder="Cari nama atau NIS"></label>
+        </div>
+        <div class="bulk on-dark" id="bulk">
+          <span class="count"><b id="bulk-n">3</b>siswa dipilih</span>
+          <button class="btn btn-sm" type="button"><svg class="i s"><use href="#i-move"/></svg>Pindah kelas</button>
+          <button class="btn btn-sm" type="button"><svg class="i s"><use href="#i-dl"/></svg>Download</button>
+          <button class="btn btn-sm del" type="button"><svg class="i s"><use href="#i-trash"/></svg>Hapus</button>
+          <button class="btn btn-sm" type="button" id="bulk-clear">Batal pilih</button>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th class="c" scope="col"><input class="check" type="checkbox" id="check-all" aria-label="Pilih semua siswa"></th>
+                <th scope="col">Nama</th>
+                <th scope="col">Gender</th>
+                <th scope="col">NIS</th>
+                <th scope="col">Alamat</th>
+                <th scope="col">Status</th>
+                <th scope="col" style="text-align:right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="student-rows">
+              <tr class="is-selected"><td class="c"><input class="check row-check" type="checkbox" checked aria-label="Pilih Adit Pratama"></td><td><a class="name" href="#admin">Adit Pratama</a></td><td><span class="gender">L</span></td><td class="nis">232410001</td><td class="addr">Jl. Kopo Sayati, Margahayu</td><td><span class="tag tag-ok">Aktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Adit Pratama"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Adit Pratama"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr><td class="c"><input class="check row-check" type="checkbox" aria-label="Pilih Bunga Lestari"></td><td><a class="name" href="#admin">Bunga Lestari</a></td><td><span class="gender">P</span></td><td class="nis">232410002</td><td class="addr">Jl. Terusan Buah Batu, Bandung Kidul</td><td><span class="tag tag-ok">Aktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Bunga Lestari"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Bunga Lestari"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr class="is-selected"><td class="c"><input class="check row-check" type="checkbox" checked aria-label="Pilih Dimas Arya Nugraha"></td><td><a class="name" href="#admin">Dimas Arya Nugraha</a></td><td><span class="gender">L</span></td><td class="nis">232410005</td><td class="addr">Komp. Griya Bandung Asri, Bojongsoang</td><td><span class="tag tag-warn">Belum login</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Dimas Arya Nugraha"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Dimas Arya Nugraha"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr><td class="c"><input class="check row-check" type="checkbox" aria-label="Pilih Fitri Handayani"></td><td><a class="name" href="#admin">Fitri Handayani</a></td><td><span class="gender">P</span></td><td class="nis">232410008</td><td class="addr">Jl. Soekarno-Hatta, Babakan Ciparay</td><td><span class="tag tag-ok">Aktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Fitri Handayani"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Fitri Handayani"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr class="is-selected"><td class="c"><input class="check row-check" type="checkbox" checked aria-label="Pilih Galih Saputra"></td><td><a class="name" href="#admin">Galih Saputra</a></td><td><span class="gender">L</span></td><td class="nis">232410011</td><td class="addr">Jl. Cibaduyut Raya, Bojongloa Kidul</td><td><span class="tag tag-grey">Nonaktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Galih Saputra"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Galih Saputra"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr><td class="c"><input class="check row-check" type="checkbox" aria-label="Pilih Intan Permatasari"></td><td><a class="name" href="#admin">Intan Permatasari</a></td><td><span class="gender">P</span></td><td class="nis">232410014</td><td class="addr">Jl. Antapani Lama, Antapani</td><td><span class="tag tag-ok">Aktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Intan Permatasari"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Intan Permatasari"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr><td class="c"><input class="check row-check" type="checkbox" aria-label="Pilih Muhammad Rizky"></td><td><a class="name" href="#admin">Muhammad Rizky</a></td><td><span class="gender">L</span></td><td class="nis">232410019</td><td class="addr">Jl. Gegerkalong Hilir, Sukasari</td><td><span class="tag tag-ok">Aktif</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Muhammad Rizky"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Muhammad Rizky"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr><td class="c"><input class="check row-check" type="checkbox" aria-label="Pilih Salsabila Zahra"></td><td><a class="name" href="#admin">Salsabila Zahra</a></td><td><span class="gender">P</span></td><td class="nis">232410027</td><td class="addr">Perum. Margahayu Raya, Buahbatu</td><td><span class="tag tag-warn">Belum login</span></td><td class="act"><button class="btn btn-icon btn-secondary" type="button" title="Sunting siswa" aria-label="Sunting Salsabila Zahra"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" title="Hapus siswa" aria-label="Hapus Salsabila Zahra"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+              <tr class="no-rows" hidden><td colspan="7">Tidak ada siswa dengan nama atau NIS itu. Coba kata lain.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span class="muted" id="row-count">Menampilkan 1-8 dari 34 siswa</span>
+          <div class="pager" role="group" aria-label="Halaman">
+            <button type="button" disabled aria-label="Sebelumnya"><svg class="i"><use href="#i-left"/></svg></button>
+            <button type="button" aria-current="page">1</button>
+            <button type="button">2</button>
+            <button type="button">3</button>
+            <button type="button">4</button>
+            <button type="button">5</button>
+            <button type="button" aria-label="Berikutnya"><svg class="i"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PART 4: KOMPONEN =================== -->
+<section class="part wrap" id="komponen" aria-labelledby="p4">
+  <div class="part-head">
+    <h2 id="p4">Komponen</h2>
+    <p>Bagian yang sama untuk siswa dan admin: sudut bulat 14 sampai 16 px, garis navy, bayangan keras navy, kuning sebagai satu-satunya aksen.</p>
+  </div>
+
+  <div class="sheet">
+    <div class="spec">
+      <h4>Tombol</h4>
+      <div class="stack">
+        <div><span class="label">Utama, sekunder</span><div class="row-flex"><button class="btn btn-primary" type="button"><svg class="i"><use href="#i-play"/></svg>Mulai</button><button class="btn btn-secondary" type="button">Lihat Detail</button></div></div>
+        <div><span class="label">Bahaya, nonaktif</span><div class="row-flex"><button class="btn btn-danger" type="button"><svg class="i"><use href="#i-trash"/></svg>Hapus</button><button class="btn" type="button" disabled>Ditunda</button></div></div>
+        <div><span class="label">Gelap (di atas blok kuning), ikon</span><div class="row-flex"><button class="btn btn-dark" type="button">Mulai Ujian</button><button class="btn btn-icon btn-secondary" type="button" aria-label="Sunting"><svg class="i"><use href="#i-pen"/></svg></button><button class="btn btn-icon btn-secondary del" type="button" aria-label="Hapus"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <h4>Tag status</h4>
+      <div class="stack">
+        <div><span class="label">Nilai</span><div class="row-flex"><span class="tag tag-ok">Lulus</span><span class="tag tag-warn">Remedial</span><span class="tag tag-bad">Tidak Lulus</span><span class="tag tag-grey">Menunggu</span></div></div>
+        <div><span class="label">Akun siswa</span><div class="row-flex"><span class="tag tag-ok">Aktif</span><span class="tag tag-warn">Belum login</span><span class="tag tag-grey">Nonaktif</span></div></div>
+        <div><span class="label">Jenis soal, kode, simpan</span><div class="row-flex"><span class="tag tag-accent">Esai</span><span class="chip code">MTK</span><span class="save is-done"><i aria-hidden="true"></i>Tersimpan</span><span class="save is-saving"><i aria-hidden="true"></i>Menyimpan...</span></div></div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <h4>Isian</h4>
+      <div class="stack">
+        <div class="field"><label for="c-1">Biasa</label><input id="c-1" type="text" placeholder="Nama lengkap siswa"></div>
+        <div class="field"><label for="c-2">Fokus</label><input id="c-2" class="is-focus" type="text" value="Rani Saputri"></div>
+        <div class="field has-error"><label for="c-3">Galat</label><input id="c-3" type="text" value="Jl. A" aria-invalid="true" aria-describedby="c-3e"><span class="help" id="c-3e"><svg class="i s"><use href="#i-alert"/></svg>Alamat terlalu pendek</span></div>
+        <div class="field"><label for="c-4">Nonaktif</label><input id="c-4" type="text" value="232410001" disabled><span class="help">NIS tidak bisa diubah.</span></div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <h4>Kartu</h4>
+      <article class="mini-card">
+        <div class="head"><span class="chip code">BIO</span><span class="tag tag-accent">Besok, 07.30</span></div>
+        <h5>Kuis Sel dan Jaringan</h5>
+        <dl><dt>Pelajaran</dt><dd>Biologi</dd><dt>Durasi</dt><dd>45 menit, 20 soal</dd><dt>Guru</dt><dd>Pak Hendra Gunawan</dd></dl>
+        <button class="btn btn-secondary btn-sm" type="button" disabled>Belum dibuka</button>
+      </article>
+    </div>
+
+    <div class="spec">
+      <h4>Baris tabel</h4>
+      <div class="demo-table">
+        <table>
+          <thead><tr><th class="c" scope="col"><span class="sr">Pilih</span></th><th scope="col">Nama</th><th scope="col">NIS</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td class="c"><input class="check" type="checkbox" aria-label="Pilih Bunga Lestari"></td><td><b>Bunga Lestari</b></td><td class="nis">232410002</td><td><span class="tag tag-ok">Aktif</span></td></tr>
+            <tr class="is-selected"><td class="c"><input class="check" type="checkbox" checked aria-label="Pilih Dimas Arya Nugraha"></td><td><b>Dimas Arya</b></td><td class="nis">232410005</td><td><span class="tag tag-warn">Belum login</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:13.5px; margin-top:10px">Baris kedua terpilih: latar kuning pucat, kotak centang kuning.</p>
+    </div>
+
+    <div class="spec">
+      <h4>Keadaan kosong</h4>
+      <div class="empty">
+        <span class="pic"><svg class="i"><use href="#i-inbox"/></svg></span>
+        <h5>Belum ada siswa di kelas ini</h5>
+        <p>Tambahkan siswa satu per satu, atau upload file Excel (.xlsx, .xls) berisi daftar siswa.</p>
+        <button class="btn btn-primary btn-sm" type="button"><svg class="i s"><use href="#i-plus"/></svg>Tambah Siswa</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<p class="foot">Mockup B3 - Lembut. Fonts: Lilita One dan Figtree (Google Fonts).</p>
+
+<script>
+(function () {
+  const pad = n => String(n).padStart(2, '0');
+
+  /* Countdowns */
+  document.querySelectorAll('[data-countdown]').forEach(el => {
+    let left = parseInt(el.dataset.countdown, 10);
+    const total = 90 * 60;
+    const bar = el.hasAttribute('data-compact') ? document.getElementById('clock-bar') : null;
+    const draw = () => {
+      el.querySelector('[data-h]').textContent = pad(Math.floor(left / 3600));
+      el.querySelector('[data-m]').textContent = pad(Math.floor(left % 3600 / 60));
+      el.querySelector('[data-s]').textContent = pad(left % 60);
+      if (bar) { bar.style.width = (left / total * 100).toFixed(1) + '%'; }
+    };
+    draw();
+    setInterval(() => { if (left > 0) { left--; draw(); } }, 1000);
+  });
+
+  /* Profile menu */
+  const pBtn = document.getElementById('profile-btn');
+  const pMenu = document.getElementById('profile-menu');
+  const setMenu = open => { pMenu.hidden = !open; pBtn.setAttribute('aria-expanded', String(open)); };
+  pBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(pMenu.hidden); });
+  document.addEventListener('click', e => { if (!pMenu.contains(e.target)) { setMenu(false); } });
+
+  /* Exam list tabs */
+  const tabs = document.querySelectorAll('.seg [role="tab"]');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('#exam-list .exam-row').forEach(r => {
+      r.hidden = !(t.dataset.filter === 'all' || r.dataset.kind === t.dataset.filter);
+    });
+  }));
+
+  /* Exam page */
+  const TOTAL = 28;
+  const answers = { 1: 'C', 2: 'A', 3: 'D', 5: 'B', 6: 'E', 7: 'A', 8: 'C', 9: 'B', 10: 'D', 11: 'A', 12: 'B', 14: 'C', 15: 'E', 27: 'esai' };
+  const flagged = new Set([8, 19]);
+  let current = 12;
+  let mcCurrent = 12;
+  const questions = [
+    { t: 'Diketahui sin A = <span class="frac">3/5</span> dengan A sudut lancip. Nilai cos A + tan A adalah ...', o: ['7/5', '31/20', '8/5', '17/12', '27/20'] },
+    { t: 'Nilai dari sin 30° + cos 60° + tan 45° adalah ...', o: ['1', '3/2', '2', '5/2', '3'] },
+    { t: 'Sebuah tangga 10 m bersandar pada tembok dan membentuk sudut 60° dengan tanah. Tinggi ujung tangga dari tanah adalah ...', o: ['5 m', '5√2 m', '5√3 m', '10√3 m', '20 m'] }
+  ];
+  const grid = document.getElementById('grid-q');
+  const opts = document.querySelectorAll('#options .opt');
+  const saveTop = document.getElementById('save-top');
+  let saveTimer;
+  const now = () => { const d = new Date(); return pad(d.getHours()) + '.' + pad(d.getMinutes()); };
+  const pingSave = (el, label) => {
+    el.classList.remove('is-done'); el.classList.add('is-saving');
+    el.querySelector('span').textContent = 'Menyimpan...';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => {
+      el.classList.remove('is-saving'); el.classList.add('is-done');
+      el.querySelector('span').textContent = label || ('Tersimpan otomatis, ' + now());
+    }, 1100);
+  };
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = i; b.dataset.n = i;
+    b.addEventListener('click', () => { go(i); });
+    grid.appendChild(b);
+  }
+
+  function render() {
+    grid.querySelectorAll('button').forEach(b => {
+      const n = +b.dataset.n;
+      b.className = (answers[n] ? 'answered ' : '') + (flagged.has(n) ? 'flagged ' : '') + (n === current ? 'current' : '');
+      const st = [answers[n] ? 'dijawab' : 'belum dijawab', flagged.has(n) ? 'ditandai' : '', n === current ? 'sedang dibuka' : ''].filter(Boolean).join(', ');
+      b.setAttribute('aria-label', 'Soal ' + n + ', ' + st);
+      if (n === current) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
+    });
+    const qn = mcCurrent;
+    const q = questions[(qn - 12 + 300) % 3];
+    document.getElementById('q-no').textContent = qn;
+    document.getElementById('q-text').innerHTML = q.t;
+    opts.forEach((o, idx) => {
+      o.querySelector('.txt').textContent = q.o[idx];
+      o.setAttribute('aria-checked', String(answers[qn] === o.dataset.opt));
+    });
+    const flagBtn = document.getElementById('flag-btn');
+    flagBtn.setAttribute('aria-pressed', String(flagged.has(qn)));
+    flagBtn.querySelector('span').textContent = flagged.has(qn) ? 'Ditandai' : 'Tandai soal';
+    const answered = Object.keys(answers).length;
+    document.getElementById('q-count').textContent = answered + ' Dari ' + TOTAL + ' Soal Terjawab';
+    document.querySelector('[data-c="ans"]').textContent = answered;
+    document.querySelector('[data-c="no"]').textContent = TOTAL - answered;
+    document.querySelector('[data-c="flag"]').textContent = flagged.size;
+    document.getElementById('confirm-text').textContent = (TOTAL - answered) > 0
+      ? 'Masih ada ' + (TOTAL - answered) + ' soal yang belum dijawab. Jawaban tidak bisa diubah setelah dikirim.'
+      : 'Semua soal sudah dijawab. Jawaban tidak bisa diubah setelah dikirim.';
+    document.getElementById('prev-btn').disabled = current === 1;
+    document.getElementById('next-btn').disabled = current === TOTAL;
+  }
+  const activeQ = () => mcCurrent;
+  function go(n) {
+    current = n;
+    if (n <= 25) { mcCurrent = n; } else { document.querySelector('.essay').scrollIntoView({ block: 'center' }); }
+    render();
+  }
+  opts.forEach(o => o.addEventListener('click', () => { answers[activeQ()] = o.dataset.opt; render(); pingSave(saveTop); }));
+  document.getElementById('clear-btn').addEventListener('click', () => { delete answers[activeQ()]; render(); pingSave(saveTop); });
+  document.getElementById('flag-btn').addEventListener('click', () => { const q = activeQ(); flagged.has(q) ? flagged.delete(q) : flagged.add(q); render(); });
+  document.getElementById('prev-btn').addEventListener('click', () => { if (current > 1) { go(current - 1); } });
+  document.getElementById('next-btn').addEventListener('click', () => { if (current < TOTAL) { go(current + 1); } });
+
+  const essay = document.getElementById('essay');
+  const saveEssay = document.getElementById('save-essay');
+  const essayLen = document.getElementById('essay-len');
+  const settleEssay = () => pingSave(saveEssay, 'Tersimpan, ' + now());
+  essayLen.textContent = essay.value.length + ' karakter';
+  setTimeout(settleEssay, 3500);
+  essay.addEventListener('input', () => {
+    essayLen.textContent = essay.value.length + ' karakter';
+    if (essay.value.trim()) { answers[27] = 'esai'; } else { delete answers[27]; }
+    render();
+    pingSave(saveEssay, 'Tersimpan, ' + now());
+  });
+
+  const confirmBox = document.getElementById('confirm');
+  document.getElementById('submit-btn').addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
+  document.getElementById('confirm-no').addEventListener('click', () => { confirmBox.hidden = true; });
+  render();
+
+  /* Admin: selection + bulk bar */
+  const rows = [...document.querySelectorAll('#student-rows tr:not(.no-rows)')];
+  const checkAll = document.getElementById('check-all');
+  const bulk = document.getElementById('bulk');
+  function syncSel() {
+    const visible = rows.filter(r => !r.hidden);
+    const sel = rows.filter(r => r.querySelector('.row-check').checked);
+    rows.forEach(r => r.classList.toggle('is-selected', r.querySelector('.row-check').checked));
+    document.getElementById('bulk-n').textContent = sel.length;
+    bulk.hidden = sel.length === 0;
+    const visSel = visible.filter(r => r.querySelector('.row-check').checked).length;
+    checkAll.checked = visible.length > 0 && visSel === visible.length;
+    checkAll.indeterminate = visSel > 0 && visSel < visible.length;
+  }
+  rows.forEach(r => r.querySelector('.row-check').addEventListener('change', syncSel));
+  checkAll.addEventListener('change', () => {
+    rows.filter(r => !r.hidden).forEach(r => { r.querySelector('.row-check').checked = checkAll.checked; });
+    syncSel();
+  });
+  document.getElementById('bulk-clear').addEventListener('click', () => { rows.forEach(r => { r.querySelector('.row-check').checked = false; }); syncSel(); });
+
+  /* Admin: search */
+  const sq = document.getElementById('student-q');
+  sq.addEventListener('input', () => {
+    const v = sq.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach(r => {
+      const hit = !v || r.children[1].textContent.toLowerCase().includes(v) || r.querySelector('.nis').textContent.includes(v);
+      r.hidden = !hit; if (hit) { shown++; }
+    });
+    document.querySelector('#student-rows .no-rows').hidden = shown > 0;
+    document.getElementById('row-count').textContent = v ? shown + ' siswa cocok dengan "' + sq.value.trim() + '"' : 'Menampilkan 1-8 dari ' + document.getElementById('stat-total').textContent + ' siswa';
+    syncSel();
+  });
+
+  /* Admin: class filter */
+  document.querySelectorAll('.classes button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.classes button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.cls-name').forEach(s => { s.textContent = b.dataset.class; });
+    document.getElementById('stat-total').textContent = b.dataset.n;
+    document.getElementById('stat-class').textContent = b.dataset.class;
+    document.getElementById('stat-m').textContent = b.dataset.m;
+    document.getElementById('stat-f').textContent = b.dataset.f;
+    if (!sq.value.trim()) { document.getElementById('row-count').textContent = 'Menampilkan 1-8 dari ' + b.dataset.n + ' siswa'; }
+  }));
+
+  /* Admin: Tambah Siswa panel */
+  const addBtn = document.getElementById('add-btn');
+  const addForm = document.getElementById('addform');
+  const setForm = open => { addForm.hidden = !open; addBtn.setAttribute('aria-expanded', String(open)); if (open) { document.getElementById('f-name').focus({ preventScroll: true }); } };
+  addBtn.addEventListener('click', () => setForm(addForm.hidden));
+  document.getElementById('add-close').addEventListener('click', () => { setForm(false); addBtn.focus(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') { return; }
+    if (!pMenu.hidden) { setMenu(false); pBtn.focus(); }
+    if (!confirmBox.hidden) { confirmBox.hidden = true; }
+    if (!addForm.hidden && addForm.contains(document.activeElement)) { setForm(false); addBtn.focus(); }
+  });
+  syncSel();
+})();
+</script>
+</body>
+</html>
