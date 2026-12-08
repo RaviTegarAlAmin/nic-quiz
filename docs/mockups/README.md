@@ -27,6 +27,30 @@ choose their own palette and type.
 - **Open:** open `docs/mockups/option-a-tenang.html` in a browser (works offline, then with
   fallback fonts). Hover and Tab show states; the tabs above the table filter its rows.
 
+### B - Arena (`option-b-arena.html`, screenshot `option-b-arena.png`)
+
+- **What:** the student dashboard ("Dashboard Siswa") under a top navigation bar, then the
+  component sheet ("Komponen": navigation states and profile menu, the "Nilai Saya" data table,
+  dashboard cards, buttons, tags and score badges, form input, empty state).
+- **Idea:** quiz-game energy. The exam that is open now is the hero: a big cobalt block with the
+  exam title, its chips (course code, duration, question mix, teacher), a ticking "Ditutup dalam"
+  countdown in large numerals and one "Mulai Ujian" button. Everything else sits around it.
+- **How it differs:** top navigation (no sidebar), with a "12 ujian tepat waktu" streak chip and
+  the profile menu on the right; chunky blocks with 3px ink outlines and hard offset shadows;
+  stat tiles as solid colour blocks (yellow upcoming, tomato active, green finished) with big
+  numerals; average score as a progress ring plus thick subject bars with a dotted KKM 75 line;
+  latest scores as colour-banded score cards. Buttons lift on hover and press into their shadow.
+- **Fonts:** Lilita One (headings, numerals, course codes) and Rubik (UI text, tabular numerals),
+  one Google Fonts stylesheet; fallbacks Arial Rounded MT Bold / Trebuchet MS and the system sans.
+- **Palette:** ground `#E8F0FB`, ink `#1D2340` (outlines, text, the Komponen band), cobalt
+  `#2D5BFF` (hero, white text), sun `#FFCB2B` (primary action, active nav), grass `#2ECC71`,
+  tomato `#FF5B3A`, mist `#D5DCE8` (disabled); light tints of each for rows and tags. Score bands:
+  75 and up grass ("Lulus"), 60 to 74 sun ("Remedial"), below 60 tomato ("Tidak Lulus"), ungraded
+  grey ("Menunggu"). Ink text on sun, grass and tomato; white only on cobalt.
+- **Open:** open `docs/mockups/option-b-arena.html` in a browser (works offline, then with
+  fallback fonts). The profile button opens its menu; the tabs on "Ujian Aktif" filter the list;
+  the table's search box and status chips filter its rows; Tab shows focus rings.
+
 ## FigCraft foundations (reference only)
 
 ## Where

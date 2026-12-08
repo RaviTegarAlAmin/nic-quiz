@@ -3,10 +3,10 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08
 
 ## Now
-- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). B and C (T003, T004) still open.
+- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). Option B Arena HTML mockup done (T003: docs/mockups/option-b-arena.html and .png). C (T004) still open.
 
 ## Next
-- Run T003 and T004, push the branch, owner opens docs/mockups/*.html after a pull.
+- Run T004, push the branch, owner opens docs/mockups/*.html after a pull.
 
 ## Blocked
 - Nothing.
@@ -14,6 +14,8 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 ## Needs me
 - Pick a direction (or ask for changes) once the three HTML options exist.
 - The `impeccable` skill launcher was refused by the approval gate in T002 (outside workspace); its guidance was applied by hand. Say if it should be allowed.
+- The `impeccable` launcher was refused again in T003 (same reason); guidance applied by hand.
+- Option B: the streak chip and the Lulus / Remedial / Tidak Lulus labels are design suggestions (no data source in the app today). Confirm if Arena is chosen.
 - Later, before the first code milestone: finish the kickoff (tests, check commands, whether agents may run tests and builds in worktrees).
 
 ## Last unattended run
