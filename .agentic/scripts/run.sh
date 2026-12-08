@@ -3,6 +3,7 @@
 # Arguments are passed to run_queue.py (e.g. --max 3, --task T012, --no-push, --dry-run).
 #   run.sh [args]     start
 #   run.sh status     is it running, and the last lines of its log
+#   run.sh watch      follow the log (for a second terminal tab)
 set -euo pipefail
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 main=$(dirname "$common"); repo=$(basename "$main")
@@ -15,6 +16,10 @@ if [ "${1:-}" = "status" ]; then
   [ -f "$log" ] && tail -n 20 "$log"
   exit 0
 fi
+if [ "${1:-}" = "watch" ]; then
+  # For a second terminal tab: follow the log. Ctrl-C stops watching, never the run.
+  touch "$log"; exec tail -n 40 -F "$log"
+fi
 if [[ " $* " == *" --dry-run "* ]]; then
   cd "$main" && exec python3 .agentic/scripts/run_queue.py "$@"
 fi
@@ -25,5 +30,5 @@ args=$(printf '%q ' "$@")
 tmux new-session -d -s "$session" -c "$main" \
   "env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT python3 .agentic/scripts/run_queue.py $args 2>&1 | tee -a $(printf '%q' "$log")"
 echo "started in tmux session $session"
-echo "watch:  tmux attach -t $session      log: $log"
+echo "watch:  .agentic/scripts/run.sh watch   (in another terminal tab)      log: $log"
 echo "status: .agentic/scripts/run.sh status"

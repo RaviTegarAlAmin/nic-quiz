@@ -24,14 +24,21 @@ if [ -f "$cfg" ] && command -v jq >/dev/null 2>&1; then
 fi
 echo "Rules: the project's own instruction files win. Workflow: .agentic/core/workflow.md (read it before the first change)."
 echo "All changes go in a worktree (.agentic/scripts/wt.sh new <slug>), never in this checkout."
-echo "Task runs are never done in the owner's conversation: start the runner (.agentic/scripts/run.sh)."
+echo "This conversation is the planner: plan, decide, review results. Task runs happen elsewhere: start the runner"
+echo "(.agentic/scripts/run.sh); the owner watches it in another terminal tab with: .agentic/scripts/run.sh watch"
+echo "When this conversation gets long, run /handoff and continue in a new one."
 if [ "${AGENTIC_UNATTENDED:-}" = "1" ]; then
   echo "UNATTENDED: the owner is not here. Approval gates are denied; record them under 'Needs me'."
 fi
 
-if [ -f docs/STATUS.md ]; then
-  echo "-- docs/STATUS.md --"
-  head -n 60 docs/STATUS.md
+# The newest STATUS.md wins: a milestone's worktree is usually ahead of this checkout.
+status="docs/STATUS.md"
+while IFS= read -r p; do
+  [ -f "$p/docs/STATUS.md" ] && { [ ! -f "$status" ] || [ "$p/docs/STATUS.md" -nt "$status" ]; } && status="$p/docs/STATUS.md"
+done < <(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{p=$2} /^branch refs\/heads\/agent\//{print p}')
+if [ -f "$status" ]; then
+  echo "-- $status --"
+  head -n 60 "$status" | cut -c1-400
 fi
 
 if [ -f docs/TASKS.md ]; then
