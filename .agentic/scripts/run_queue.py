@@ -30,7 +30,8 @@ DEFAULT_ALLOW = [
     "Read", "Edit", "Write", "Agent", "Skill",
     "Bash(git *)", "Bash(ls *)", "Bash(cat *)", "Bash(grep *)", "Bash(rg *)", "Bash(find *)",
     "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed *)", "Bash(mkdir *)", "Bash(jq *)",
-    "Bash(.agentic/scripts/*)",
+    "Bash(.agentic/scripts/*)", "Bash(./.agentic/scripts/*)",
+    "Bash(python3 .agentic/scripts/*)", "Bash(bash .agentic/scripts/*)",
 ]
 USAGE_COLS = ["date", "milestone", "task", "type", "size", "result", "fix_rounds", "minutes", "turns",
               "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models"]
@@ -100,7 +101,7 @@ def claude(prompt, wt, cfg, env, timeout_min):
            "--model", un.get("orchestrator_model", "sonnet"),
            "--effort", un.get("orchestrator_effort", "medium"),
            "--output-format", "json", "--permission-mode", "acceptEdits",
-           "--allowedTools", *(DEFAULT_ALLOW + list(un.get("allow") or []))]
+           "--allowedTools", *(DEFAULT_ALLOW + ["Bash(%s/.agentic/scripts/*)" % wt] + list(un.get("allow") or []))]
     if un.get("max_usd_per_task"):
         cmd += ["--max-budget-usd", str(un["max_usd_per_task"])]
     try:
