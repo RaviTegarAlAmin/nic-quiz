@@ -1,0 +1,54 @@
+{
+  "toolkit": {
+    "version": "0.1.0-dev",
+    "source": "/home/reidgear/projects/agentic-coding-master"
+  },
+  "project": "nic-quiz",
+  "workspace_root": "/home/reidgear",
+  "base_branch": "main",
+  "kickoff_done": true,
+  "stack": "PHP 8.4, Laravel 13, Livewire 3, Alpine.js, Tailwind 3, Vite 6, MySQL 8, Redis, PHPUnit 12",
+  "layout": "monolith",
+  "ui_baseline": false,
+  "tests": {
+    "smoke": false,
+    "unit": false,
+    "integration": false,
+    "regression": false
+  },
+  "deploy_target": "none",
+  "commands": {
+    "install": "",
+    "lint": "",
+    "build": "",
+    "test": "",
+    "run": ""
+  },
+  "mockup": {
+    "tool": "figcraft-window",
+    "ssh_host": "figcraft-pc",
+    "dir": "docs/mockups",
+    "file": "Nic-Quiz New Mockup"
+  },
+  "tools_path": [
+    "/home/reidgear/.local/bin"
+  ],
+  "models": {
+    "engineer_default": "sonnet",
+    "engineer_hard": "opus",
+    "reviewer_default": "sonnet",
+    "reviewer_hard": "opus",
+    "security": "opus"
+  },
+  "unattended": {
+    "max_tasks": 5,
+    "task_timeout_min": 60,
+    "max_usd_per_task": null,
+    "orchestrator_model": "sonnet",
+    "orchestrator_effort": "medium",
+    "allow": []
+  },
+  "gates": {
+    "extra_patterns": []
+  }
+}

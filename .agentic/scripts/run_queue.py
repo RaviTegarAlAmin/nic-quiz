@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Unattended task runner. Start it from the project's main checkout (see run.sh).
+
+Takes the first approved milestone in docs/TASKS.md that has open tasks, works in that
+milestone's worktree, and runs one fresh headless Claude session per task. Each session
+follows .agentic/core/orchestrator.md. State is in git, so a crash loses at most one task.
+
+  run_queue.py [--max N] [--task T012] [--milestone slug] [--no-push] [--dry-run]
+
+Stops after N tasks (default unattended.max_tasks, 5), when nothing is runnable, or when
+the queue is empty. Then writes "Last unattended run" to docs/STATUS.md, logs usage to
+docs/USAGE.csv and pushes agent/<slug>. Never touches the base branch.
+"""
+import argparse
+import csv
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+TASK_RE = re.compile(r"^- \[(?P<st>[ ~x!])\] (?P<id>T\d+) \| (?P<type>[\w-]+) \| (?P<size>[\w-]+) \| (?P<rest>.*)$")
+MS_RE = re.compile(r"^## Milestone: (?P<slug>[a-z0-9][a-z0-9._-]*) \| status: (?P<status>\w+)")
+AFTER_RE = re.compile(r"\| after: (T\d+(?:\s*,\s*T\d+)*)")
+RESULT_RE = re.compile(r"RESULT: (done|blocked)\b.*?rounds=(\d+)", re.S)
+
+DEFAULT_ALLOW = [
+    "Read", "Edit", "Write", "Agent", "Skill",
+    "Bash(git *)", "Bash(ls *)", "Bash(cat *)", "Bash(grep *)", "Bash(rg *)", "Bash(find *)",
+    "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed *)", "Bash(mkdir *)", "Bash(jq *)",
+    "Bash(.agentic/scripts/*)",
+]
+USAGE_COLS = ["date", "milestone", "task", "type", "size", "result", "fix_rounds", "minutes", "turns",
+              "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models"]
+
+
+def sh(args, cwd, check=True, env=None):
+    r = subprocess.run(args, cwd=cwd, text=True, capture_output=True, env=env)
+    if check and r.returncode != 0:
+        raise RuntimeError("%s failed: %s" % (" ".join(args), (r.stderr or r.stdout).strip()))
+    return r.stdout.strip()
+
+
+def parse_tasks(path):
+    milestones, cur = [], None
+    if not path.exists():
+        return milestones
+    for n, line in enumerate(path.read_text().splitlines()):
+        m = MS_RE.match(line)
+        if m:
+            cur = {"slug": m["slug"], "status": m["status"], "tasks": []}
+            milestones.append(cur)
+            continue
+        if line.startswith("## "):
+            cur = None
+            continue
+        t = TASK_RE.match(line)
+        if t and cur is not None:
+            d = t.groupdict()
+            a = AFTER_RE.search(line)
+            d["after"] = re.findall(r"T\d+", a.group(1)) if a else []
+            d["line"] = n
+            cur["tasks"].append(d)
+    return milestones
+
+
+def runnable(ms, only=None):
+    done = {t["id"] for t in ms["tasks"] if t["st"] == "x"}
+    for t in ms["tasks"]:
+        if only and t["id"] != only:
+            continue
+        if t["st"] in " ~" and all(a in done for a in t["after"]):
+            return t
+    return None
+
+
+def set_state(path, task_id, state, note=None):
+    lines = path.read_text().splitlines()
+    for i, line in enumerate(lines):
+        m = TASK_RE.match(line)
+        if m and m["id"] == task_id:
+            line = "- [%s]%s" % (state, line[5:])
+            if note and "| blocked:" not in line:
+                line += " | blocked: " + note
+            lines[i] = line
+    path.write_text("\n".join(lines) + "\n")
+
+
+def model_for(task, cfg):
+    models = cfg.get("models") or {}
+    hard = task["type"] == "feat" or task["size"] == "hard"
+    return (models.get("engineer_hard", "opus") if hard else models.get("engineer_default", "sonnet"))
+
+
+def claude(prompt, wt, cfg, env, timeout_min):
+    un = cfg.get("unattended") or {}
+    cmd = [os.environ.get("AGENTIC_CLAUDE_BIN", "claude"), "-p", prompt,
+           "--model", un.get("orchestrator_model", "sonnet"),
+           "--effort", un.get("orchestrator_effort", "medium"),
+           "--output-format", "json", "--permission-mode", "acceptEdits",
+           "--allowedTools", *(DEFAULT_ALLOW + list(un.get("allow") or []))]
+    if un.get("max_usd_per_task"):
+        cmd += ["--max-budget-usd", str(un["max_usd_per_task"])]
+    try:
+        r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, env=env, timeout=timeout_min * 60)
+        out = r.stdout
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return {"is_error": True, "result": "runner: timed out after %d min" % timeout_min}, out
+    data = {}
+    for chunk in (out.strip(), out.strip().splitlines()[-1] if out.strip() else ""):
+        try:
+            data = json.loads(chunk)
+            break
+        except ValueError:
+            continue
+    if isinstance(data, list):  # some versions print an array of events
+        data = next((d for d in reversed(data) if isinstance(d, dict) and d.get("type") == "result"), {})
+    if not data:
+        data = {"is_error": True, "result": "runner: no JSON result (exit %s) %s" % (r.returncode, (r.stderr or out)[-300:])}
+    return data, out
+
+
+def usage_row(ms, task, result, rounds, data):
+    u = data.get("usage") or {}
+    return {
+        "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "milestone": ms, "task": task.get("id", ""),
+        "type": task.get("type", ""), "size": task.get("size", ""), "result": result, "fix_rounds": rounds,
+        "minutes": round((data.get("duration_ms") or 0) / 60000, 1), "turns": data.get("num_turns", ""),
+        "cost_usd": round(data.get("total_cost_usd") or 0, 4),
+        "input_tokens": u.get("input_tokens", ""), "output_tokens": u.get("output_tokens", ""),
+        "cache_read_tokens": u.get("cache_read_input_tokens", ""),
+        "cache_write_tokens": u.get("cache_creation_input_tokens", ""),
+        "models": " ".join("%s=$%.4f" % (k, (v or {}).get("costUSD") or 0)
+                           for k, v in sorted((data.get("modelUsage") or {}).items())),
+    }
+
+
+def log_usage(wt, row):
+    path = wt / "docs" / "USAGE.csv"
+    new = not path.exists()
+    path.parent.mkdir(exist_ok=True)
+    with path.open("a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=USAGE_COLS)
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def commit_all(wt, msg):
+    sh(["git", "add", "-A"], wt)
+    if sh(["git", "status", "--porcelain"], wt):
+        sh(["git", "commit", "-q", "-m", msg], wt)
+
+
+def write_last_run(wt, text):
+    path = wt / "docs" / "STATUS.md"
+    body = path.read_text() if path.exists() else "# Status\n"
+    body = re.sub(r"\n## Last unattended run\n.*?(?=\n## |\Z)", "", body, flags=re.S).rstrip("\n")
+    path.write_text(body + "\n\n## Last unattended run\n" + text.rstrip("\n") + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--max", type=int)
+    ap.add_argument("--task")
+    ap.add_argument("--milestone")
+    ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="show what would run, start nothing")
+    a = ap.parse_args()
+
+    common = Path(sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], "."))
+    main_co = common.parent
+    if Path(sh(["git", "rev-parse", "--show-toplevel"], ".")) != main_co:
+        sys.exit("Start the runner from the main checkout: %s" % main_co)
+    cfg = json.loads((main_co / ".agentic.json").read_text())
+    un = cfg.get("unattended") or {}
+    max_tasks = a.max or un.get("max_tasks", 5)
+    scripts = main_co / ".agentic" / "scripts"
+
+    env = dict(os.environ, AGENTIC_UNATTENDED="1")
+    for k in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"):
+        env.pop(k, None)
+    extra = [p for p in cfg.get("tools_path") or [] if os.path.isdir(p)]
+    env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
+
+    if not a.dry_run:
+        print(sh([str(scripts / "wt.sh"), "clean"], main_co) or "worktrees: nothing to clean")
+
+    # Pick the milestone: first approved one with a runnable task. A milestone's own worktree,
+    # if it exists, holds the newest docs/TASKS.md.
+    root = Path(os.environ.get("AGENTIC_WORKTREES", main_co.parent / ".worktrees")) / main_co.name
+    chosen = None
+    for ms in parse_tasks(main_co / "docs" / "TASKS.md"):
+        if ms["status"] != "approved" or (a.milestone and ms["slug"] != a.milestone):
+            continue
+        wt_tasks = root / ms["slug"] / "docs" / "TASKS.md"
+        if wt_tasks.exists():
+            ms = next((m for m in parse_tasks(wt_tasks) if m["slug"] == ms["slug"]), ms)
+        if runnable(ms, a.task):
+            chosen = ms
+            break
+    if not chosen:
+        print("Nothing to run: no approved milestone with a runnable task in docs/TASKS.md.")
+        return 0
+    slug = chosen["slug"]
+    if a.dry_run:
+        t = runnable(chosen, a.task)
+        print("Would run milestone %s, up to %d task(s), starting with %s (%s, %s -> engineer model %s)."
+              % (slug, max_tasks, t["id"], t["type"], t["size"], model_for(t, cfg)))
+        return 0
+
+    fresh = not (root / slug).exists()
+    wt = Path(sh([str(scripts / "wt.sh"), "new", slug], main_co).splitlines()[-1])
+    if not (wt / ".agentic" / "core" / "orchestrator.md").exists():
+        sys.exit("The toolkit files are not committed on the base branch yet; commit them first.")
+    install = (cfg.get("commands") or {}).get("install")
+    if fresh and install:
+        print("install: %s" % install)
+        r = subprocess.run(install, shell=True, cwd=wt, env=env, text=True, capture_output=True)
+        print("install exit %s%s" % (r.returncode, "" if r.returncode == 0 else ": " + r.stderr[-400:]))
+
+    tasks_path = wt / "docs" / "TASKS.md"
+    timeout_min = un.get("task_timeout_min", 45)
+    summary, total = [], 0.0
+    for _ in range(max_tasks):
+        ms = next(m for m in parse_tasks(tasks_path) if m["slug"] == slug)
+        t = runnable(ms, a.task)
+        if not t:
+            break
+        start = sh(["git", "rev-parse", "HEAD"], wt)
+        set_state(tasks_path, t["id"], "~")
+        print("== %s (%s, %s) engineer model: %s" % (t["id"], t["type"], t["size"], model_for(t, cfg)), flush=True)
+        prompt = ("Unattended run; the owner is not here. Read .agentic/core/orchestrator.md and follow it exactly "
+                  "for task %s of milestone %s. Engineer model for this task: %s. Do only this task."
+                  % (t["id"], slug, model_for(t, cfg)))
+        data, _raw = claude(prompt, wt, cfg, env, timeout_min)
+        text = str(data.get("result") or "")
+        m = RESULT_RE.search(text)
+        rounds = m.group(2) if m else ""
+        after = next(x for x in next(mm for mm in parse_tasks(tasks_path) if mm["slug"] == slug)["tasks"]
+                     if x["id"] == t["id"])
+        if after["st"] == "x":
+            result = "done"
+        elif after["st"] == "!":
+            result = "blocked"
+        else:
+            # The session ended without closing the task. Keep its work on a side branch, put the
+            # milestone branch back where it was, and block the task so the run can go on cleanly.
+            result = "blocked"
+            sh(["git", "add", "-A"], wt)
+            if sh(["git", "status", "--porcelain"], wt) or sh(["git", "rev-parse", "HEAD"], wt) != start:
+                if sh(["git", "status", "--porcelain"], wt):
+                    sh(["git", "commit", "-q", "-m", "wip(%s): unfinished attempt" % t["id"]], wt)
+                sh(["git", "branch", "-f", "agent/%s--%s-attempt" % (slug, t["id"])], wt)
+                sh(["git", "reset", "-q", "--hard", start], wt)
+            set_state(tasks_path, t["id"], "!", "session ended without closing the task: " + text[-120:].replace("\n", " ").replace("|", "/"))
+        row = usage_row(slug, t, result, rounds, data)
+        log_usage(wt, row)
+        commit_all(wt, "chore(agentic): %s %s, usage logged" % (t["id"], result))
+        total += row["cost_usd"]
+        summary.append("- %s %s: %s (%s min, $%s)" % (t["id"], t["type"], result, row["minutes"], row["cost_usd"]))
+        print(summary[-1], flush=True)
+        if a.task:
+            break
+
+    ms = next(m for m in parse_tasks(tasks_path) if m["slug"] == slug)
+    left = [t for t in ms["tasks"] if t["st"] in " ~"]
+    blocked = [t for t in ms["tasks"] if t["st"] == "!"]
+    if summary and not left and not blocked:
+        print("== milestone close: review of the whole branch and next-batch proposal", flush=True)
+        data, _raw = claude("Unattended run; the owner is not here. Read .agentic/core/orchestrator.md and follow its "
+                            "section 'Milestone close' for milestone %s." % slug, wt, cfg, env, timeout_min)
+        row = usage_row(slug, {"id": "close", "type": "review", "size": ""},
+                        "error" if data.get("is_error") else "done", "", data)
+        log_usage(wt, row)
+        total += row["cost_usd"]
+        summary.append("- milestone close: %s ($%s)" % (row["result"], row["cost_usd"]))
+
+    if summary:
+        branch = "agent/" + slug
+        text = "%s, branch `%s`\n%s\n- total: $%.2f\n- left in this milestone: %d open, %d blocked\n" % (
+            datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), branch, "\n".join(summary), total, len(left), len(blocked))
+        if blocked:
+            text += "- blocked: %s (see docs/TASKS.md and 'Needs me' above)\n" % ", ".join(t["id"] for t in blocked)
+        write_last_run(wt, text)
+        commit_all(wt, "docs(agentic): status after unattended run")
+        if not a.no_push and sh(["git", "remote"], wt, check=False):
+            r = subprocess.run(["git", "push", "-q", "-u", "origin", branch], cwd=wt, text=True, capture_output=True)
+            print("push %s: %s" % (branch, "ok" if r.returncode == 0 else "FAILED " + r.stderr.strip()[-200:]))
+        print("\nLast unattended run\n" + text)
+        print("Worktree: %s" % wt)
+    else:
+        print("Nothing was runnable in milestone %s (open tasks wait on blocked ones)." % slug)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
