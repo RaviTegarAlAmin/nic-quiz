@@ -104,6 +104,7 @@ def claude(prompt, wt, cfg, env, timeout_min):
            "--allowedTools", *(DEFAULT_ALLOW + ["Bash(%s/.agentic/scripts/*)" % wt] + list(un.get("allow") or []))]
     if un.get("max_usd_per_task"):
         cmd += ["--max-budget-usd", str(un["max_usd_per_task"])]
+    t0 = datetime.datetime.now()
     try:
         r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, env=env, timeout=timeout_min * 60)
         out = r.stdout
@@ -121,6 +122,8 @@ def claude(prompt, wt, cfg, env, timeout_min):
         data = next((d for d in reversed(data) if isinstance(d, dict) and d.get("type") == "result"), {})
     if not data:
         data = {"is_error": True, "result": "runner: no JSON result (exit %s) %s" % (r.returncode, (r.stderr or out)[-300:])}
+    # wall-clock time: the session's own duration_ms leaves out the time its agents took
+    data["wall_minutes"] = round((datetime.datetime.now() - t0).total_seconds() / 60, 1)
     return data, out
 
 
@@ -129,7 +132,7 @@ def usage_row(ms, task, result, rounds, data):
     return {
         "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "milestone": ms, "task": task.get("id", ""),
         "type": task.get("type", ""), "size": task.get("size", ""), "result": result, "fix_rounds": rounds,
-        "minutes": round((data.get("duration_ms") or 0) / 60000, 1), "turns": data.get("num_turns", ""),
+        "minutes": data.get("wall_minutes", round((data.get("duration_ms") or 0) / 60000, 1)), "turns": data.get("num_turns", ""),
         "cost_usd": round(data.get("total_cost_usd") or 0, 4),
         "input_tokens": u.get("input_tokens", ""), "output_tokens": u.get("output_tokens", ""),
         "cache_read_tokens": u.get("cache_read_input_tokens", ""),
@@ -279,6 +282,10 @@ def main():
         log_usage(wt, row)
         total += row["cost_usd"]
         summary.append("- milestone close: %s ($%s)" % (row["result"], row["cost_usd"]))
+
+    fig = wt / ".agentic" / "scripts" / "figcraft.py"
+    if fig.exists():  # close the FigCraft connection (and its console window on the PC), if one is open
+        subprocess.run([str(fig), "stop"], cwd=wt, capture_output=True, env=env)
 
     if summary:
         branch = "agent/" + slug
