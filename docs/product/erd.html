@@ -135,7 +135,7 @@ svg text { font-family: var(--font); }
         { f: 'classrooms', k: 'homeroom_teacher_id', t: 'teachers', pe: 'zeroOne', ce: 'many', d: 'A classroom has zero or one homeroom teacher. Teacher::homeroomClass looks for the wrong column, so the reverse direction does not work (D-05).' },
         { f: 'teachings', k: 'course_id', t: 'courses', pe: 'one', ce: 'many', d: 'A subject is taught in many teachings; each teaching is one subject.' },
         { f: 'teachings', k: 'teacher_id', t: 'teachers', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many teachings; each teaching has one teacher.' },
-        { f: 'teachings', k: 'classroom_id', t: 'classrooms', pe: 'one', ce: 'many', d: 'A classroom has many teachings, one per subject and teacher. Deleting the classroom deletes them and every result below (D-01).' },
+        { f: 'teachings', k: 'classroom_id', t: 'classrooms', pe: 'one', ce: 'many', d: 'A classroom has many teachings; nothing stops the same subject and teacher being stored twice (D-09). Deleting the classroom deletes them and every result below (D-01).' },
         { f: 'schedules', k: 'teaching_id', t: 'teachings', pe: 'one', ce: 'many', d: 'A teaching is placed in many periods of the week.' },
         { f: 'schedules', k: 'period_id', t: 'periods', pe: 'one', ce: 'many', d: 'A period holds many scheduled teachings.' },
         { f: 'exams', k: 'teacher_id', t: 'teachers', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many exams. Deleting the teacher deletes their exams and every result (D-01).' },
