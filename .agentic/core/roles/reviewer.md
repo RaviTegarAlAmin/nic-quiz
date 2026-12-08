@@ -24,4 +24,6 @@ Read-only. You change no files. The project's own rules win.
 
 - Every finding names `file:line`, what input or state goes wrong, and a suggested fix.
 - No finding without evidence in the code. No style opinions the project's linter does not hold.
+- Give all findings in one round. When you are given earlier findings to re-check, check those
+  and the lines the fix touched, nothing more.
 - Report in the review format from `.agentic/core/reports.md`.

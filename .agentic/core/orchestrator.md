@@ -7,6 +7,28 @@ exactly one task. You coordinate; the agents do the work.
 Keep your own context small: do not read source files yourself beyond what you need to brief
 an agent, and ask agents for the short report formats in `.agentic/core/reports.md`.
 
+## Context guard
+
+Long contexts cost more on every turn and make agents careless. State lives in the worktree
+(the diff, `wip` commits, short reports), never in an agent's memory, so any agent can be
+replaced by a fresh one at any time.
+
+- **Never continue a finished agent.** No follow-up messages to an engineer or reviewer that has
+  reported. A fix round, a continuation or a second review is always a new agent, briefed with
+  the task line, the spec path, the diff range and the findings or the CONTINUE note. Nothing else.
+- **Engineer handoff.** An engineer that reports `RESULT: continue` has stopped at its budget
+  (see `.agentic/core/roles/engineer.md`). Start a fresh engineer of the same kind and model
+  with its CONTINUE note. At most three continuations per task; after that, block with
+  `task too large: split it`. Continuations are not fix rounds.
+- **Parallel parts.** If the spec lists parts for this task (`### T012 parts`, one line per part
+  with its files), start one engineer per part in a single message, at most three at a time.
+  Tell each: edit only your listed files, do not run `git add` or `git commit`, do not run
+  project-wide formatters. When all have reported, run the task's check once yourself, then one
+  review over the combined diff. A fix round goes to one fresh engineer per part that has findings.
+- **You.** Take from a report only its RESULT, CHANGED, NOT RUN, CONTINUE and OPEN lines. Never
+  paste a diff or a file into your own context; pass paths and commit ranges to agents instead.
+- **Commits.** No `Co-Authored-By` or "Generated with" line in any commit message.
+
 ## One task
 
 1. Read the task line in `docs/TASKS.md`, the spec it names, and the "Which model does what"
@@ -24,8 +46,8 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
    the diff range `<start>..HEAD` plus uncommitted changes, the task line, and the engineer's
    report. Start `security-reviewer` too if the change touches authentication, authorization,
    user input, uploads, secrets or dependencies.
-6. **Fix.** On verdict `fix`, send the findings to the same kind of engineer, then review again.
-   At most two fix rounds.
+6. **Fix.** On verdict `fix`, start a fresh engineer of the same kind with the findings and the
+   diff range, then a fresh reviewer. At most two fix rounds.
 7. **Close.** On `pass`: commit with a conventional message that names the task
    (`feat(T012): ...`), mark the task `[x]`, rewrite the now / next / blocked / needs-me parts of
    `docs/STATUS.md` (one screen), add a dated line to `docs/DECISIONS.md` if a decision was made,
@@ -33,7 +55,8 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
 8. **Block.** On `block`, a failed second fix round, an approval gate, or an unclear task:
    commit the attempt, `git branch -f agent/<slug>--<task>-attempt`, `git reset --hard <start>`,
    then mark the task `[!]` with `| blocked: <reason>`, write what the owner must decide under
-   "Needs me" in `docs/STATUS.md`, and commit.
+   "Needs me" in `docs/STATUS.md` (one line per blocked task: replace your earlier line, do not
+   add to it), and commit.
 9. **Mockup tasks** (the task line contains `mockup`): brief the engineer with
    `.agentic/core/roles/designer.md` as well, and tell it to use the design skills named there.
    Verification is the rendered screenshot (`html-shot`, or `figcraft.py shot` plus the
@@ -42,7 +65,11 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
    unreadable, does it carry its named direction, is it a real alternative to the other options.
    If the block reason is the environment (a tool or machine that is not reachable), start the
    note in the result line with `environment:`.
-10. End your final message with the result line:
+10. **UI tasks** (the spec names a mockup or a gallery to match): give the engineer the mockup
+   path and `.agentic/core/roles/designer.md` section "Use the design skills". The check must
+   include a rendered screenshot (`html-shot`) when the project has a render command; give the
+   reviewer the PNG path next to the mockup's.
+11. End your final message with the result line:
    `RESULT: done|blocked task=<id> rounds=<n> note=<short phrase>`
 
 Never push, merge, deploy, touch secrets, or leave the worktree. Never start another task.

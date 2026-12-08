@@ -34,7 +34,8 @@ DEFAULT_ALLOW = [
     "Bash(python3 .agentic/scripts/*)", "Bash(bash .agentic/scripts/*)", "Bash(html-shot *)",
 ]
 USAGE_COLS = ["date", "milestone", "task", "type", "size", "result", "fix_rounds", "minutes", "turns",
-              "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models"]
+              "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models",
+              "orch_peak_ctx", "agents"]
 
 
 def sh(args, cwd, check=True, env=None):
@@ -95,33 +96,68 @@ def model_for(task, cfg):
     return (models.get("engineer_hard", "opus") if hard else models.get("engineer_default", "sonnet"))
 
 
+def parse_stream(out):
+    """Read the stream-json events of one session. A session that starts agents ends with several
+    result events (one per turn that an agent's return triggers): texts and usage are added up,
+    cost is the running total. Context per agent is the largest prompt any of its turns sent."""
+    results, agents, names = [], {}, {}
+    for line in out.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(d, dict):
+            continue
+        if d.get("type") == "result":
+            results.append(d)
+        if d.get("type") != "assistant":
+            continue
+        m = d.get("message") or {}
+        u = m.get("usage") or {}
+        for b in m.get("content") or []:
+            if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") in ("Agent", "Task"):
+                i = b.get("input") or {}
+                names[b.get("id")] = (i.get("subagent_type") or "agent") + (":" + i["model"] if i.get("model") else "")
+        a = agents.setdefault(d.get("parent_tool_use_id"), {"peak": 0, "turns": set()})
+        ctx = sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        a["peak"] = max(a["peak"], ctx)
+        a["turns"].add(m.get("id"))
+    if not results:
+        return {}
+    data = dict(results[-1])
+    data["result"] = "\n".join(str(r.get("result") or "") for r in results).strip()
+    data["num_turns"] = sum(r.get("num_turns") or 0 for r in results)
+    data["is_error"] = any(r.get("is_error") for r in results)
+    data["total_cost_usd"] = max(r.get("total_cost_usd") or 0 for r in results)
+    data["usage"] = {k: sum((r.get("usage") or {}).get(k) or 0 for r in results)
+                     for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")}
+    data["orch_peak_ctx"] = (agents.get(None) or {}).get("peak", "")
+    data["agents"] = "; ".join("%s peak=%dk turns=%d" % (names.get(k, "agent"), round(v["peak"] / 1000), len(v["turns"]))
+                               for k, v in agents.items() if k is not None)
+    return data
+
+
 def claude(prompt, wt, cfg, env, timeout_min):
     un = cfg.get("unattended") or {}
     cmd = [os.environ.get("AGENTIC_CLAUDE_BIN", "claude"), "-p", prompt,
            "--model", un.get("orchestrator_model", "sonnet"),
            "--effort", un.get("orchestrator_effort", "medium"),
-           "--output-format", "json", "--permission-mode", "acceptEdits",
+           "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
            "--allowedTools", *(DEFAULT_ALLOW + ["Bash(%s/.agentic/scripts/*)" % wt] + list(un.get("allow") or []))]
     if un.get("max_usd_per_task"):
         cmd += ["--max-budget-usd", str(un["max_usd_per_task"])]
     t0 = datetime.datetime.now()
     try:
-        r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, env=env, timeout=timeout_min * 60)
-        out = r.stdout
+        r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, env=env, timeout=timeout_min * 60,
+                           stdin=subprocess.DEVNULL)
+        out, err = r.stdout, "exit %s %s" % (r.returncode, r.stderr[-300:])
     except subprocess.TimeoutExpired as e:
         out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-        return {"is_error": True, "result": "runner: timed out after %d min" % timeout_min}, out
-    data = {}
-    for chunk in (out.strip(), out.strip().splitlines()[-1] if out.strip() else ""):
-        try:
-            data = json.loads(chunk)
-            break
-        except ValueError:
-            continue
-    if isinstance(data, list):  # some versions print an array of events
-        data = next((d for d in reversed(data) if isinstance(d, dict) and d.get("type") == "result"), {})
-    if not data:
-        data = {"is_error": True, "result": "runner: no JSON result (exit %s) %s" % (r.returncode, (r.stderr or out)[-300:])}
+        err = "runner: timed out after %d min" % timeout_min
+    data = parse_stream(out)
+    if "result" not in data or err.startswith("runner:"):
+        data.update(is_error=True, result=(data.get("result", "") + " " + (err if err.startswith("runner:")
+                                           else "runner: no result event (%s)" % err)).strip())
     # wall-clock time: the session's own duration_ms leaves out the time its agents took
     data["wall_minutes"] = round((datetime.datetime.now() - t0).total_seconds() / 60, 1)
     return data, out
@@ -139,6 +175,7 @@ def usage_row(ms, task, result, rounds, data):
         "cache_write_tokens": u.get("cache_creation_input_tokens", ""),
         "models": " ".join("%s=$%.4f" % (k, (v or {}).get("costUSD") or 0)
                            for k, v in sorted((data.get("modelUsage") or {}).items())),
+        "orch_peak_ctx": data.get("orch_peak_ctx", ""), "agents": data.get("agents", ""),
     }
 
 
@@ -146,6 +183,15 @@ def log_usage(wt, row):
     path = wt / "docs" / "USAGE.csv"
     new = not path.exists()
     path.parent.mkdir(exist_ok=True)
+    if not new:  # a log written by an older runner has fewer columns: bring its header up to date
+        with path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            old, header = list(reader), reader.fieldnames
+        if header != USAGE_COLS:
+            with path.open("w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=USAGE_COLS, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(old)
     with path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=USAGE_COLS)
         if new:

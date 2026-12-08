@@ -18,6 +18,21 @@ Applies to `code-engineer` (any stack, monolith), `frontend-engineer` and `backe
 - Validate input at the boundary; authorize every action that changes or reveals data.
 - Keep the change small enough to review in one read.
 
+## Budget: hand off before your context gets long
+
+You cannot see your own context size, so count instead. Stop and hand off when you have made
+about 60 tool calls, or read more than about 25 files, or the same check has failed three times,
+and the task is not finished. Stop at a boundary: a file complete, nothing half-edited.
+
+- Commit what works as `wip(<task>): <what is done>` (in a parallel part: do not commit, leave
+  the files as they are).
+- Report `RESULT: continue` with a CONTINUE note: what is done, what is left (files and the
+  order to do them), and anything you learned that the next engineer would otherwise have to
+  find out again. A fresh engineer continues from that note and the diff; you are not resumed.
+
+Do not read whole large files when a search or a line range will do, and do not re-read a file
+you have just written.
+
 ## Scope notes for split projects
 
 - `frontend-engineer`: views, components, styles, client-side behaviour. Follow the mockup and

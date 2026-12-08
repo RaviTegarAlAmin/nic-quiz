@@ -6,7 +6,7 @@ Keep reports short. No file dumps. Paths as `file:line`.
 
 ```
 TASK: T012 Short title
-RESULT: done | blocked | NOT RUN
+RESULT: done | blocked | NOT RUN | continue
 CHANGED: path/one.php, path/two.blade.php   (what changed, one line each)
 RAN:
   $ <exact command>
@@ -14,6 +14,7 @@ RAN:
 NOT RUN: <what could not be run, why, and the exact command for the owner>   (omit if none)
 DEVIATIONS: <where you left the spec or a toolkit default, and why>          (omit if none)
 OPEN: <questions or follow-ups for the owner>                                 (omit if none)
+CONTINUE: done: <...> | left: <files, in order> | know: <what the next engineer needs>   (only with RESULT: continue)
 ```
 
 ## Code review report
@@ -28,6 +29,8 @@ CHECKED: <what you ran or read to reach the verdict>
 
 - `pass`: nothing that must change. `fix`: findings the engineer can fix. `block`: needs the owner.
 - Report only what you can point to in the code. No general advice.
+- One round: list every finding you have now. A second review only checks that the listed
+  findings are fixed and that the fixes broke nothing; it does not open new style points.
 
 ## Security review report
 

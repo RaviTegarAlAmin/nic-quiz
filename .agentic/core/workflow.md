@@ -47,6 +47,9 @@ because no worktree tooling exists there yet.
   Only the owner sets `approved`. Agents never run tasks from a milestone that is not approved
   and never run anything under `## Proposed`.
 - A task should be small enough to build, check and review in one sitting. If it is not, split it.
+- A task whose work falls into groups of files that do not overlap may list them in its spec
+  under `### <task id> parts` (`- A: <files or folder> - <what>`). The orchestrator then builds
+  the parts with parallel engineers (at most three at a time) and reviews them as one diff.
 
 ## 4. The task loop
 
@@ -60,7 +63,9 @@ For one task:
 4. **Review.** `code-reviewer` on the task's diff. `security-reviewer` as well when the change
    touches authentication, authorization, user input handling, file upload, secrets, or
    dependencies.
-5. **Fix.** At most two rounds of fixes. Still failing: block the task (step 7).
+5. **Fix.** At most two rounds of fixes, each by a fresh engineer. Still failing: block the task
+   (step 7). An engineer that runs long hands off to a fresh one (`RESULT: continue`); agents
+   are never resumed. See "Context guard" in `.agentic/core/orchestrator.md`.
 6. **Close.** Commit on the worktree branch, mark the task `[x]`, update `docs/STATUS.md`, add a
    line to `docs/DECISIONS.md` if a decision was made.
 7. **Block.** Keep the attempt on a side branch `agent/<slug>--<task>-attempt`, return the
@@ -116,10 +121,12 @@ under "Needs me" in `docs/STATUS.md`, block the task, and go on.
 - `docs/STATUS.md`: one screen, rewritten each time: now / next / blocked / needs me.
 - `docs/DECISIONS.md`: one dated line per decision, newest first.
 - `docs/GOALS.md`, `docs/TASKS.md`: the plan.
-- `docs/USAGE.csv`: one line per unattended task (models, tokens, cost, duration, result).
+- `docs/USAGE.csv`: one line per unattended task (models, tokens, cost, duration, result, and
+  the largest context and turn count of the orchestrator and of each agent it started).
 - `.agentic.json`: kickoff choices and commands.
 
-Never commit session logs, transcripts or secrets.
+Never commit session logs, transcripts or secrets. Commit messages carry no AI co-author or
+"generated with" line: the owner is the only contributor.
 
 ## 8. Session end
 
