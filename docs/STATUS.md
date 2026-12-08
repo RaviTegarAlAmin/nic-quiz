@@ -23,6 +23,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
+- T008 blocked: `App\Livewire\Admin\Classroom\Index` (used at routes/web.php:96, imported at :23) was never committed, so every artisan command and test fails. Add the component (maybe uncommitted in the main checkout) or repoint the route, then rerun T008. The environment is fine (PHP 8.4.23 with sqlite, npm build works). Attempt kept on `agent/m2-ui-foundation--T008-attempt` (phpunit.xml sqlite settings plus a DECISIONS line).
 - Read the m3 task list before m2 is merged.
 - Other clones of this repo must be re-cloned or reset: history was rewritten on 2026-12-08.
 - Allow or keep refusing the `impeccable` design skill launcher in unattended runs.
