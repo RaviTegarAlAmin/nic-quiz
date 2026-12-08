@@ -41,6 +41,24 @@ if [ -f docs/TASKS.md ]; then
   grep -E '^## Milestone:|^- \[[ ~!]\] T[0-9]+' docs/TASKS.md | head -n 12
 fi
 
+# One suggested next step, so the owner does not have to remember the order of the skills.
+# The newest task list may be in a milestone's worktree, so look at those too.
+files="docs/TASKS.md"
+while IFS= read -r p; do [ -f "$p/docs/TASKS.md" ] && files="$files $p/docs/TASKS.md"; done < <(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{p=$2} /^branch refs\/heads\/agent\//{print p}')
+base=$(jq -r '.base_branch // "main"' "$cfg" 2>/dev/null || echo main)
+unmerged=$(git for-each-ref --format='%(refname:short)' 'refs/heads/agent/*' 2>/dev/null | grep -v -- '-attempt$' | while read -r b; do [ "$(git rev-list --count "$base..$b" 2>/dev/null || echo 0)" -gt 0 ] && echo "$b"; done | head -n 1)
+tmux has-session -t "agentic-$(basename "$dir" | tr -c 'A-Za-z0-9_-\n' '_')" 2>/dev/null && running=1 || running=0
+# shellcheck disable=SC2086
+if [ "$(jq -r '.kickoff_done // false' "$cfg" 2>/dev/null)" != "true" ]; then next="/kickoff (project choices are not recorded yet)"
+elif [ "$running" = 1 ]; then next="a run is in progress: .agentic/scripts/run.sh status"
+elif cat $files 2>/dev/null | grep -qE '^- \[!\] T[0-9]+'; then next="tasks are blocked: read 'Needs me' in docs/STATUS.md, decide, then unblock them and /run"
+elif awk '/^## Milestone: .*status: approved/{a=1;next} /^## /{a=0} a && /^- \[[ ~]\] T[0-9]+/{f=1} END{exit !f}' $files 2>/dev/null; then next="/run (an approved milestone has open tasks)"
+elif [ -n "$unmerged" ]; then next="review and merge $unmerged, then .agentic/scripts/wt.sh clean"
+elif cat $files 2>/dev/null | grep -qE '^- P[0-9]+ \|'; then next="proposals are waiting under 'Proposed' in docs/TASKS.md: approve some (or /requirements to reshape them)"
+else next="/requirements <idea> to plan the next milestone (/mockup for a new screen, /handoff before you stop)"
+fi
+echo "SUGGESTED NEXT STEP for the owner (say this in your first reply): $next"
+
 wts=$(git worktree list 2>/dev/null | grep -c 'agent/' || true)
 if [ "${wts:-0}" -gt 0 ]; then
   echo "-- active worktrees (their docs/STATUS.md may be newer than this one) --"
