@@ -11,19 +11,15 @@ one to the other (T026). `erd.html` draws the same tables in two views, Today an
 - `D-n` cites `audit/data.md`, `A-n` `audit/auth.md`, `B-n` `audit/backend.md`; job ids
   (`S-1`, `AD-5`) and `Q-n` without a file cite `PRD.md`. Terms (primary key, foreign key,
   index, soft delete, embedding) are explained in `audit/data.md`, "How to read this".
-- *ERD* (entity relationship diagram): a picture of the tables and the lines between them.
-- *Cardinality*: how many rows sit at each end of a line. "One to many" means one classroom
-  row, many student rows. "Zero or one" means the row may be missing.
-- *Role*: student, teacher or admin. A homeroom teacher is a teacher linked to a class, not a
-  role (PRD, "2. Roles").
+- *Cardinality*: rows at each end of a line; "one to many" is one classroom, many students.
+- *Role*: student, teacher or admin; a homeroom teacher is not a role (PRD, "2. Roles").
 - The framework tables (`password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`,
   `job_batches`, `failed_jobs`) are not drawn and do not change.
 
 ## 1. Today
 
-**today**: 17 tables are drawn. Their columns, keys and sources are in `audit/data.md`,
-"Tables as the migrations leave them"; which model relations work is in "Model relations and
-whether the schema supports them". In short:
+**today**: 17 tables are drawn; columns, keys and sources are in `audit/data.md`, "Tables as
+the migrations leave them". In short:
 
 | Table | Holds | Points at (foreign key) |
 |---|---|---|
@@ -85,45 +81,42 @@ each id, not repeated here); the last column is **must** for the target.
 - **must**: Every person is one `users` row with a `role` column (`student`, `teacher`,
   `admin`). There is no second row that says who the person is (owner's direction, D-07).
 - **must**: One login identifier rule: the column `users.login_id`, unique, holds the NIS for
-  a student, the NIP for a teacher and a chosen name for an admin. Login looks up this one
-  column (D-02, A-34).
+  a student, the NIP for a teacher and, for an admin, their e-mail at first (it may be changed
+  later). Login looks up this one column (D-02, A-34).
 - **must**: `name`, `gender`, `born_date` and `address` live once, on `users` (D-08).
 - **must**: `users.email` becomes optional and is no longer generated (D-08, A-8).
 
 ### 3.2 Where the role-only fields go
 
 - **today**: Besides the shared fields, the role tables hold only the NIS, the NIP and a
-  student's class (`students.classroom_id`, `2025_07_10_062921_create_students_table.php:21-24`;
-  `teachers.nip`, `2025_07_10_062928_create_teachers_table.php:21`). A teacher's homeroom class
-  is stored on `classrooms` (`2026_06_05_014923_adding_homeroom_teacher_id_column_to_classrooms_table.php:16`).
-- **must**: With 3.1, NIS and NIP become `login_id`, so a student's class is the only
-  role-only fact left to place.
+  student's class (`2025_07_10_062921_create_students_table.php:21-24`,
+  `2025_07_10_062928_create_teachers_table.php:21`); the homeroom key is on `classrooms`.
+- **must**: With 3.1, a student's class is the only role-only fact left to place.
 
 | | A. Nullable columns on `users` | B. One profile table per role |
 |---|---|---|
 | Shape | `users` holds everything; class membership is `enrollments` (Q-4) or one nullable `users.classroom_id` | `users` plus `students(id, user_id unique, classroom_id)` and `teachers(id, user_id unique)`; `admins` goes |
-| Foreign keys | the five keys in section 1 point at `users.id` | the five keys stay as they are |
+| Foreign keys | four keys of section 1 point at `users.id`; `questions.teacher_id` is dropped (D-08) | the keys stay as they are; `questions.teacher_id` is dropped (D-08) |
 | Database guards | cannot check that `exam_takers.student_id` is a student; code must | the key itself guarantees a student or a teacher |
 | Ids per person | one | two (user id and student or teacher id), as today |
 | Can disagree | nothing | `users.role` and the profile row (a teacher with a `students` row) |
 | Code changes | relations on `ExamTaker`, `Teaching`, `Exam`, `Classroom` point at `User`; `Student`, `Teacher`, `Admin` models, `HasEntity` and `EntityResolver` go; every query by student or teacher id uses the user id | `Admin` model goes; reads of `$student->name` and the personal fields become `$student->user->name`; `HasEntity` and `EntityResolver` go; ids are converted between user and profile as today |
 | Size | **today**: 40 files mention `student_id` or `teacher_id` (`grep -rlE "student_id\|teacher_id" app resources/views database/seeders database/factories`) | fewer key changes; every page that shows a student's or teacher's name changes |
 
-- **recommended**: Option A. The profile tables would hold one column for students and none
-  for teachers, so they keep two ids per person for almost no data, and two ids per person
-  are where D-05, D-07 and A-31 come from. It is also the owner's direction. Cost: the five
-  foreign keys move (section 4, steps 1 to 4), about 40 files change, and code must check the
-  role whenever it stores a user id as a student or a teacher (a policy rule per form).
+- **recommended**: Option A, the owner's direction. Profile tables would keep two ids per
+  person for one column of data, and two ids per person cause D-05, D-07 and A-31. Cost: four
+  keys move to `users.id` and `questions.teacher_id` is dropped (section 4, steps 1 to 4),
+  about 40 files change, and code checks the role whenever it stores a user id as a student or
+  a teacher (a policy rule per form).
 - **recommended**: Keep class membership in `enrollments` (one row per student per school
   year), assuming the recommended answer to Q-4. If the owner answers no, `users.classroom_id`
   (nullable, students only) replaces it.
 
 ### 3.3 Target tables
 
-**recommended**: 16 tables. `students`, `teachers` and `admins` are removed. Marks: **new**,
-**changed**, **same**. *UQ* is a unique rule; *SD* adds `deleted_at` (soft delete); *refuse*
-means the foreign key is `restrictOnDelete` (the database refuses a delete that would take
-results with it).
+**recommended**: 16 tables; `students`, `teachers` and `admins` go. *UQ* is a unique rule;
+*SD* adds `deleted_at` (soft delete); *refuse* is a `restrictOnDelete` key (the database
+refuses a delete that would take results with it).
 
 | Table | Mark | Columns (keys) | Change and reason |
 |---|---|---|---|
@@ -132,7 +125,7 @@ results with it).
 | `enrollments` | new | id PK, student_id FK users, classroom_id FK, academic_year_id FK, timestamps; UQ (student_id, academic_year_id) | a student is in one class per school year (D-11) |
 | `classrooms` | changed | id PK, homeroom_teacher_id FK users null, grade, name UQ, capacity, timestamps, deleted_at | homeroom key to `users`; SD |
 | `courses` | changed | id PK, name UQ, code UQ null, timestamps, deleted_at | UQ (D-09); SD |
-| `teachings` | changed | id PK, course_id FK, teacher_id FK users, classroom_id FK, timestamps; UQ (course_id, teacher_id, classroom_id) | key to `users`; UQ (D-09, Q-11) |
+| `teachings` | changed | id PK, course_id FK, teacher_id FK users, classroom_id FK, timestamps; UQ (course_id, classroom_id) | key to `users`; one teaching per class and subject (D-09, Q-11) |
 | `periods` | changed | id PK, day, start_at, duration, type, code, timestamps; UQ (day, start_at) | UQ (D-09) |
 | `schedules` | same | id PK, teaching_id FK, period_id FK, timestamps; UQ (teaching_id, period_id) | - |
 | `exams` | changed | id PK, teacher_id FK users, course_id FK, title, timestamps, deleted_at | key to `users`; SD |
@@ -144,32 +137,27 @@ results with it).
 | `embeddings` | changed | id PK, answer_id FK UQ, answer_embedding, similarity_score, model, timestamps | one per answer (D-09); model name (D-12) |
 | `grades` | changed | id PK, exam_taker_id FK UQ refuse, exam_score decimal(5,2), feedback text, timestamps | refuse (D-01); decimal (D-12); longer feedback (D-15) |
 
-**recommended** relations (all "one to many" unless noted): a user (student) has many
-enrollments and exam_takers; a user (teacher) has many teachings and exams; a classroom has
-zero or one homeroom teacher (a user); an academic year and a classroom have many
-enrollments; a course has many teachings and exams; a classroom has many teachings; a teaching
-has many schedules and exam_assignments; a period has many schedules; an exam has many
-questions and exam_assignments; a question has many options and answers; an exam_assignment has
-many exam_takers; an exam_taker has many answers and zero or one grade; an answer has zero or
-one embedding.
+**recommended** relations: every foreign key above is "one to many", drawn and described in
+`erd.html` (Target view). Not obvious from the table: `student_id`, `teacher_id` and
+`homeroom_teacher_id` all point at `users`, so code must check the role; a classroom has zero
+or one homeroom teacher; an exam_taker has zero or one grade and an answer zero or one
+embedding.
 
 ## 4. Migration path
 
-**recommended**: Five steps, each its own release, so each can be checked before the next.
-Option A is assumed. "Risk" is what can go wrong in that step.
+**recommended**: Five steps, each its own release and checked before the next; Option A.
 
 | Step | What happens | Risk | Check before the next step |
 |---|---|---|---|
 | 0. Prepare | Tests for login per role and role pages (PRD, "6. How success is checked"); complete the factories (D-16); back up the database; the owner runs read-only checks for duplicate `nis`, `nip`, `email` and for users with two role rows | low; finding duplicates needs the owner's database | every duplicate has an owner decision |
 | 1. Add | New nullable columns on `users` (role, login_id, personal fields, must_change_password); new tables `academic_years`, `enrollments`; new nullable key columns `exam_takers.student_user_id`, `teachings.teacher_user_id`, `exams.teacher_user_id`, `classrooms.homeroom_user_id` | low; only adds, the app does not read them yet | migration runs on a copy of production |
-| 2. Copy | A migration fills `role` from the existing role row, `login_id` from NIS, NIP or e-mail, `name` and personal fields from the role row (the copy the app shows today, `app/Models/User.php:58`), one `enrollments` row per student with a class, and each new key column by joining through the role table. Then: `login_id` unique, `role` not null | medium; a user with two role rows or a duplicate identifier stops the migration (it must throw, never guess); wrong copies of `name` show on every page | row counts match: users with a role = students + teachers + admins; every new key filled where the old one is |
-| 3. Switch | The code reads and writes only the new columns: login by `login_id`, middleware by `role`, relations to `User` with explicit keys, forms write one `users` row. For one release the forms also keep writing the old columns, so the code can be rolled back. Clear the cached role models (`user:{id}:entity`) | high; about 40 files change; a missed query still uses a student id against a user id and returns another person's data | the step 0 tests pass; a teacher sees only their own exams |
-| 4. Drop | Drop the old key columns and rename the new ones to the old names (`student_user_id` to `student_id`, and so on), with the model keys in the same release; drop `questions.teacher_id`; drop `students`, `teachers`, `admins`; drop the old copy writes | high; not reversible: the dropped tables are gone, only the backup brings them back | backup from just before this step restored once on a copy |
+| 2. Copy | A migration fills `role` from the role row, `login_id` from the NIS, the NIP or, for an admin, the e-mail (3.1), `name` and personal fields from the role row (the copy shown today, `app/Models/User.php:58`), `enrollments` from `students.classroom_id`, and each new key by joining through the role table. Then: `login_id` unique, `role` not null, UQ (exam_assignment_id, student_user_id) on `exam_takers` | medium; a user with two role rows or a duplicate identifier stops the migration (it must throw, never guess); wrong copies of `name` show on every page | row counts match: users with a role = students + teachers + admins; every new key filled where the old one is |
+| 3. Switch | The code reads only the new columns: login by `login_id`, middleware by `role`, relations to `User` with explicit keys. For one release forms also write the old columns, so the code can be rolled back. Clear the cached role models (`user:{id}:entity`) | high; about 40 files change; a missed query uses a student id as a user id and shows another person's data | the step 0 tests pass; a teacher sees only their own exams |
+| 4. Drop | For each old key: drop its FK and any unique rule on it (`exam_takers`: FK on `student_id`, `2025_08_16_042853_create_exam_takers_table.php:21`, and UQ (exam_assignment_id, student_id), `:32`), drop the column, then rename the new one (`student_user_id` to `student_id`, and so on), with the model keys in the same release; drop `questions.teacher_id`; drop `students`, `teachers`, `admins`; drop the old copy writes | high; not reversible: the dropped tables are gone, only the backup brings them back; dropping a column before its FK and unique rule fails the migration halfway | backup from just before this step restored once on a copy |
 | 5. Constrain | Unique rules (D-09), soft deletes and refuse keys (D-01), decimal scores and embedding columns (D-12), indexes (D-10) | medium; an existing duplicate blocks a unique index; soft deletes hide rows only in Eloquent queries, not in raw SQL in `app/Services` (D-01) | duplicate checks of step 0 rerun for each new unique rule |
 
-- **recommended**: Step 5 may run before steps 1 to 4, because it does not touch roles and
-  D-01 is critical. Cost: the refuse keys on `exam_takers.student_id` are made twice, once on
-  the old key and once on the new one.
+- **recommended**: Step 5 may run before steps 1 to 4, as it does not touch roles and D-01 is
+  critical. Cost: the refuse key on `exam_takers.student_id` is made twice (old and new key).
 - **must**: No step deletes data without a backup taken just before it (workflow approval gate).
 
 ## 5. Open questions
@@ -181,5 +169,4 @@ Option A is assumed. "Risk" is what can go wrong in that step.
 - **open** Q-E3: Do teachings and the homeroom teacher change per school year? Recommended
   answer: yes, but add `academic_year_id` to `teachings` and `classrooms` only when report cards
   are planned (PRD, "5. Out of scope"); `enrollments` covers Q-4 for now.
-- **open**: PRD Q-4 (school year) decides whether `academic_years` and `enrollments` are built;
-  see 3.2 for the fallback.
+- **open**: PRD Q-4 decides whether `academic_years` and `enrollments` are built (3.2).
