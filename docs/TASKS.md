@@ -18,7 +18,7 @@ Spec: `docs/specs/m1-mockup-options.md`
 - [x] T006 | feat | hard | mockup: round 2, Option B2 - Tinta, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b2-tinta.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 - [x] T007 | feat | hard | mockup: round 2, Option B3 - Lembut, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b3-lembut.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 
-## Milestone: m2-ui-foundation | status: done
+## Milestone: m2-ui-foundation | status: approved
 Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.html`.
 
 - [x] T008 | chore | hard | Environment proof in the worktree: composer install, npm ci, npm run build, php artisan view:cache, php artisan test on in-memory SQLite (settings in phpunit.xml, no .env) | done when: all five commands and their output are in the report, `commands` in .agentic.json match what worked, and what cannot work here is written in docs/DECISIONS.md
@@ -27,6 +27,8 @@ Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.ht
 - [x] T011 | feat | hard | Components 1 (parallel parts A, B, C in the spec): actions and icons, form controls, display | done when: every listed component is in the gallery in all its states, render test passes, html-shot has no warning, gallery.png matches the B2 component sheet | after: T010
 - [x] T012 | feat | hard | Components 2 (parallel parts A, B, C in the spec): structure, overlays, exam | done when: every listed component is in the gallery in all its states, render test passes, html-shot has no warning, the exam section matches the B2 exam page, spec statement 6 holds | after: T011
 - [x] T013 | enhance | hard | Design pass over the whole gallery against the mockup: spacing, type scale, states, contrast, 390 width; fix what differs | done when: gallery.png beside option-b2-tinta.png shows no difference the report cannot justify, contrast of every text token pair is listed and at least 4.5:1 | after: T012
+- [ ] T022 | fix | hard | Review fixes before merge (P12, P13, P14, P15, P17): countdown runs from the server's remaining seconds; confirm dialog cannot be closed while its action is pending; submit-state uses $slot->hasActualContent(); input, textarea and select focus indicator at least 3:1; dropdown is not clipped inside a card or a table | done when: each fix has a test or a gallery state that shows it, the contrast ratio of the new focus indicator is in the report, npm run build, php artisan view:cache, php artisan test and `vendor/bin/pint --test --diff=main` pass, html-shot at 1440 and 390 has no warning | after: T013
+- [ ] T023 | chore | hard | Tests for the T012 components (P19): question grid answered rule (essay with text counts) and #soal-N links, pagination folding, confirm aria and pending state, modal and side-panel markup, toast-legacy, exam option, timer, autosave badge, submit states | done when: every component under components/ui/exam and every T012 overlay and structure component is rendered by at least one test, spec statement 6 is covered by a test, php artisan test and `vendor/bin/pint --test --diff=main` pass | after: T022
 
 ## Milestone: m3-student-pages | status: proposed
 Spec: `docs/specs/m3-student-pages.md`. Starts after m2 is merged. Parts are written into the spec when m2 lands.
@@ -62,14 +64,14 @@ Recommended order: P9, P10, P11 (P1 to P8 above stay as listed; P1 to P5 only if
 
 ### After m2-ui-foundation (proposed 2026-12-08)
 Recommended order: P12, P13, P14, P15, P16, P17, P18, P19, P20
-- P12 | fix | boilerplate | Countdown uses the server's remaining seconds, not the device clock | why: ui/exam/countdown.blade.php:173-176 shows the wrong time on a skewed clock; set end = Date.now() + left*1000 in init()
-- P13 | fix | boilerplate | Confirm dialog cannot be closed while its action is pending | why: ui/confirm.blade.php:118-119 vs modal.blade.php:67,69; Escape or backdrop closes "Akhiri ujian" mid-submit
-- P14 | fix | boilerplate | submit-state uses $slot->hasActualContent() | why: ui/exam/submit-state.blade.php:319 renders an empty row inside Livewire views
-- P15 | fix | boilerplate | Input, textarea and select focus indicator at least 3:1 | why: ui/input.blade.php:139 (also textarea:210, select:287) ring-tint-2 is about 1.4:1, WCAG 1.4.11
+- P12 (taken up as T022, 2026-12-08) | fix | boilerplate | Countdown uses the server's remaining seconds, not the device clock | why: ui/exam/countdown.blade.php:173-176 shows the wrong time on a skewed clock; set end = Date.now() + left*1000 in init()
+- P13 (taken up as T022, 2026-12-08) | fix | boilerplate | Confirm dialog cannot be closed while its action is pending | why: ui/confirm.blade.php:118-119 vs modal.blade.php:67,69; Escape or backdrop closes "Akhiri ujian" mid-submit
+- P14 (taken up as T022, 2026-12-08) | fix | boilerplate | submit-state uses $slot->hasActualContent() | why: ui/exam/submit-state.blade.php:319 renders an empty row inside Livewire views
+- P15 (taken up as T022, 2026-12-08) | fix | boilerplate | Input, textarea and select focus indicator at least 3:1 | why: ui/input.blade.php:139 (also textarea:210, select:287) ring-tint-2 is about 1.4:1, WCAG 1.4.11
 - P16 | fix | hard | Admin classroom Livewire actions: admin check in each action, persistent EnsureAdmin middleware, #[Locked] classroomId; check the admin student and teacher components too | why: security review, Form/DeleteClassroom.php:37, EditClassroom.php:49, EditHomeroomTeacher.php:37,53, IndexLeftPanel.php:39 (from main, not m2)
-- P17 | fix | boilerplate | Dropdown not clipped by card or table | why: ui/dropdown.blade.php:84-88 inside card.blade.php:30 and table.blade.php:59; use x-anchor and teleport
+- P17 (taken up as T022, 2026-12-08) | fix | boilerplate | Dropdown not clipped by card or table | why: ui/dropdown.blade.php:84-88 inside card.blade.php:30 and table.blade.php:59; use x-anchor and teleport
 - P18 | fix | boilerplate | Doc fixes: link-button example route (student.grades.index), question-card focus wording, "HTML must be sanitised on the server" note, "props are code, not data" notes on confirm, countdown, timer, pagination | why: link-button.blade.php:5, question-card.blade.php:25,162-164, security review findings 2 and 4
-- P19 | chore | boilerplate | Tests for the T012 components (question grid answered rule and #soal-N links, pagination folding, confirm aria, toast-legacy) | why: spec statement 6 has only a screenshot behind it; no test covers the 18 T012 components
+- P19 (taken up as T023, 2026-12-08) | chore | boilerplate | Tests for the T012 components (question grid answered rule and #soal-N links, pagination folding, confirm aria, toast-legacy) | why: spec statement 6 has only a screenshot behind it; no test covers the 18 T012 components
 - P20 | enhance | boilerplate | Size tokens for the repeated pixel values, or a DECISIONS line keeping them; add text-base and text-xs to the README scale | why: about 84 arbitrary values remain, spec statement 3 says none; button.blade.php:138-140, tabs.blade.php:250-251
 - Then m3-student-pages (T014 to T021), already proposed: do P12 to P15 before T019, P17 before any table with row actions.
 
