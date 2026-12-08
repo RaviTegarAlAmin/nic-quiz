@@ -3,6 +3,10 @@
     The trigger is a components/ui/button (or icon-button). Keyboard: Enter, Space or Arrow Down
     opens it and focuses the first item; Arrow Up/Down move (wrapping), Home/End jump, Escape
     closes it and returns focus to the trigger, Tab closes it. A click outside closes it.
+    The menu is placed with Alpine x-anchor (bundled with Livewire) in fixed position under the
+    trigger, so a card, table or other overflow box around it does not clip it; it flips above
+    the trigger and shifts sideways when the viewport has no room. It is not teleported, so it
+    stays inside a modal's focus trap. Do not put it inside a transformed parent.
 
     <x-ui.dropdown label="Unduh nilai" icon="download" :items="[
         ['label' => 'Unduh PDF', 'icon' => 'file-down', 'href' => route('...')],
@@ -74,6 +78,7 @@
 
     <div id="{{ $menuId }}" x-ref="menu" role="menu" aria-labelledby="{{ $triggerId }}"
         x-show="open" @unless ($open) style="display: none" @endunless
+        x-anchor.fixed.{{ $align === 'right' ? 'bottom-end' : 'bottom-start' }}.offset.8="$refs.trigger"
         x-transition.opacity.duration.100ms
         x-on:keydown.arrow-down.prevent="$focus.within($refs.menu).wrap().next()"
         x-on:keydown.arrow-up.prevent="$focus.within($refs.menu).wrap().previous()"
@@ -82,7 +87,7 @@
         x-on:keydown.tab="close(false)"
         x-on:click="if ($event.target.closest('[role=menuitem]:not([aria-disabled=true])')) close()"
         @class([
-            'absolute top-full z-40 mt-2 w-max min-w-[13rem] max-w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-ui border-line border-ink bg-sheet py-1 text-ink shadow-offset',
+            'absolute top-full z-50 w-max min-w-[13rem] max-w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-ui border-line border-ink bg-sheet py-1 text-ink shadow-offset',
             'right-0' => $align === 'right',
             'left-0' => $align !== 'right',
         ])>

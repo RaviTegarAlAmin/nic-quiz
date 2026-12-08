@@ -80,6 +80,29 @@ class UiFormComponentsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('#<input[^>]*class="[^"]*focus:outline-none#', $html);
     }
 
+    /**
+     * The focus indicator is a 2px indigo outline offset from the control: indigo #6546E0 is
+     * 5.99:1 on sheet, 5.54:1 on head and 5.16:1 on ground (WCAG 1.4.11 asks 3:1). The old
+     * tint-2 ring was 1.40:1 on sheet.
+     */
+    public function test_text_controls_show_a_contrasting_focus_outline(): void
+    {
+        $controls = [
+            'input' => Blade::render('<x-ui.input name="nama" label="Nama" />'),
+            'textarea' => Blade::render('<x-ui.textarea name="catatan" label="Catatan" />'),
+            'select' => Blade::render('<x-ui.select name="mapel" label="Mapel" :options="[]" />'),
+        ];
+
+        foreach ($controls as $tag => $html) {
+            $this->assertMatchesRegularExpression('#<'.$tag.'[^>]*class="[^"]*focus:outline-2 focus:outline-offset-2 focus:outline-indigo#', $html, $tag);
+            $this->assertStringNotContainsString('ring-tint-2', $html, $tag);
+            $this->assertStringNotContainsString('focus:outline-none', $html, $tag);
+        }
+
+        $preview = Blade::render('<x-ui.input name="wali" label="Wali" preview="focus" />');
+        $this->assertMatchesRegularExpression('#<input[^>]*class="[^"]*border-indigo outline outline-2 outline-offset-2 outline-indigo#', $preview);
+    }
+
     public function test_the_gallery_forms_section_keeps_each_radio_group_to_one_name(): void
     {
         $html = view('ui.gallery.forms', ['sectionId' => 'formulir', 'sectionTitle' => 'Formulir'])->render();

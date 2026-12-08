@@ -1,6 +1,7 @@
 {{--
     Confirmation dialog, B2 "Tinta" (mockup .confirm: "Akhiri ujian sekarang?"). A modal with
-    role="alertdialog": focus starts on the cancel button, Escape or Batal closes it, focus is
+    role="alertdialog": focus starts on the cancel button, Escape or Batal closes it (not while the
+    action is pending), focus is
     trapped while open and goes back to the button that opened it.
 
     <x-ui.confirm name="kirim-ujian" title="Akhiri ujian sekarang?" confirm-label="Ya, kirim"
@@ -15,7 +16,8 @@
       The tone sets the icon and the confirm button; the title and text must say the consequence.
     - confirm-label (default "Konfirmasi"), cancel-label (default "Batal").
     - action: Alpine expression run on confirm, e.g. "$wire.hapus(12)". While a returned promise
-      is pending the button shows loading-text (default "Memproses...") and the dialog stays open.
+      is pending the button shows loading-text (default "Memproses...") and the dialog stays open:
+      Escape, the backdrop, Batal and close-modal cannot close it until the promise settles.
     - form: id of a form to submit instead of an action.
     - Neither: the confirm button dispatches a `confirmed` event with { name }.
     - loading: shows the confirm button in its loading state (gallery).
@@ -44,7 +46,7 @@
     };
 
     $clickExpression = match (true) {
-        filled($action) => 'busy = true; Promise.resolve('.$action.').then(() => close()).finally(() => busy = false)',
+        filled($action) => 'busy = true; Promise.resolve('.$action.').finally(() => busy = false).then(() => close())',
         filled($form) => 'close()',
         default => '$dispatch(\'confirmed\', { name: '.Js::from($name).' }); close()',
     };
@@ -58,7 +60,7 @@
     </div>
 
     <x-slot:footer>
-        <div x-data="{ busy: @js((bool) $loading) }" class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <div @if ($loading) x-init="busy = true" @endif class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
             <x-ui.button :autofocus="! $preview" x-on:click="close()" x-bind:disabled="busy">{{ $cancelLabel }}</x-ui.button>
             <x-ui.button :variant="$toneStyle['button']" :type="$form && ! $action ? 'submit' : 'button'" :form="$form && ! $action ? $form : null"
                 :loading-text="$loadingText" :loading="$loading"

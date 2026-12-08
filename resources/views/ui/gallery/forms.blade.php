@@ -28,7 +28,7 @@
             </div>
             <div class="grid content-start gap-1.5">
                 <p class="{{ $stateLabelClasses }}">Fokus</p>
-                <x-ui.input id="g-wali" label="Nama orang tua atau wali" value="Siti Aminah" preview="focus" help="Garis indigo dan cincin ungu muda." required />
+                <x-ui.input id="g-wali" label="Nama orang tua atau wali" value="Siti Aminah" preview="focus" help="Garis indigo dan bingkai fokus indigo 2 px." required />
             </div>
             <div class="grid content-start gap-1.5">
                 <p class="{{ $stateLabelClasses }}">Kesalahan</p>

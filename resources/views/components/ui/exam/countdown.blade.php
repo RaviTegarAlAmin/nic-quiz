@@ -9,7 +9,8 @@
     Props:
     - seconds: seconds left when rendered. Ignored when `until` is given.
     - until: the moment it reaches zero (Carbon, DateTime, ISO string or Unix milliseconds). The
-      clock then ticks every second through a small inline Alpine component.
+      clock then ticks every second through a small inline Alpine component. It counts down from
+      the seconds left on the server at render time, so a wrong device clock does not shift it.
     - bind: instead of `until`, an Alpine expression for the seconds left from the caller's scope.
     - label: the line above the clock (default "Ditutup dalam").
     - warnAt: at or below this many seconds the clock is "almost closed" (default 900, 15 minutes):
@@ -64,8 +65,8 @@
         'data-ended' => $seconds === 0 ? '' : null,
     ];
     if ($untilMs !== null) {
-        $rootAttributes['x-data'] = '{ end: '.$untilMs.', left: '.$seconds.', ticker: null, '
-            .'init() { this.tick(); this.ticker = setInterval(() => this.tick(), 1000) }, '
+        $rootAttributes['x-data'] = '{ end: null, left: '.$seconds.', ticker: null, '
+            .'init() { this.end = Date.now() + this.left * 1000; this.ticker = setInterval(() => this.tick(), 1000) }, '
             .'tick() { this.left = Math.max(0, Math.floor((this.end - Date.now()) / 1000)); if (this.left === 0) { clearInterval(this.ticker) } }, '
             .'destroy() { clearInterval(this.ticker) } }';
     }

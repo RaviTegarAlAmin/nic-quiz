@@ -126,6 +126,21 @@
                         <div class="flex min-h-[290px] items-start justify-end"><x-ui.dropdown open icon-only label="Aksi untuk Bima Pratama" :items="$rowItems" align="right" /></div>
                     </div>
                 </div>
+                <div class="grid gap-2">
+                    <p class="{{ $labelClass }}">Di dalam tabel: menu keluar dari kotak tabel, tidak terpotong</p>
+                    <div id="galeri-menu-tabel" class="grid min-h-[300px] content-start">
+                        <x-ui.table caption="Contoh menu aksi di baris tabel" dense>
+                            <x-slot:head>
+                                <th scope="col">Nama</th>
+                                <th scope="col" class="text-right">Aksi</th>
+                            </x-slot:head>
+                            <tr>
+                                <th scope="row">Citra Lestari</th>
+                                <td class="text-right"><x-ui.dropdown open icon-only label="Aksi untuk Citra Lestari" :items="$rowItems" align="right" /></td>
+                            </tr>
+                        </x-ui.table>
+                    </div>
+                </div>
             </div>
         </x-ui.card>
 

@@ -46,9 +46,9 @@
 
     $stateClasses = match (true) {
         $isInvalid => 'border-bad focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-indigo',
-        $preview === 'focus' => 'border-indigo ring-[3px] ring-tint-2 focus:outline-none',
-        $preview === 'hover' => 'border-indigo bg-head focus:outline-none focus:ring-[3px] focus:ring-tint-2',
-        default => 'border-ink enabled:hover:border-indigo enabled:hover:bg-head focus:border-indigo focus:outline-none focus:ring-[3px] focus:ring-tint-2',
+        $preview === 'focus' => 'border-indigo outline outline-2 outline-offset-2 outline-indigo',
+        $preview === 'hover' => 'border-indigo bg-head focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-indigo',
+        default => 'border-ink enabled:hover:border-indigo enabled:hover:bg-head focus:border-indigo focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-indigo',
     };
 
     $selectAttributes = $attributes

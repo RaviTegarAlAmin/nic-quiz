@@ -104,7 +104,7 @@
         'ok' => 'text-ok',
         default => 'text-ink',
     };
-    $hasActions = trim((string) $slot) !== '';
+    $hasActions = $slot->hasActualContent();
 @endphp
 
 <div {{ $attributes->merge(['data-state' => $state])->class(['min-w-0 rounded-ui border-line-thin border-ink bg-sheet px-4 pb-4 pt-3.5 text-ink']) }}>
