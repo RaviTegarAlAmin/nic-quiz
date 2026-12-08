@@ -35,5 +35,8 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - A real run with parallel parts and an engineer handoff (first seen in T011).
 
 ## Last unattended run
-2026-12-08 14:50, branch `agent/m1-mockup-options`: T005 to T007 done, milestone closed, total $14.78.
-Logged usage so far: $31.91 (`docs/USAGE.csv`).
+2026-12-08 20:08, branch `agent/m2-ui-foundation`
+- T008 chore: blocked (2.0 min, $0.6524)
+- total: $0.65
+- left in this milestone: 5 open, 1 blocked
+- blocked: T008 (see docs/TASKS.md and 'Needs me' above)
