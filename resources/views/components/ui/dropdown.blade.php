@@ -78,7 +78,7 @@
 
     <div id="{{ $menuId }}" x-ref="menu" role="menu" aria-labelledby="{{ $triggerId }}"
         x-show="open" @unless ($open) style="display: none" @endunless
-        x-anchor.fixed.{{ $align === 'right' ? 'bottom-end' : 'bottom-start' }}.offset.8="$refs.trigger"
+        x-anchor.fixed.{{ $align === 'right' ? 'bottom-end' : 'bottom-start' }}.offset.8="open && $refs.trigger"
         x-transition.opacity.duration.100ms
         x-on:keydown.arrow-down.prevent="$focus.within($refs.menu).wrap().next()"
         x-on:keydown.arrow-up.prevent="$focus.within($refs.menu).wrap().previous()"

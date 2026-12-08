@@ -20,8 +20,8 @@
       focus trap. Only for the gallery and documentation.
 
     Slots: default (body), `footer` (button row, right-aligned; inside it close() closes).
-    While `busy` is true (set it from the body or footer, as components/ui/confirm does while its
-    action runs) close() does nothing, so Escape, the backdrop, the close button and close-modal
+    While `closeLocked` is true (set it from the body or footer, as components/ui/confirm does while
+    its action runs) close() does nothing, so Escape, the backdrop, the close button and close-modal
     cannot close the dialog mid-action.
     Extra attributes land on the dialog panel; give it an id to fix the heading ids.
 --}}
@@ -54,8 +54,8 @@
 <div x-data="{
         open: {{ $openExpression }},
         name: @js($name),
-        busy: false,
-        close() { if (this.busy) return; this.open = false },
+        closeLocked: false,
+        close() { if (this.closeLocked) return; this.open = false },
         matches(detail) { return detail === this.name || detail?.name === this.name },
     }"
     @if ($name && ! $preview)
