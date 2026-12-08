@@ -2,6 +2,7 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-08 | T022: dropdown uses x-anchor.fixed without x-teleport (teleport would break the dialog focus trap and outside-click); modal close lock is named closeLocked | clipping fixed without new dependencies
 2026-12-08 | m2 gets a short fix run (T022, T023) before it is merged; P16 (admin classroom authorization) goes to the auth milestone | owner
 2026-12-08 | npm dependency @fontsource-variable/instrument-sans is confirmed | owner
 2026-12-08 | B2 type scale is a set of named Tailwind font sizes (caption to clock); half-pixel mockup sizes merged into the nearest step | one scale instead of arbitrary pixel values

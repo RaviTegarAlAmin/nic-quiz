@@ -13,6 +13,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
   resumed), parallel parts, usage log per agent, no co-author line in commits.
 
 ## Next
+- T023 (tests for the T012 components) is the last open task of m2.
 - m2 is closed and reviewed (verdict fix, no blockers). Next: owner merges, then approves from Proposed (P12 to P20) and m3.
 - After each m2 task: look at `orch_peak_ctx` and `agents` in `docs/USAGE.csv`; they are the
   numbers the context guard is tuned from.
@@ -22,6 +23,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
+- T022 done (P12 to P15, P17 fixed; focus outline indigo 2px, lowest contrast 4.28:1 on tint-2). Try in a browser: confirm dialog with network offline should unlock and stay open; dropdown inside a table row is not clipped. Known: an open dropdown keeps tracking its trigger after first open; the confirm lock is also released by a failed request from any other Livewire component. `<x-ui.confirm loading>` never closes (gallery only). docs/ui/gallery.png was not re-rendered after round 1 (only behaviour changed).
 - m2 close review: verdict fix, nine findings, now P12 to P20 in docs/TASKS.md (Proposed). Most important: P16 admin classroom Livewire actions have no admin check of their own (from main, not m2); P12 countdown trusts the device clock; P13 confirm dialog can be closed mid-submit.
 - Milestone close scans were denied: run `.agentic/scripts/secret-scan.sh --history`, `npm audit --omit=dev` and `composer audit --locked` yourself. The phpunit config holds a fixed test application key (line 22); the scan will likely flag it. Accept it as a test value and make sure deployed environments use their own.
 - Two read-only commands were refused by the approval-gate hook (`git merge-base` with the base branch name; a commit command whose text mentioned a key name). The review used `fcab6e2..HEAD`; the commit was redone without that text.
