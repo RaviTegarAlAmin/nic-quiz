@@ -33,10 +33,10 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - Round 2 re-close (B1, B2, B3): security pass (history secret scan clean, no external scripts beyond Google Fonts; dependency audit still not run). Code review pass with 2 minor bugs (proposals P9, P10).
 
 ## Last unattended run
-2026-12-08 12:54, branch `agent/m1-mockup-options`
-- T002 feat: done (11.6 min, $4.4089)
-- T003 feat: done (12.0 min, $3.6444)
-- T004 feat: done (10.6 min, $3.5635)
-- milestone close: done ($1.6615)
-- total: $13.28
+2026-12-08 14:50, branch `agent/m1-mockup-options`
+- T005 feat: done (12.9 min, $5.0779)
+- T006 feat: done (10.3 min, $3.8127)
+- T007 feat: done (13.2 min, $4.636)
+- milestone close: done ($1.2533)
+- total: $14.78
 - left in this milestone: 0 open, 0 blocked
