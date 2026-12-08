@@ -1,0 +1,47 @@
+/*
+ * B2 "Tinta" design tokens (docs/mockups/option-b2-tinta.html, :root block).
+ * Added next to the old palettes; nothing here changes existing pages.
+ * Tailwind exposes the same values (tailwind.config.js), pointing at these variables.
+ */
+
+/* Instrument Sans, variable weight 400-700 and width 75-100, bundled by Vite (no external host). */
+@import '@fontsource-variable/instrument-sans/standard.css';
+
+:root {
+    --ground: #ECEEF2;
+    --sheet: #FFFFFF;
+    --head: #F5F6F9;
+    --ink: #1A2238;
+    --ink-2: #4A5168;
+    --rule: #CDD2DC;
+    --rule-soft: #E3E6EC;
+    --indigo: #6546E0;
+    --indigo-press: #5233C9;
+    --indigo-text: #4B2FC0;
+    --tint: #F0ECFD;
+    --tint-2: #DED5FB;
+    --ok: #1E6B45;
+    --ok-bg: #E2F2E9;
+    --warn: #8A5300;
+    --warn-bg: #FBEFD9;
+    --bad: #B0322A;
+    --bad-bg: #FBE5E2;
+    --none: #555C70;
+    --none-bg: #ECEEF2;
+    --font: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --line-width: 2px;
+    --line-thin-width: 1.5px;
+    --line: var(--line-width) solid var(--ink);
+    --line-thin: var(--line-thin-width) solid var(--ink);
+    --shadow: 3px 3px 0 var(--ink);
+    --r: 6px;
+}
+
+/* Root of a B2 page (the student layout sets it): font, ground, ink and tabular numerals. */
+.ui-tinta {
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 15px/1.5 var(--font);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
