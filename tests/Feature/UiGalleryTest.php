@@ -14,14 +14,13 @@ class UiGalleryTest extends TestCase
     public const OUTPUT_PATH = 'app/ui/gallery.html';
 
     /**
-     * The gallery renders inside the student layout and is written to a standalone HTML file
-     * that loads the built assets and Livewire's script (with Alpine) from disk.
+     * The gallery renders every section inside the student layout. Needs no asset build.
      */
-    public function test_the_gallery_renders_to_a_standalone_html_file(): void
+    public function test_the_gallery_renders_inside_the_student_layout(): void
     {
-        Vite::createAssetPathsUsing(fn (string $path): string => 'file://'.public_path($path));
+        $this->withoutVite();
 
-        $html = $this->standaloneHtml(view('ui.gallery')->render());
+        $html = view('ui.gallery')->render();
 
         $this->assertStringContainsString('Lewati ke konten utama', $html);
         $this->assertStringContainsString('aria-label="Menu siswa"', $html);
@@ -34,6 +33,23 @@ class UiGalleryTest extends TestCase
         foreach (['foundations', 'actions', 'forms', 'display', 'structure', 'overlays', 'exam'] as $part) {
             $this->assertStringContainsString('id="galeri-'.$part.'"', $html);
         }
+    }
+
+    /**
+     * The gallery is written to a standalone HTML file for html-shot that loads the built
+     * assets and Livewire's script (with Alpine) from disk. Needs a production build.
+     */
+    public function test_the_gallery_renders_to_a_standalone_html_file(): void
+    {
+        if (! File::exists(public_path('build/manifest.json')) || File::exists(public_path('hot'))) {
+            $this->markTestSkipped('Needs a production build: run `npm run build` and stop the Vite dev server (public/hot).');
+        }
+
+        Vite::createAssetPathsUsing(fn (string $path): string => 'file://'.public_path($path));
+
+        $html = $this->standaloneHtml(view('ui.gallery')->render());
+
+        $this->assertStringContainsString('id="galeri-exam"', $html);
         $this->assertStringContainsString('--indigo: #6546E0', $html);
         $this->assertStringContainsString('url(file://'.public_path('build/assets/'), $html);
         $this->assertStringContainsString('livewire/dist/livewire.min.js', $html);

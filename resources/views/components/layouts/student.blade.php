@@ -69,7 +69,7 @@
         Lewati ke konten utama
     </a>
 
-    <header x-data="{ menuOpen: false }" x-on:keydown.escape.window="menuOpen = false"
+    <header x-data="{ menuOpen: false }" x-on:keydown.escape.window="if (menuOpen) { menuOpen = false; $refs.menuButton.focus() }"
         class="sticky top-0 z-30 border-b-line border-ink bg-sheet">
         <div class="mx-auto flex h-[60px] max-w-[1376px] items-center gap-3 px-3 md:gap-7 md:px-5">
             <a href="{{ route('student.dashboard') }}"
@@ -102,7 +102,7 @@
                 <div x-data="{ profileOpen: false }" x-on:keydown.escape="profileOpen = false; $refs.profileButton.focus()"
                     x-on:click.outside="profileOpen = false" class="relative">
                     <button type="button" x-ref="profileButton" x-on:click="profileOpen = ! profileOpen"
-                        x-bind:aria-expanded="profileOpen.toString()" aria-expanded="false" aria-haspopup="true"
+                        x-bind:aria-expanded="profileOpen.toString()" aria-expanded="false"
                         aria-controls="menu-profil"
                         class="flex items-center gap-2.5 rounded-ui px-1.5 py-1 text-right hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">
                         <span class="hidden sm:block">
@@ -140,7 +140,7 @@
                     </div>
                 </div>
 
-                <button type="button" x-on:click="menuOpen = ! menuOpen" x-bind:aria-expanded="menuOpen.toString()"
+                <button type="button" x-ref="menuButton" x-on:click="menuOpen = ! menuOpen" x-bind:aria-expanded="menuOpen.toString()"
                     aria-expanded="false" aria-controls="menu-siswa-ponsel"
                     class="flex h-[38px] items-center gap-2 rounded-ui border-line-thin border-ink bg-sheet px-3 font-semibold shadow-[2px_2px_0_var(--ink)] hover:bg-head focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo md:hidden">
                     <svg x-show="! menuOpen" class="{{ $iconClass }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
