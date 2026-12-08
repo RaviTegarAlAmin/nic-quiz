@@ -3,16 +3,17 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08
 
 ## Now
-- m1-mockup-options: Foundations done in FigCraft (T001). The three options are now single-page HTML mockups (T002 to T004), spec updated 2026-12-08.
+- m1-mockup-options: Foundations done in FigCraft (T001). Option A Tenang HTML mockup done (T002: docs/mockups/option-a-tenang.html and .png). B and C (T003, T004) still open.
 
 ## Next
-- Run T002 to T004, push the branch, owner opens docs/mockups/*.html after a pull.
+- Run T003 and T004, push the branch, owner opens docs/mockups/*.html after a pull.
 
 ## Blocked
 - Nothing.
 
 ## Needs me
 - Pick a direction (or ask for changes) once the three HTML options exist.
+- The `impeccable` skill launcher was refused by the approval gate in T002 (outside workspace); its guidance was applied by hand. Say if it should be allowed.
 - Later, before the first code milestone: finish the kickoff (tests, check commands, whether agents may run tests and builds in worktrees).
 
 ## Last unattended run
