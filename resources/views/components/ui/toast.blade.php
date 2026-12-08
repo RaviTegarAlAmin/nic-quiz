@@ -1,91 +1,60 @@
-<div x-data="{
-        show: false,
-        message: '',
-        type: 'success',
-        timeoutId: null,
+{{--
+    Toast, B2 "Tinta": one notice in the layout's toast area (components/layouts/student, which is
+    the aria-live region; do not add another). Each type has its own icon shape and a hidden
+    status word for screen readers, so the colour is never the only signal.
 
-        triggerToast(event) {
-            const detail = event.detail || {};
-            const payload = Array.isArray(detail) ? (detail[0] || {}) : detail;
+    <x-ui.toast type="ok">Jawaban tersimpan.</x-ui.toast>
+    <x-ui.toast type="bad" title="Jawaban belum terkirim">Periksa koneksi internet, lalu coba lagi.
+        <x-slot:action><x-ui.button size="sm" wire:click="kirimUlang">Coba lagi</x-ui.button></x-slot:action>
+    </x-ui.toast>
+    From anywhere: $dispatch('toast', { type: 'ok', message: 'Jawaban tersimpan.' }) (see the layout).
 
-            this.message = payload.message || '';
-            this.type = payload.type || 'success';
-            this.show = true;
+    Props:
+    - type: ok | warn | bad | info (default).
+    - title: bold first line; the slot then becomes the detail line. Without it the slot is bold.
+    - dismissible: false hides the close button. The close button hides the toast and dispatches
+      `toast-closed`.
 
-            clearTimeout(this.timeoutId);
-            this.timeoutId = setTimeout(() => {
-                this.show = false;
-            }, 4000);
-        }
-    }"
-    x-on:show-toast.window="triggerToast($event)"
-    x-show="show"
-    x-cloak
-    style="display: none;"
-    x-transition:enter="transform ease-out duration-300 transition"
-    x-transition:enter-start="translate-y-4 opacity-0 sm:translate-y-0 sm:translate-x-6"
-    x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
-    x-transition:leave="transition ease-in duration-200"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:translate-x-6"
-    class="fixed bottom-6 right-6 z-[100] w-full max-w-sm"
->
-    <div class="relative flex items-center gap-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-black/5"
-         :class="{
-            'shadow-success-500/10 ring-success-500/20': type === 'success',
-            'shadow-warning-500/10 ring-warning-500/20': type === 'warning',
-            'shadow-danger-500/10 ring-danger-500/20': type === 'failed',
-            'shadow-secondary-500/10 ring-secondary-500/20': !['success', 'warning', 'failed'].includes(type)
-         }">
+    Slots: default (message), `action` (one small button under the message).
+--}}
+@props([
+    'type' => 'info',
+    'title' => null,
+    'dismissible' => true,
+])
 
-        <div class="shrink-0">
-            <template x-if="type === 'success'">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-success-50 text-success-500">
-                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </template>
+@php
+    $typeStyle = match ($type) {
+        'ok' => ['icon' => 'circle-check', 'class' => 'bg-ok-bg text-ok', 'bar' => 'before:bg-ok', 'word' => 'Berhasil'],
+        'warn' => ['icon' => 'triangle-alert', 'class' => 'bg-warn-bg text-warn', 'bar' => 'before:bg-warn', 'word' => 'Perhatian'],
+        'bad' => ['icon' => 'circle-alert', 'class' => 'bg-bad-bg text-bad', 'bar' => 'before:bg-bad', 'word' => 'Gagal'],
+        default => ['icon' => 'info', 'class' => 'bg-tint text-indigo-text', 'bar' => 'before:bg-indigo', 'word' => 'Info'],
+    };
+@endphp
 
-            <template x-if="type === 'warning'">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-warning-50 text-warning-500">
-                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </template>
+<div x-data="{ shown: true }" x-show="shown" x-transition.opacity.duration.150ms
+    {{ $attributes->class([
+        'pointer-events-auto relative flex min-w-0 items-start gap-3 overflow-hidden rounded-ui border-line border-ink bg-sheet py-3 pl-5 pr-3 text-ink shadow-offset',
+        "before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:content-['']",
+        $typeStyle['bar'],
+    ]) }}>
+    <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full {{ $typeStyle['class'] }}">
+        <x-ui.icon :name="$typeStyle['icon']" />
+    </span>
 
-            <template x-if="type === 'failed'">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-danger-50 text-danger-500">
-                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </template>
-
-            <template x-if="!['success', 'warning', 'failed'].includes(type)">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-50 text-secondary-500">
-                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </template>
-        </div>
-
-        <div class="flex-1">
-            <p class="text-sm font-semibold text-gray-900"
-               x-text="type === 'success' ? 'Berhasil' : (type === 'warning' ? 'Perhatian' : (type === 'failed' ? 'Gagal' : 'Informasi'))">
-            </p>
-            <p class="text-sm text-gray-500" x-text="message"></p>
-        </div>
-
-        <div class="shrink-0">
-            <button x-on:click="show = false; clearTimeout(timeoutId)" class="inline-flex rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
-                <span class="sr-only">Close</span>
-                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                </svg>
-            </button>
-        </div>
+    <div class="grid min-w-0 flex-1 gap-0.5 pt-1">
+        <p class="m-0 font-semibold leading-snug">
+            <span class="sr-only">{{ $typeStyle['word'] }}: </span>{{ $title ?? $slot }}
+        </p>
+        @if ($title && $slot->isNotEmpty())
+            <p class="m-0 text-sm text-ink-2">{{ $slot }}</p>
+        @endif
+        @isset($action)
+            <div class="mt-1.5 flex flex-wrap gap-2">{{ $action }}</div>
+        @endisset
     </div>
+
+    @if ($dismissible)
+        <x-ui.icon-button icon="x" label="Tutup pemberitahuan" x-on:click="shown = false; $dispatch('toast-closed')" />
+    @endif
 </div>

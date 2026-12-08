@@ -184,7 +184,8 @@
             schedule(toast) {
                 const id = this.nextId++;
                 setTimeout(() => this.dismiss(id), 5000);
-                return { id, type: toast.type ?? 'info', message: toast.message };
+                const type = ['ok', 'warn', 'bad'].includes(toast.type) ? toast.type : 'info';
+                return { id, type, message: toast.message };
             },
             dismiss(id) {
                 this.toasts = this.toasts.filter((toast) => toast.id !== id);
@@ -194,16 +195,23 @@
         class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
         {{ $toasts ?? '' }}
         <template x-for="toast in toasts" x-bind:key="toast.id">
+            {{-- Same markup as components/ui/toast, driven by toast.type: icon shape plus a hidden status word. --}}
             <div x-transition.opacity
-                class="pointer-events-auto flex items-start gap-3 rounded-ui border-line border-ink bg-sheet px-4 py-3 shadow-offset">
-                <span aria-hidden="true" class="mt-[7px] size-2 shrink-0 rounded-full"
-                    x-bind:class="{ 'bg-ok': toast.type === 'ok', 'bg-warn': toast.type === 'warn', 'bg-bad': toast.type === 'bad', 'bg-indigo': toast.type === 'info' }"></span>
-                <p class="m-0 flex-1 font-semibold" x-text="toast.message"></p>
-                <button type="button" x-on:click="dismiss(toast.id)"
-                    class="-m-1 grid size-7 shrink-0 place-items-center rounded-ui text-ink-2 hover:bg-head hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo">
-                    <svg class="{{ $iconClass }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    <span class="sr-only">Tutup pemberitahuan</span>
-                </button>
+                x-bind:class="{ 'before:bg-ok': toast.type === 'ok', 'before:bg-warn': toast.type === 'warn', 'before:bg-bad': toast.type === 'bad', 'before:bg-indigo': toast.type === 'info' }"
+                class="pointer-events-auto relative flex min-w-0 items-start gap-3 overflow-hidden rounded-ui border-line border-ink bg-sheet py-3 pl-5 pr-3 text-ink shadow-offset before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:content-['']">
+                <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full"
+                    x-bind:class="{ 'bg-ok-bg text-ok': toast.type === 'ok', 'bg-warn-bg text-warn': toast.type === 'warn', 'bg-bad-bg text-bad': toast.type === 'bad', 'bg-tint text-indigo-text': toast.type === 'info' }">
+                    <x-ui.icon name="circle-check" x-show="toast.type === 'ok'" />
+                    <x-ui.icon name="triangle-alert" x-show="toast.type === 'warn'" />
+                    <x-ui.icon name="circle-alert" x-show="toast.type === 'bad'" />
+                    <x-ui.icon name="info" x-show="toast.type === 'info'" />
+                </span>
+                <div class="grid min-w-0 flex-1 gap-0.5 pt-1">
+                    <p class="m-0 font-semibold leading-snug">
+                        <span class="sr-only" x-text="({ ok: 'Berhasil', warn: 'Perhatian', bad: 'Gagal', info: 'Info' })[toast.type] + ': '"></span><span x-text="toast.message"></span>
+                    </p>
+                </div>
+                <x-ui.icon-button icon="x" label="Tutup pemberitahuan" x-on:click="dismiss(toast.id)" />
             </div>
         </template>
     </div>

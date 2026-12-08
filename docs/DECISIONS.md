@@ -2,6 +2,7 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-08 | T012: ui/toast renamed ui/toast-legacy (spec statement 8); ui/modal and ui/side-panel are overlays with a focus trap, not the mockup's inline drawer and confirm; exam option is a native radio in a label | accessibility (statement 7)
 2026-12-08 | T011: arbitrary pixel sizes from the mockup (text-[13.5px], h-[38px], text-[46px] ...) stay in the components; no type-scale tokens yet; T013 decides the scale and edits every file | spec says no one-off sizes, but the values match the mockup and are consistent; a scale is a design-pass call
 2026-12-08 | T011: button loading under Livewire is `wire:loading.attr="disabled" wire:loading.class="is-loading"` (Livewire allows one attribute per wire:loading.attr); Alpine uses x-bind:data-loading plus x-bind:disabled | blocks Enter/Space re-fire during a request
 2026-12-08 | T009: added npm dependency @fontsource-variable/instrument-sans ^5.3.1 (OFL, no install scripts, ships wdth 75-100 and wght 400-700) to self-host Instrument Sans through Vite; the mockup status colour `none` is `idle` in Tailwind (`--none` stays the CSS variable) | the spec asks for Vite self-hosting and names no package; `none` would clash with outline-none and bg-none; owner to confirm the dependency
