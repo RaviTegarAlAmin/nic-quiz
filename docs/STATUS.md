@@ -12,6 +12,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - Nothing.
 
 ## Needs me
+- B2 Tinta: question 27 (essay) shows as unanswered in the grid and legend; B1 and B2: clicking grid number 26 to 28 shows the multiple-choice card. Fixes proposed as P9 and P10.
 - Round 2 data: B1 keeps SMA classes (XI IPA 2) like round 1, but the admin dashboard Blade suggests grades 7 to 9. Say which the real school uses.
 - B1 adds a student status column (Aktif / Belum login / Nonaktif) and a NIS field in "Tambah siswa"; neither exists in the app today. Confirm if Kertas is chosen.
 - B1 interactions (question navigation, Hapus pilihan, focus after redraw) and the 390 tab wrapping were checked by reading code only; click through once.
@@ -29,6 +30,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 ## Milestone close review
 - Security: pass. Secret scan of history clean. Dependency audit not run (needs network): `composer audit --locked && npm audit --omit=dev`.
 - Code review: fix (9 findings, all minor, listed as proposals).
+- Round 2 re-close (B1, B2, B3): security pass (history secret scan clean, no external scripts beyond Google Fonts; dependency audit still not run). Code review pass with 2 minor bugs (proposals P9, P10).
 
 ## Last unattended run
 2026-12-08 12:54, branch `agent/m1-mockup-options`

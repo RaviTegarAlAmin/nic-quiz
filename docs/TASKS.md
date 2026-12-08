@@ -7,7 +7,7 @@ The queue. Format and rules: `.agentic/core/workflow.md` section 3.
 States: `[ ]` todo, `[~]` doing, `[x]` done, `[!]` blocked. Only the owner sets a milestone to
 `status: approved`. Nothing under "Proposed" is ever run.
 
-## Milestone: m1-mockup-options | status: approved
+## Milestone: m1-mockup-options | status: done
 Spec: `docs/specs/m1-mockup-options.md`
 
 - [x] T001 | chore | hard | mockup: Foundations page in FigCraft (review settings, Theme and Scale variables, six components) | done when: page Foundations exists, design.audit on it has no high finding, docs/mockups/foundations.png and docs/mockups/README.md are committed
@@ -31,4 +31,10 @@ Recommended order: P1, P2, P3, P4, P5, P6, P7, P8
 - P6 | fix | boilerplate | README: restructure the FigCraft section, remove stale sentences | why: docs/mockups/README.md:81-83,103-104,141-142
 - P7 | fix | boilerplate | DECISIONS.md: log the HTML-route decision, mark the FigCraft lines superseded | why: docs/DECISIONS.md:5-8
 - P8 | feat | hard | m2-ui-baseline: build the chosen direction into the UI baseline | why: next unfinished goal in GOALS.md; needs the owner's pick first (host fonts locally via Vite)
+
+### After m1-mockup-options round 2 (proposed 2026-12-08)
+Recommended order: P9, P10, P11 (P1 to P8 above stay as listed; P1 to P5 only if the owner returns to A or C)
+- P9 | fix | boilerplate | B2 Tinta: essay question 27 counts as answered | why: option-b2-tinta.html:954 and handler at 1018-1021 never mark 27 answered; B1 (1077) and B3 (1104) do
+- P10 | fix | boilerplate | B1 and B2: grid numbers 26 to 28 scroll to the essay card, not the multiple-choice card | why: option-b1-kertas.html:1026, option-b2-tinta.html:990; B3 does it right at option-b3-lembut.html:1087
+- P11 | fix | boilerplate | B3 Lembut: apply the nits listed in STATUS (timer digit colour, "elapsed" wording, essay no. 26 to 28, Komponen card spacing) | why: only needed if Lembut is chosen
 
