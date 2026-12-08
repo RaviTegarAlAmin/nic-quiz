@@ -13,7 +13,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
   resumed), parallel parts, usage log per agent, no co-author line in commits.
 
 ## Next
-- T023 (tests for the T012 components) is the last open task of m2.
+- T023 done (34 new component tests in tests/Feature/Ui*ComponentsTest.php; phpunit 80 tests OK, pint clean). All m2 tasks are done; owner merges, then approves from Proposed (P12 to P20, P19 is now done) and m3.
 - m2 is closed and reviewed (verdict fix, no blockers). Next: owner merges, then approves from Proposed (P12 to P20) and m3.
 - After each m2 task: look at `orch_peak_ctx` and `agents` in `docs/USAGE.csv`; they are the
   numbers the context guard is tuned from.
