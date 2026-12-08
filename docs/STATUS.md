@@ -3,7 +3,7 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session held in agentic-coding-master)
 
 ## Now
-- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). Next T025 and T026, then T027, T028.
+- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). Next T026, then T027, T028.
 - Design direction chosen: **B2 Tinta** (`docs/mockups/option-b2-tinta.html`).
 - m1-mockup-options is squash-merged into local `main`. `main` is ahead of origin and not pushed.
 - `m2-ui-foundation` is **approved** and running unattended; `m3-student-pages` is proposed:
@@ -24,6 +24,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
+- T025 PRD: new gaps not in the audit: grades visible before release (S-11), classmates' NIS shown on the student classroom page, which with the default password is a login list (S-12; deserves a severity in auth.md), no grade download for teachers, no way to create an admin except seeders, dashboard hides unstarted exams (S-4). Homeroom teacher is not a role in the code (Q-1). Answer the 11 open questions in the PRD.
 - T024 audit: worst findings are outside P16: students can open other students' attempts and see the answer key (auth A-11, A-12); teachers can act on other teachers' exams (A-14 to A-17); hard deletes cascade to answers and grades (data D-01); nis/nip not unique (D-02); question HTML rendered raw, stored XSS (frontend F-2); server never enforces exam time limit (backend B-16). Consider a fix task ahead of the docs. The m3 spec calls the Livewire attempt page live, but the live page is the controller + JS one (frontend F-1, Q-F1): correct the spec before m3.
 - T024: a hook denied reads of files outside the workspace and some script runs; nothing was needed from them.
 - T022 done (P12 to P15, P17 fixed; focus outline indigo 2px, lowest contrast 4.28:1 on tint-2). Try in a browser: confirm dialog with network offline should unlock and stay open; dropdown inside a table row is not clipped. Known: an open dropdown keeps tracking its trigger after first open; the confirm lock is also released by a failed request from any other Livewire component. `<x-ui.confirm loading>` never closes (gallery only). docs/ui/gallery.png was not re-rendered after round 1 (only behaviour changed).
