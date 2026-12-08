@@ -51,6 +51,33 @@ choose their own palette and type.
   fallback fonts). The profile button opens its menu; the tabs on "Ujian Aktif" filter the list;
   the table's search box and status chips filter its rows; Tab shows focus rings.
 
+### C - Rapor (`option-c-rapor.html`, screenshot `option-c-rapor.png`)
+
+- **What:** the student dashboard ("Dashboard Siswa") beside a slim icon rail, then the component
+  sheet ("Komponen": navigation and account states, the "Nilai saya" data table, dashboard cards,
+  buttons and tags, form input, empty state), each group as a labelled row of a spec sheet.
+- **Idea:** a precise academic report. The page reads like a printed report card: an identity
+  strip (Nama, NIS, Kelas, Semester, Wali kelas) under the title, a hairline strip of five exam
+  statistics, and subject averages as a report table with score bars, a KKM 75 tick, a
+  sparkline of the graded exam scores and a predikat (A to D) per subject.
+- **How it differs:** slim 64 px icon rail with short labels (no sidebar text, no top nav); two
+  dense columns (report table left, "Ujian aktif" with Berlangsung / Akan datang tabs and
+  "Aktivitas terakhir" right); hairline cells and tables instead of cards or colour blocks; small
+  type, tabular numerals and data marks (bars, sparklines) carry the hierarchy, not big numerals or
+  serif headings; one accent only.
+- **Fonts:** IBM Plex Sans (UI text, figures, tabular numerals) and IBM Plex Sans Condensed
+  (labels, column heads, codes, metadata), one Google Fonts stylesheet; fallbacks Segoe UI /
+  Helvetica Neue / Arial and Arial Narrow.
+- **Palette:** paper `#EEEEEA`, sheet `#FFFFFF`, wash `#F6F6F3`, ink `#17191C`, muted `#5E646B`,
+  hairlines `#D3D4CE` / `#A9ABA4`; the one accent is petrol `#0D5C63` (active nav, primary action,
+  passing bars, predikat A). Status only: green `#2E6A3C` ("Lulus"), amber `#875C00` (below KKM,
+  "Remedial", "Ditunda"), red `#A1352A` (below 60 "Tidak lulus", running timer, "Keluar"), grey
+  ("Menunggu"), each with a light wash for tags.
+- **Open:** open `docs/mockups/option-c-rapor.html` in a browser (works offline, then with
+  fallback fonts). The account button at the bottom of the rail opens its menu (Esc closes it); the
+  tabs on "Ujian aktif" switch lists; in "Nilai saya" the search box and the "Filter status" chips
+  filter the rows; Tab shows focus rings.
+
 ## FigCraft foundations (reference only)
 
 ## Where
