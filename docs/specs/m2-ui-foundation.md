@@ -77,6 +77,5 @@ palettes; splitting the JS bundle (m4); controller or Livewire logic.
 Each part also writes its own gallery section in `resources/views/ui/gallery/<part>.blade.php`
 (T010 creates the gallery page that includes them), so parts never edit the same file.
 
-## Open questions
-- School level in sample content: the mockup uses SMA classes (XI IPA 2), the admin dashboard
-  code suggests grades 7 to 9. The gallery uses whatever the seeders use.
+## Sample content
+Grades 7 to 9 (SMP: classes like "VIII B"), not the mockup's SMA classes (owner, 2026-12-08).

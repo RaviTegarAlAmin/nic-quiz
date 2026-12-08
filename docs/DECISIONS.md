@@ -2,6 +2,10 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-08 | m2-ui-foundation approved by the owner; it runs unattended and is assessed after it closes | owner
+2026-12-08 | Sample content uses grades 7 to 9 (SMP), not the mockup's SMA classes | owner
+2026-12-08 | The old controller-based exam attempt stays as it is; refactor later | owner
+2026-12-08 | History on GitHub rewritten once (force push of main, agent/m1-mockup-options, chore/upgrade-laravel-13-boost) to drop co-author lines; old tips kept locally as `backup/*` branches | owner asked for it
 2026-12-08 | Design direction is B2 Tinta (`docs/mockups/option-b2-tinta.html`) | owner's pick
 2026-12-08 | In milestone worktrees agents may run composer install, npm ci, npm run build, artisan view commands, tests on in-memory SQLite, and migrations for that test setup; never against a real database, never in the main checkout | a UI rebuild cannot be checked without building and rendering; supersedes the provisional kickoff line below for worktrees
 2026-12-08 | Instrument Sans is self-hosted through Vite | exams must not depend on an outside host
