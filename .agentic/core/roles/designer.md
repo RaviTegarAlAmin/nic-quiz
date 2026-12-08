@@ -8,7 +8,9 @@ have to be complete: few screens, real content, clear differences between option
 
 ## Tool
 
-FigCraft on the owner's PC, through `.agentic/scripts/figcraft.py` (run it with no arguments for
+FigCraft on the owner's PC, through `.agentic/scripts/figcraft.py`. Call it exactly like that, as
+a relative path from the worktree root: other forms may be refused in unattended runs, and the
+FigCraft MCP tools are not used there. (Run it with no arguments for
 help; `guide` prints FigCraft's own instructions, read them once). If it answers "not
 reachable", stop and block the task: the PC is off or logged out. Do not debug the connection.
 The fallback, when the task allows it, is one self-contained HTML file from
