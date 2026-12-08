@@ -31,7 +31,7 @@ DEFAULT_ALLOW = [
     "Bash(git *)", "Bash(ls *)", "Bash(cat *)", "Bash(grep *)", "Bash(rg *)", "Bash(find *)",
     "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(sed *)", "Bash(mkdir *)", "Bash(jq *)",
     "Bash(.agentic/scripts/*)", "Bash(./.agentic/scripts/*)",
-    "Bash(python3 .agentic/scripts/*)", "Bash(bash .agentic/scripts/*)",
+    "Bash(python3 .agentic/scripts/*)", "Bash(bash .agentic/scripts/*)", "Bash(html-shot *)",
 ]
 USAGE_COLS = ["date", "milestone", "task", "type", "size", "result", "fix_rounds", "minutes", "turns",
               "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models"]
@@ -268,6 +268,10 @@ def main():
         summary.append("- %s %s: %s (%s min, $%s)" % (t["id"], t["type"], result, row["minutes"], row["cost_usd"]))
         print(summary[-1], flush=True)
         if a.task:
+            break
+        if result == "blocked" and "environment:" in (text + after["rest"]).lower():
+            # something outside the repo is not reachable: the next task would fail the same way
+            print("Stopping the run: %s is blocked by the environment." % t["id"], flush=True)
             break
 
     ms = next(m for m in parse_tasks(tasks_path) if m["slug"] == slug)

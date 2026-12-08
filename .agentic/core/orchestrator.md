@@ -35,10 +35,13 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
    then mark the task `[!]` with `| blocked: <reason>`, write what the owner must decide under
    "Needs me" in `docs/STATUS.md`, and commit.
 9. **Mockup tasks** (the task line contains `mockup`): brief the engineer with
-   `.agentic/core/roles/designer.md` as well. Verification is the `design.audit` result and the
-   saved screenshot. The reviewer is given the PNG paths and `docs/mockups/README.md` and reviews
-   by looking at the images: does it do what the task asks, is anything broken or unreadable, is
-   it a real alternative to the other options.
+   `.agentic/core/roles/designer.md` as well, and tell it to use the design skills named there.
+   Verification is the rendered screenshot (`html-shot`, or `figcraft.py shot` plus the
+   `design.audit` result). The reviewer is given the PNG paths and the mockups README and
+   reviews by opening the images: does it do what the task asks, is anything broken, clipped or
+   unreadable, does it carry its named direction, is it a real alternative to the other options.
+   If the block reason is the environment (a tool or machine that is not reachable), start the
+   note in the result line with `environment:`.
 10. End your final message with the result line:
    `RESULT: done|blocked task=<id> rounds=<n> note=<short phrase>`
 
