@@ -25,10 +25,10 @@
     "run": ""
   },
   "mockup": {
-    "tool": "figcraft-window",
-    "ssh_host": "figcraft-pc",
+    "tool": "html",
     "dir": "docs/mockups",
-    "file": "Nic-Quiz New Mockup"
+    "figcraft_file": "Nic-Quiz New Mockup",
+    "ssh_host": "figcraft-pc"
   },
   "tools_path": [
     "/home/reidgear/.local/bin"

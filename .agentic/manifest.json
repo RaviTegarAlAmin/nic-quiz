@@ -1,7 +1,7 @@
 {
- ".agentic/core/orchestrator.md": "9bd899a2f56382839064b1ca858c0b82fe006e17c47dd35a509ba4ae79de40d0",
+ ".agentic/core/orchestrator.md": "bc2110223eb8c8d98e66c039273230826cd58cbc128e88e224762c7894254a5d",
  ".agentic/core/reports.md": "524f78f59af15367d8fa49e76225270fd11981350f3d3900d99e91419ad55a83",
- ".agentic/core/roles/designer.md": "1b601c270865572225de2da3dc30549f74b49e0f2fb3fb85423603e45c58eee7",
+ ".agentic/core/roles/designer.md": "7c5b34ec615b136428e4e710653b12d4b4b149ce38cdb9b89e4536929a5d79a7",
  ".agentic/core/roles/devops.md": "17f502b917db54981fecc2e5f959991430411263292f9022371067b616b3cd59",
  ".agentic/core/roles/engineer.md": "1d9d512b41b38f329969039e80486d9550ef9d9abbbac5290bc30d8683b10fb7",
  ".agentic/core/roles/kickoff.md": "44b8061663ed8663c175c701ebe40f1e09c95acbde43bcd10eae57bd2ce90bef",
@@ -12,7 +12,7 @@
  ".agentic/scripts/figcraft.py": "3aa6ab2dd3ac5ae838639d10931f7fe83b72cd4a77f8c299c3ad940e8eee85a7",
  ".agentic/scripts/gate.py": "fc361ae65fcbf49ed8a18929c2f94459b254202fe692befe675c0b74dcdbe220",
  ".agentic/scripts/run.sh": "d59b26fde006185f40faebde86fde6469b0fec30968d04248c4bdf89b4e28167",
- ".agentic/scripts/run_queue.py": "3a1b1127b03a4d12b08c44b03226814359c9a41bd554e771f25a74d9e2c56f94",
+ ".agentic/scripts/run_queue.py": "12263c7ee89fdfaf6fe101db60f151d73acff4155e45e72a7559cc50ba2234c2",
  ".agentic/scripts/secret-scan.sh": "f36f6edd555bee252610e1761e0fd957cb151ef9d803f9cb5a77298cd640535e",
  ".agentic/scripts/session-start.sh": "70ef70cda7e9e6d43308347fcce29f95689f656c2847358bb9c9c55f3a48d3de",
  ".agentic/scripts/wt.sh": "45e61d7a76e9370e73d6c4788f882dc2b6a9f85befdb9f75bcf6fb7e00df7e2f",
