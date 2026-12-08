@@ -23,7 +23,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
-- T008 blocked: review passed, but the approval-gate hook refused the commit (secrets file; likely the test-only APP_KEY in phpunit.xml). The attempt is uncommitted in the worktree (phpunit.xml, tests/Feature/ExampleTest.php, docs/DECISIONS.md). Commit it yourself or move the key out of phpunit.xml. After any `composer install`, discard `_ide_helper*.php` changes.
+- After any `composer install` in a worktree, discard `_ide_helper*.php` changes (the install regenerates them).
 - Read the m3 task list before m2 is merged.
 - Other clones of this repo must be re-cloned or reset: history was rewritten on 2026-12-08.
 - Allow or keep refusing the `impeccable` design skill launcher in unattended runs.
