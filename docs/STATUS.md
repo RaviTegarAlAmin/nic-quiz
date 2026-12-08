@@ -10,9 +10,11 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - Owner picks a direction; then plan m2-ui-baseline.
 
 ## Blocked
-- Nothing.
+- T002 (Option A): FigCraft on the PC was not reachable (PC off or logged out). Nothing was built. T003 and T004 will hit the same wall until it is back.
 
 ## Needs me
+- Turn the PC on, log in, open FigCraft with "Nic-Quiz New Mockup", then set T002 back to `[ ]` and re-run.
+- Question: the real student sidebar is in English (Dashboard, Exams, Grades, Classroom). Keep it in the mockup, or translate (Dashboard, Ujian, Nilai, Kelas)?
 - Pick a design direction once the three options exist.
 - Optional: install Figtree in FigCraft on the PC if you want it instead of Inter.
 - The FigCraft file "Nic-Quiz New Mockup" is open and unsaved on the PC; save it when convenient.
