@@ -18,7 +18,7 @@ Spec: `docs/specs/m1-mockup-options.md`
 - [x] T006 | feat | hard | mockup: round 2, Option B2 - Tinta, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b2-tinta.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 - [x] T007 | feat | hard | mockup: round 2, Option B3 - Lembut, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b3-lembut.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 
-## Milestone: m2-ui-foundation | status: approved
+## Milestone: m2-ui-foundation | status: done
 Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.html`.
 
 - [x] T008 | chore | hard | Environment proof in the worktree: composer install, npm ci, npm run build, php artisan view:cache, php artisan test on in-memory SQLite (settings in phpunit.xml, no .env) | done when: all five commands and their output are in the report, `commands` in .agentic.json match what worked, and what cannot work here is written in docs/DECISIONS.md
@@ -74,4 +74,12 @@ Recommended order: P12, P13, P14, P15, P16, P17, P18, P19, P20
 - P19 (taken up as T023, 2026-12-08) | chore | boilerplate | Tests for the T012 components (question grid answered rule and #soal-N links, pagination folding, confirm aria, toast-legacy) | why: spec statement 6 has only a screenshot behind it; no test covers the 18 T012 components
 - P20 | enhance | boilerplate | Size tokens for the repeated pixel values, or a DECISIONS line keeping them; add text-base and text-xs to the README scale | why: about 84 arbitrary values remain, spec statement 3 says none; button.blade.php:138-140, tabs.blade.php:250-251
 - Then m3-student-pages (T014 to T021), already proposed: do P12 to P15 before T019, P17 before any table with row actions.
+
+### After m2-ui-foundation, final close (proposed 2026-12-08)
+Recommended order: P21, P22, P23, P24, P25 (then P16, P18, P20 above)
+- P21 | fix | boilerplate | Profile menu items in the student layout show a real focus outline | why: layouts/student.blade.php:128,135 use focus-visible:outline-none with a 1.16:1 background change; copy dropdown.blade.php:55
+- P22 | fix | boilerplate | Error and warning toasts do not auto-dismiss (or pause on hover and focus) | why: layouts/student.blade.php:186 removes every toast after 5 s, WCAG 2.2.1; matters for "Jawaban belum terkirim" in m3
+- P23 | fix | boilerplate | Confirm dialog: refocus the confirm button when a failed request unlocks it, and catch the rejected promise | why: ui/confirm.blade.php:69,72 focus drops to body; :54 uncaught rejection
+- P24 | chore | boilerplate | npm audit fix for lodash-es (high); decision line for katex and quill (fixes are breaking) | why: security review, package-lock.json, not from m2
+- P25 | fix | boilerplate | gate.py: strip only -m/-F message text, still check git add arguments | why: security review, .agentic/scripts/gate.py:53-63,101 lets `git add -f .env` pass (toolkit, low)
 

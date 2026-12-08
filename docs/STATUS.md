@@ -39,6 +39,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - `resources/views/welcome.blade.php:10-11` still loads Figtree from fonts.bunny.net (old page, left alone).
 
 - T013: type scale is now named sizes (see docs/ui/README.md); all text token pairs are at least 4.5:1. The `impeccable` skill files are outside the workspace and were refused. Gallery vs mockup was compared by the engineer only; the reviewer saw scaled-down images, so look at docs/ui/gallery.png and storage/app/ui/gallery-390.png. Busy tables and pagination dim to opacity-50 (below 4.5:1 while loading).
+- m2 final close review (opus, whole branch): verdict fix, no blockers. New P21 to P25 in docs/TASKS.md Proposed (profile menu focus outline, error toasts auto-dismiss, confirm refocus, lodash-es high advisory, gate.py quote stripping). P16 still open (from main). History secret scan clean, composer audit clean; `npm audit --omit=dev` shows 3 advisories (lodash-es high, katex, quill), none from m2.
 
 ## Not verified yet
 - `composer install` and Laravel tests with the static PHP 8.4 build (T008 finds out). If the
