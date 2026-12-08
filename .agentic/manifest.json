@@ -14,7 +14,7 @@
  ".agentic/scripts/run.sh": "d59b26fde006185f40faebde86fde6469b0fec30968d04248c4bdf89b4e28167",
  ".agentic/scripts/run_queue.py": "3a1b1127b03a4d12b08c44b03226814359c9a41bd554e771f25a74d9e2c56f94",
  ".agentic/scripts/secret-scan.sh": "f36f6edd555bee252610e1761e0fd957cb151ef9d803f9cb5a77298cd640535e",
- ".agentic/scripts/session-start.sh": "6f54682f0d3fcffd11845903db36e542630b7bcf37c569f660940f818d449fec",
+ ".agentic/scripts/session-start.sh": "70ef70cda7e9e6d43308347fcce29f95689f656c2847358bb9c9c55f3a48d3de",
  ".agentic/scripts/wt.sh": "45e61d7a76e9370e73d6c4788f882dc2b6a9f85befdb9f75bcf6fb7e00df7e2f",
  ".agentic/templates/mockup.html": "e7889e6015b481dff71747e6e078b0b71064394c5d454fb3849433b3a187ad22",
  ".agentic/tmp/.gitignore": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d",

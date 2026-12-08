@@ -47,7 +47,7 @@ files="docs/TASKS.md"
 while IFS= read -r p; do [ -f "$p/docs/TASKS.md" ] && files="$files $p/docs/TASKS.md"; done < <(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{p=$2} /^branch refs\/heads\/agent\//{print p}')
 base=$(jq -r '.base_branch // "main"' "$cfg" 2>/dev/null || echo main)
 unmerged=$(git for-each-ref --format='%(refname:short)' 'refs/heads/agent/*' 2>/dev/null | grep -v -- '-attempt$' | while read -r b; do [ "$(git rev-list --count "$base..$b" 2>/dev/null || echo 0)" -gt 0 ] && echo "$b"; done | head -n 1)
-tmux has-session -t "agentic-$(basename "$dir" | tr -c 'A-Za-z0-9_-\n' '_')" 2>/dev/null && running=1 || running=0
+tmux has-session -t "agentic-$(basename "$dir" | tr -c 'A-Za-z0-9_\n-' '_')" 2>/dev/null && running=1 || running=0
 # shellcheck disable=SC2086
 if [ "$(jq -r '.kickoff_done // false' "$cfg" 2>/dev/null)" != "true" ]; then next="/kickoff (project choices are not recorded yet)"
 elif [ "$running" = 1 ]; then next="a run is in progress: .agentic/scripts/run.sh status"
