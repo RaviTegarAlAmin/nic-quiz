@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIC-Quiz data model (ERD)</title>
+<style>
+/* Colours copied from resources/css/tokens.css (B2 Tinta). No external font: system fallback of --font. */
+:root {
+  --ground: #ECEEF2; --sheet: #FFFFFF; --head: #F5F6F9; --ink: #1A2238; --ink-2: #4A5168;
+  --rule: #CDD2DC; --rule-soft: #E3E6EC; --indigo: #6546E0; --indigo-text: #4B2FC0;
+  --tint: #F0ECFD; --tint-2: #DED5FB; --ok: #1E6B45; --ok-bg: #E2F2E9; --warn: #8A5300;
+  --warn-bg: #FBEFD9; --bad: #B0322A; --bad-bg: #FBE5E2; --none: #555C70; --none-bg: #ECEEF2;
+  --font: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --line: 2px solid var(--ink); --shadow: 3px 3px 0 var(--ink); --r: 6px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+.page { max-width: 1440px; margin: 0 auto; padding: 24px 32px 32px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; }
+.sub { color: var(--ink-2); margin: 0 0 16px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 12px; }
+.tabs { display: inline-flex; border: var(--line); border-radius: var(--r); background: var(--sheet); overflow: hidden; }
+.tabs button { font: 600 15px/1 var(--font); color: var(--ink); background: var(--sheet); border: 0; padding: 10px 18px; cursor: pointer; }
+.tabs button + button { border-left: var(--line); }
+.tabs button[aria-selected="true"] { background: var(--indigo); color: #fff; }
+.tabs button:focus-visible { outline: 3px solid var(--indigo); outline-offset: -5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; display: inline-block; }
+.pill { font: 600 11px/1 var(--font); padding: 3px 5px; border-radius: 4px; background: var(--tint); color: var(--indigo-text); }
+.info { background: var(--sheet); border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 12px 16px; margin: 0 0 16px; min-height: 76px; }
+.info h2 { font-size: 16px; margin: 0 0 2px; }
+.info p { margin: 0; color: var(--ink-2); }
+.canvas { background: var(--sheet); border: var(--line); border-radius: var(--r); overflow: auto; max-width: 100%; }
+.canvas svg { display: block; width: 100%; min-width: 980px; height: auto; }
+@media (max-width: 760px) {
+  .page { padding: 16px 16px 24px; }
+  .canvas svg { width: auto; min-width: 0; }
+}
+.note { font-size: 13px; color: var(--ink-2); margin: 12px 0 0; }
+.removed { margin: 12px 0 0; font-size: 14px; }
+.removed b { color: var(--bad); }
+svg text { font-family: var(--font); }
+.tbl { cursor: pointer; }
+.tbl:focus { outline: none; }
+.tbl .frame { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.tbl.sel .frame, .tbl:focus-visible .frame { stroke: var(--indigo); stroke-width: 3; }
+.tbl.dim { opacity: .35; }
+.rel { cursor: pointer; }
+.rel .vis { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.rel .end { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.rel .end.dot { fill: var(--sheet); }
+.rel .hit { fill: none; stroke: transparent; stroke-width: 12; }
+.rel.on .vis, .rel.on .end { stroke: var(--indigo); stroke-width: 2.6; }
+.rel.dim { opacity: .2; }
+.rel:focus { outline: none; }
+.rel:focus-visible .vis { stroke: var(--indigo); stroke-width: 2.6; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>NIC-Quiz data model</h1>
+  <p class="sub">The tables of <code>docs/product/ERD.md</code>: Today (as the migrations leave them) and Target (the recommended model, option A).</p>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button role="tab" id="tab-today" aria-selected="true" data-view="today">Today</button>
+      <button role="tab" id="tab-target" aria-selected="false" data-view="target">Target</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <section class="info" id="info" aria-live="polite">
+    <h2>Select a table or a line</h2>
+    <p>Click a box or a line (or tab to it and press Enter) to read what it means.</p>
+  </section>
+
+  <div class="canvas" id="canvas"></div>
+  <p class="removed" id="removed"></p>
+  <p class="note">Line ends: a crow's foot is "zero or many", two bars "exactly one", a bar with a circle "zero or one". Framework tables (sessions, cache, jobs, password reset tokens) are not drawn and do not change.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var W = 200, HEAD = 26, ROW = 17, PADB = 6, TOP = 56, LANE = 8, STEP = 8;
+
+  /* Column: [name, key, mark]. key: PK, FK, UQ, 'FK UQ'. mark: '+' added, '~' changes, '-' goes. */
+  var VIEWS = {
+    today: {
+      gap: 60, cols: 6,
+      tables: [
+        { n: 'users', c: 0, y: TOP, s: 'changes', d: 'The login account. Today it holds only name, e-mail and password; the role is guessed from which role table has a row for this user.',
+          cols: [['id', 'PK'], ['name'], ['email', 'UQ'], ['email_verified_at'], ['password'], ['remember_token'], ['timestamps']] },
+        { n: 'admins', c: 0, y: 300, s: 'removed', d: 'One admin: a second copy of the name plus gender, birth date and address. Removed in the target; the role moves to users.role.',
+          cols: [['id', 'PK'], ['user_id', 'FK', '-'], ['name', '', '-'], ['gender', '', '-'], ['born_date', '', '-'], ['address', '', '-'], ['timestamps']] },
+        { n: 'teachers', c: 1, y: TOP, s: 'removed', d: 'One teacher, with the NIP used to log in. The NIP has no unique rule (D-02); the table is removed in the target and the NIP becomes users.login_id.',
+          cols: [['id', 'PK'], ['user_id', 'FK', '-'], ['name', '', '-'], ['nip', '', '-'], ['gender', '', '-'], ['born_date', '', '-'], ['address', '', '-'], ['timestamps']] },
+        { n: 'students', c: 1, y: 290, s: 'removed', d: 'One student, with the NIS used to log in and the one class they are in. The NIS has no unique rule (D-02); removed in the target: NIS to users.login_id, class to enrollments.',
+          cols: [['id', 'PK'], ['user_id', 'FK', '-'], ['classroom_id', 'FK', '-'], ['name', '', '-'], ['nis', '', '-'], ['gender', '', '-'], ['born_date', '', '-'], ['address', '', '-'], ['timestamps']] },
+        { n: 'classrooms', c: 2, y: TOP, s: 'changes', d: 'A class such as 7.1, with its grade and capacity. Its homeroom teacher points at teachers today and at users in the target.',
+          cols: [['id', 'PK'], ['homeroom_teacher_id', 'FK', '~'], ['grade'], ['name', 'UQ'], ['capacity'], ['timestamps']] },
+        { n: 'courses', c: 2, y: 236, s: 'changes', d: 'A subject. Name and code are not unique today (D-09).',
+          cols: [['id', 'PK'], ['name', '', '~'], ['code', '', '~'], ['timestamps']] },
+        { n: 'periods', c: 2, y: 380, s: 'changes', d: 'A time slot in the school week. Two periods can start on the same day and time (D-09).',
+          cols: [['id', 'PK'], ['day'], ['start_at'], ['duration'], ['type'], ['code'], ['timestamps']] },
+        { n: 'teachings', c: 3, y: TOP, s: 'changes', d: 'A teacher teaches one subject to one class. The same triple can be stored twice (D-09).',
+          cols: [['id', 'PK'], ['course_id', 'FK'], ['teacher_id', 'FK', '~'], ['classroom_id', 'FK'], ['timestamps']] },
+        { n: 'exams', c: 3, y: 220, s: 'changes', d: 'An exam a teacher wrote for a subject. Deleting it removes every attempt and grade below it (D-01).',
+          cols: [['id', 'PK'], ['teacher_id', 'FK', '~'], ['course_id', 'FK'], ['title'], ['timestamps']] },
+        { n: 'schedules', c: 3, y: 400, s: 'same', d: 'A teaching placed in a period of the week. It stays as it is.',
+          cols: [['id', 'PK'], ['teaching_id', 'FK'], ['period_id', 'FK'], ['timestamps']], uq: [['UQ (teaching_id, period_id)']] },
+        { n: 'exam_assignments', c: 4, y: TOP, s: 'changes', d: 'An exam given to one teaching (one class) with a time window. The same exam can be given twice to one class (D-09).',
+          cols: [['id', 'PK'], ['exam_id', 'FK'], ['teaching_id', 'FK'], ['start_at'], ['end_at'], ['duration'], ['status'], ['published'], ['timestamps']] },
+        { n: 'questions', c: 4, y: 280, s: 'changes', d: 'A question of an exam with the reference answer. teacher_id repeats the exam\'s teacher (D-08) and ref_answer_embed is never written (D-12).',
+          cols: [['id', 'PK'], ['exam_id', 'FK'], ['teacher_id', 'FK', '-'], ['question'], ['question_delta'], ['type'], ['weight'], ['ref_answer'], ['ref_answer_embed'], ['timestamps'], ['is_rich_text']] },
+        { n: 'options', c: 4, y: 540, s: 'changes', d: 'A choice of a multiple-choice question. Two choices can share a label, which makes grading ambiguous (D-09).',
+          cols: [['id', 'PK'], ['question_id', 'FK'], ['label'], ['option'], ['timestamps']] },
+        { n: 'exam_takers', c: 5, y: TOP, s: 'changes', d: 'One student\'s attempt at one assignment. It points at students today and at users in the target.',
+          cols: [['id', 'PK'], ['exam_assignment_id', 'FK'], ['student_id', 'FK', '~'], ['start_at'], ['finished_at'], ['duration_used'], ['status'], ['last_active_at'], ['ip_address'], ['timestamps']], uq: [['UQ (exam_assignment_id,\n student_id)']] },
+        { n: 'answers', c: 5, y: 310, s: 'changes', d: 'A student\'s answer to one question, with its score as a float. It disappears with the attempt or the question (D-01).',
+          cols: [['id', 'PK'], ['exam_taker_id', 'FK'], ['question_id', 'FK'], ['answer'], ['score', '', '~'], ['marked'], ['timestamps']], uq: [['UQ (exam_taker_id,\n question_id)']] },
+        { n: 'grades', c: 5, y: 515, s: 'changes', d: 'The total score of one attempt, at most one per attempt. The score is a float and feedback is capped at 255 characters (D-12, D-15).',
+          cols: [['id', 'PK'], ['exam_taker_id', 'FK UQ'], ['exam_score', '', '~'], ['feedback', '', '~'], ['timestamps']] },
+        { n: 'embeddings', c: 5, y: 668, s: 'changes', d: 'Meant for the vector of an answer and its similarity. No code writes it (D-12), and nothing stops two rows per answer (D-09).',
+          cols: [['id', 'PK'], ['answer_id', 'FK', '~'], ['answer_embedding'], ['similarity_score'], ['timestamps']] }
+      ],
+      rels: [
+        { f: 'students', k: 'user_id', t: 'users', pe: 'one', ce: 'many', d: 'A student row belongs to one user. Nothing stops one user from having several role rows (D-07).' },
+        { f: 'teachers', k: 'user_id', t: 'users', pe: 'one', ce: 'many', d: 'A teacher row belongs to one user. A user with a student row and a teacher row is treated as a student (A-31).' },
+        { f: 'admins', k: 'user_id', t: 'users', pe: 'one', ce: 'many', side: 'left', d: 'An admin row belongs to one user. Deleting the user deletes the admin row.' },
+        { f: 'students', k: 'classroom_id', t: 'classrooms', pe: 'zeroOne', ce: 'many', d: 'A classroom has many students; a student is in zero or one classroom, with no history of earlier years (D-11).' },
+        { f: 'classrooms', k: 'homeroom_teacher_id', t: 'teachers', pe: 'zeroOne', ce: 'many', d: 'A classroom has zero or one homeroom teacher. Teacher::homeroomClass looks for the wrong column, so the reverse direction does not work (D-05).' },
+        { f: 'teachings', k: 'course_id', t: 'courses', pe: 'one', ce: 'many', d: 'A subject is taught in many teachings; each teaching is one subject.' },
+        { f: 'teachings', k: 'teacher_id', t: 'teachers', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many teachings; each teaching has one teacher.' },
+        { f: 'teachings', k: 'classroom_id', t: 'classrooms', pe: 'one', ce: 'many', d: 'A classroom has many teachings, one per subject and teacher. Deleting the classroom deletes them and every result below (D-01).' },
+        { f: 'schedules', k: 'teaching_id', t: 'teachings', pe: 'one', ce: 'many', d: 'A teaching is placed in many periods of the week.' },
+        { f: 'schedules', k: 'period_id', t: 'periods', pe: 'one', ce: 'many', d: 'A period holds many scheduled teachings.' },
+        { f: 'exams', k: 'teacher_id', t: 'teachers', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many exams. Deleting the teacher deletes their exams and every result (D-01).' },
+        { f: 'exams', k: 'course_id', t: 'courses', pe: 'one', ce: 'many', d: 'A subject has many exams; each exam is for one subject.' },
+        { f: 'questions', k: 'exam_id', t: 'exams', pe: 'one', ce: 'many', d: 'An exam has many questions; each question is in one exam.' },
+        { f: 'questions', k: 'teacher_id', t: 'teachers', pe: 'one', ce: 'many', lane: 'top', d: 'A question also points at a teacher, which repeats the exam\'s teacher (D-08). Removed in the target.' },
+        { f: 'options', k: 'question_id', t: 'questions', pe: 'one', ce: 'many', d: 'A multiple-choice question has many options.' },
+        { f: 'exam_assignments', k: 'exam_id', t: 'exams', pe: 'one', ce: 'many', d: 'An exam is given in many assignments, one per class.' },
+        { f: 'exam_assignments', k: 'teaching_id', t: 'teachings', pe: 'one', ce: 'many', d: 'A teaching (one class and subject) receives many assignments.' },
+        { f: 'exam_takers', k: 'exam_assignment_id', t: 'exam_assignments', pe: 'one', ce: 'many', d: 'An assignment has many attempts, one per student.' },
+        { f: 'exam_takers', k: 'student_id', t: 'students', pe: 'one', ce: 'many', lane: 'bottom', d: 'A student has many attempts, at most one per assignment. Deleting the student deletes them (D-01).' },
+        { f: 'answers', k: 'exam_taker_id', t: 'exam_takers', pe: 'one', ce: 'many', d: 'An attempt has many answers, one per question.' },
+        { f: 'answers', k: 'question_id', t: 'questions', pe: 'one', ce: 'many', d: 'A question has many answers. Deleting the question deletes its answers, so grades no longer add up (D-01).' },
+        { f: 'grades', k: 'exam_taker_id', t: 'exam_takers', pe: 'one', ce: 'zeroOne', d: 'An attempt has zero or one grade; the unique key guarantees at most one.' },
+        { f: 'embeddings', k: 'answer_id', t: 'answers', pe: 'one', ce: 'many', d: 'The model says an answer has one embedding, but the table allows many (D-09). No code writes it today (D-12).' }
+      ]
+    },
+    target: {
+      gap: 72, cols: 5,
+      tables: [
+        { n: 'users', c: 0, y: TOP, s: 'changed', d: 'Every person, with one role (student, teacher or admin) and one unique login_id: the NIS, the NIP or an admin name. Name and personal fields live only here.',
+          cols: [['id', 'PK'], ['role', '', '+'], ['login_id', 'UQ', '+'], ['name'], ['email', 'UQ', '~'], ['email_verified_at'], ['password'], ['must_change_password', '', '+'], ['gender', '', '+'], ['born_date', '', '+'], ['address', '', '+'], ['remember_token'], ['timestamps'], ['deleted_at', '', '+']] },
+        { n: 'academic_years', c: 0, y: 372, s: 'new', d: 'A school year such as 2026/2027. Built only if the owner answers yes to PRD Q-4.',
+          cols: [['id', 'PK'], ['name', 'UQ'], ['starts_on'], ['ends_on'], ['is_current'], ['timestamps']] },
+        { n: 'classrooms', c: 1, y: TOP, s: 'changed', d: 'A class such as 7.1. Its homeroom teacher is now a user with the teacher role; soft deletes keep old results reachable.',
+          cols: [['id', 'PK'], ['homeroom_teacher_id', 'FK', '~'], ['grade'], ['name', 'UQ'], ['capacity'], ['timestamps'], ['deleted_at', '', '+']] },
+        { n: 'enrollments', c: 1, y: 250, s: 'new', d: 'A student is in exactly one classroom per school year. Moving to grade 8 adds a row instead of overwriting grade 7.',
+          cols: [['id', 'PK'], ['student_id', 'FK', '+'], ['classroom_id', 'FK', '+'], ['academic_year_id', 'FK', '+'], ['timestamps']], uq: [['UQ (student_id,\n academic_year_id)', '+']] },
+        { n: 'courses', c: 1, y: 430, s: 'changed', d: 'A subject. Name and code become unique; soft deletes.',
+          cols: [['id', 'PK'], ['name', 'UQ', '~'], ['code', 'UQ', '~'], ['timestamps'], ['deleted_at', '', '+']] },
+        { n: 'periods', c: 1, y: 590, s: 'changed', d: 'A time slot in the school week. Only one period per day and start time.',
+          cols: [['id', 'PK'], ['day'], ['start_at'], ['duration'], ['type'], ['code'], ['timestamps']], uq: [['UQ (day, start_at)', '+']] },
+        { n: 'teachings', c: 2, y: TOP, s: 'changed', d: 'A teacher teaches one subject to one class, stored once. The teacher is a user with the teacher role.',
+          cols: [['id', 'PK'], ['course_id', 'FK'], ['teacher_id', 'FK', '~'], ['classroom_id', 'FK'], ['timestamps']], uq: [['UQ (course_id, teacher_id,\n classroom_id)', '+']] },
+        { n: 'exams', c: 2, y: 236, s: 'changed', d: 'An exam a teacher wrote for a subject. Soft deletes: deleting an exam hides it and keeps its results.',
+          cols: [['id', 'PK'], ['teacher_id', 'FK', '~'], ['course_id', 'FK'], ['title'], ['timestamps'], ['deleted_at', '', '+']] },
+        { n: 'schedules', c: 2, y: 590, s: 'same', d: 'A teaching placed in a period of the week. Unchanged.',
+          cols: [['id', 'PK'], ['teaching_id', 'FK'], ['period_id', 'FK'], ['timestamps']], uq: [['UQ (teaching_id, period_id)']] },
+        { n: 'exam_assignments', c: 3, y: TOP, s: 'changed', d: 'An exam given to one class in a time window, once per class. results_released_at records when the teacher lets students see scores.',
+          cols: [['id', 'PK'], ['exam_id', 'FK'], ['teaching_id', 'FK'], ['start_at'], ['end_at'], ['duration'], ['status'], ['published'], ['results_released_at', '', '+'], ['timestamps'], ['deleted_at', '', '+']], uq: [['UQ (exam_id, teaching_id)', '+']] },
+        { n: 'questions', c: 3, y: 330, s: 'changed', d: 'A question of an exam. teacher_id is gone (the exam has it); the reference vector is stored with the name of the model that made it.',
+          cols: [['id', 'PK'], ['exam_id', 'FK'], ['question'], ['question_delta'], ['type'], ['weight'], ['ref_answer'], ['ref_answer_embed'], ['ref_answer_embed_model', '', '+'], ['is_rich_text'], ['timestamps'], ['deleted_at', '', '+']] },
+        { n: 'options', c: 3, y: 610, s: 'changed', d: 'A choice of a multiple-choice question; one label per question.',
+          cols: [['id', 'PK'], ['question_id', 'FK'], ['label'], ['option'], ['timestamps']], uq: [['UQ (question_id, label)', '+']] },
+        { n: 'exam_takers', c: 4, y: TOP, s: 'changed', d: 'One student\'s attempt, pointing at a user with the student role. Its keys refuse deletes, so results cannot vanish with a parent.',
+          cols: [['id', 'PK'], ['exam_assignment_id', 'FK', '~'], ['student_id', 'FK', '~'], ['start_at'], ['finished_at'], ['duration_used'], ['status'], ['last_active_at'], ['ip_address'], ['timestamps']], uq: [['UQ (exam_assignment_id,\n student_id)']] },
+        { n: 'answers', c: 4, y: 320, s: 'changed', d: 'A student\'s answer to one question. The score is a decimal with two places; the keys refuse deletes.',
+          cols: [['id', 'PK'], ['exam_taker_id', 'FK', '~'], ['question_id', 'FK', '~'], ['answer'], ['score', '', '~'], ['marked'], ['timestamps']], uq: [['UQ (exam_taker_id,\n question_id)']] },
+        { n: 'grades', c: 4, y: 530, s: 'changed', d: 'The total score of one attempt as a decimal, with room for longer written feedback.',
+          cols: [['id', 'PK'], ['exam_taker_id', 'FK UQ', '~'], ['exam_score', '', '~'], ['feedback', '', '~'], ['timestamps']] },
+        { n: 'embeddings', c: 4, y: 690, s: 'changed', d: 'The vector of one answer, its similarity and the model name, at most one per answer, so a re-grade does not pay OpenAI again.',
+          cols: [['id', 'PK'], ['answer_id', 'FK UQ', '~'], ['answer_embedding'], ['similarity_score'], ['model', '', '+'], ['timestamps']] }
+      ],
+      rels: [
+        { f: 'enrollments', k: 'student_id', t: 'users', pe: 'one', ce: 'many', d: 'A student has one enrollment per school year; each enrollment is one student (a user with the student role).' },
+        { f: 'enrollments', k: 'academic_year_id', t: 'academic_years', pe: 'one', ce: 'many', d: 'A school year has many enrollments.' },
+        { f: 'enrollments', k: 'classroom_id', t: 'classrooms', pe: 'one', ce: 'many', d: 'A classroom has many students per school year; a student is in exactly one classroom per school year.' },
+        { f: 'classrooms', k: 'homeroom_teacher_id', t: 'users', pe: 'zeroOne', ce: 'many', d: 'A classroom has zero or one homeroom teacher, a user with the teacher role.' },
+        { f: 'teachings', k: 'course_id', t: 'courses', pe: 'one', ce: 'many', d: 'A subject is taught in many teachings; each teaching is one subject.' },
+        { f: 'teachings', k: 'teacher_id', t: 'users', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many teachings; the code checks that the user has the teacher role.' },
+        { f: 'teachings', k: 'classroom_id', t: 'classrooms', pe: 'one', ce: 'many', d: 'A classroom has many teachings, at most one per subject and teacher.' },
+        { f: 'schedules', k: 'teaching_id', t: 'teachings', pe: 'one', ce: 'many', d: 'A teaching is placed in many periods of the week.' },
+        { f: 'schedules', k: 'period_id', t: 'periods', pe: 'one', ce: 'many', d: 'A period holds many scheduled teachings.' },
+        { f: 'exams', k: 'teacher_id', t: 'users', pe: 'one', ce: 'many', lane: 'top', d: 'A teacher has many exams. A deleted exam is hidden, not removed.' },
+        { f: 'exams', k: 'course_id', t: 'courses', pe: 'one', ce: 'many', d: 'A subject has many exams; each exam is for one subject.' },
+        { f: 'questions', k: 'exam_id', t: 'exams', pe: 'one', ce: 'many', d: 'An exam has many questions; each question is in one exam.' },
+        { f: 'options', k: 'question_id', t: 'questions', pe: 'one', ce: 'many', d: 'A multiple-choice question has many options, each with its own label.' },
+        { f: 'exam_assignments', k: 'exam_id', t: 'exams', pe: 'one', ce: 'many', d: 'An exam is given in many assignments, at most one per class.' },
+        { f: 'exam_assignments', k: 'teaching_id', t: 'teachings', pe: 'one', ce: 'many', d: 'A teaching (one class and subject) receives many assignments.' },
+        { f: 'exam_takers', k: 'exam_assignment_id', t: 'exam_assignments', pe: 'one', ce: 'many', d: 'An assignment has many attempts, one per student. The database refuses to delete an assignment that has attempts.' },
+        { f: 'exam_takers', k: 'student_id', t: 'users', pe: 'one', ce: 'many', lane: 'top', d: 'A student has many attempts, at most one per assignment. The database refuses to delete a student who has attempts.' },
+        { f: 'answers', k: 'exam_taker_id', t: 'exam_takers', pe: 'one', ce: 'many', d: 'An attempt has many answers, one per question.' },
+        { f: 'answers', k: 'question_id', t: 'questions', pe: 'one', ce: 'many', d: 'A question has many answers. A question with answers is hidden, never removed.' },
+        { f: 'grades', k: 'exam_taker_id', t: 'exam_takers', pe: 'one', ce: 'zeroOne', d: 'An attempt has zero or one grade.' },
+        { f: 'embeddings', k: 'answer_id', t: 'answers', pe: 'one', ce: 'zeroOne', d: 'An answer has zero or one stored embedding.' }
+      ]
+    }
+  };
+
+  var STATUS = {
+    today: { changes: ['changes', 'var(--warn-bg)', 'var(--warn)'], removed: ['removed', 'var(--bad-bg)', 'var(--bad)'], same: ['', 'var(--head)', ''] },
+    target: { changed: ['changed', 'var(--warn-bg)', 'var(--warn)'], 'new': ['new', 'var(--ok-bg)', 'var(--ok)'], same: ['', 'var(--head)', ''] }
+  };
+  var MARKS = { '+': ['+', 'var(--ok)', 'added'], '~': ['~', 'var(--warn)', 'changes'], '-': ['-', 'var(--bad)', 'goes'] };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(name, attrs, parent) {
+    var node = document.createElementNS(NS, name);
+    Object.keys(attrs || {}).forEach(function (a) { node.setAttribute(a, attrs[a]); });
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+  function text(parent, x, y, str, attrs) {
+    var t = el('text', Object.assign({ x: x, y: y }, attrs || {}), parent);
+    t.textContent = str;
+    return t;
+  }
+
+  function render(viewName) {
+    var view = VIEWS[viewName];
+    var colX = function (c) { return 40 + c * (W + view.gap); };
+    var byName = {};
+    var maxBottom = 0;
+    view.tables.forEach(function (t) {
+      t.uqRows = [];
+      (t.uq || []).forEach(function (u) {
+        u[0].split('\n').forEach(function (part, i) { t.uqRows.push([part, i === 0 ? u[1] : '']); });
+      });
+      t.rows = t.cols.length + t.uqRows.length;
+      t.x = colX(t.c);
+      t.h = HEAD + t.rows * ROW + PADB;
+      maxBottom = Math.max(maxBottom, t.y + t.h);
+      byName[t.n] = t;
+    });
+    var bottomLanes = view.rels.filter(function (r) { return r.lane === 'bottom'; }).length;
+    var width = colX(view.cols) - view.gap + 64;
+    var height = maxBottom + 24 + bottomLanes * LANE;
+
+    var gapUse = {}, laneUse = { top: 0, bottom: 0 }, inCount = {}, inIdx = {};
+    function gapX(i) {
+      gapUse[i] = (gapUse[i] || 0) + 1;
+      var k = gapUse[i] - 1;
+      if (i < 0) { return colX(0) - 12 - k * STEP; }
+      return colX(i) + W + 12 + k * STEP;
+    }
+    function rowY(t, key) {
+      var i = t.cols.findIndex(function (c) { return c[0] === key; });
+      return t.y + HEAD + i * ROW + ROW / 2;
+    }
+
+    /* Decide the sides first, so lines that end at the same parent row can be spread. */
+    view.rels.forEach(function (r) {
+      var c = byName[r.f], p = byName[r.t];
+      if (c.c === p.c) { r.pSide = r.side || 'right'; }
+      else { r.pSide = p.c < c.c ? 'right' : 'left'; }
+      var key = r.t + ':' + r.pSide;
+      inCount[key] = (inCount[key] || 0) + 1;
+    });
+
+    var svg = el('svg', { viewBox: '0 0 ' + width + ' ' + height, width: width, height: height, role: 'img', 'aria-label': (viewName === 'today' ? 'Today' : 'Target') + ' data model' });
+    svg.style.maxWidth = width + 'px';
+    var relLayer = el('g', {}, svg);
+    var tblLayer = el('g', {}, svg);
+
+    view.rels.forEach(function (r) {
+      var c = byName[r.f], p = byName[r.t];
+      var y1 = rowY(c, r.k);
+      var key = r.t + ':' + r.pSide;
+      inIdx[key] = (inIdx[key] || 0) + 1;
+      var y2 = p.y + HEAD + ROW / 2 + (inIdx[key] - 1 - (inCount[key] - 1) / 2) * 3;
+      var pts, cx, px, cdir, pdir;
+      if (c.c === p.c) {
+        var left = r.pSide === 'left';
+        cx = left ? c.x : c.x + W; px = left ? p.x : p.x + W;
+        var gx = gapX(left ? c.c - 1 : c.c);
+        pts = [[cx, y1], [gx, y1], [gx, y2], [px, y2]];
+        cdir = pdir = left ? -1 : 1;
+      } else {
+        var parentLeft = p.c < c.c;
+        cx = parentLeft ? c.x : c.x + W; px = parentLeft ? p.x + W : p.x;
+        cdir = parentLeft ? -1 : 1; pdir = -cdir;
+        if (Math.abs(c.c - p.c) === 1) {
+          var g = gapX(Math.min(c.c, p.c));
+          pts = [[cx, y1], [g, y1], [g, y2], [px, y2]];
+        } else {
+          var g1 = gapX(parentLeft ? c.c - 1 : c.c);
+          var g2 = gapX(parentLeft ? p.c : p.c - 1);
+          var ly = r.lane === 'bottom' ? maxBottom + 14 + laneUse.bottom++ * LANE : 14 + laneUse.top++ * LANE;
+          pts = [[cx, y1], [g1, y1], [g1, ly], [g2, ly], [g2, y2], [px, y2]];
+        }
+      }
+      var d = 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L');
+      var g0 = el('g', { 'class': 'rel', tabindex: '0', role: 'button', 'aria-label': r.f + '.' + r.k + ' to ' + r.t }, relLayer);
+      el('path', { d: d, 'class': 'hit' }, g0);
+      el('path', { d: d, 'class': 'vis' }, g0);
+      drawEnd(g0, cx, y1, cdir, r.ce);
+      drawEnd(g0, px, y2, pdir, r.pe);
+      r.node = g0;
+      bind(g0, function () { select({ rel: r }); });
+    });
+
+    view.tables.forEach(function (t) {
+      var st = STATUS[viewName][t.s];
+      var g = el('g', { 'class': 'tbl', tabindex: '0', role: 'button', 'aria-label': 'table ' + t.n }, tblLayer);
+      el('rect', { x: t.x, y: t.y, width: W, height: t.h, rx: 5, 'class': 'frame' }, g);
+      el('path', { d: 'M' + (t.x + 1) + ' ' + (t.y + HEAD) + ' V' + (t.y + 6) + ' q0 -5 5 -5 H' + (t.x + W - 6) + ' q5 0 5 5 V' + (t.y + HEAD) + ' Z', fill: st[1] }, g);
+      el('line', { x1: t.x, y1: t.y + HEAD, x2: t.x + W, y2: t.y + HEAD, stroke: 'var(--ink)', 'stroke-width': 1.5 }, g);
+      text(g, t.x + 8, t.y + 17.5, t.n, { 'font-size': 12, 'font-weight': 700, fill: 'var(--ink)' });
+      if (st[0]) {
+        text(g, t.x + W - 8, t.y + 17, st[0], { 'font-size': 10.5, 'font-weight': 700, fill: st[2], 'text-anchor': 'end' });
+      }
+      var rows = t.cols.concat(t.uqRows).map(function (c, i) { return { c: c, uq: i >= t.cols.length }; });
+      rows.forEach(function (row, i) {
+        var y = t.y + HEAD + i * ROW + 12.5;
+        var c = row.c, mark = c[row.uq ? 1 : 2];
+        var isKey = !row.uq && (c[1] || '').indexOf('PK') === 0;
+        if (row.uq && c[0].indexOf('UQ') === 0) {
+          el('line', { x1: t.x + 6, y1: y - 11.5, x2: t.x + W - 6, y2: y - 11.5, stroke: 'var(--rule-soft)' }, g);
+        }
+        if (mark) {
+          text(g, t.x + 9, y, MARKS[mark][0], { 'font-size': 11.5, 'font-weight': 700, fill: MARKS[mark][1], 'text-anchor': 'middle' });
+        }
+        text(g, t.x + 18, y, c[0], {
+          'font-size': row.uq ? 10.5 : 11.5,
+          'font-weight': isKey ? 700 : 400,
+          fill: row.uq ? 'var(--ink-2)' : 'var(--ink)',
+          'text-decoration': mark === '-' ? 'line-through' : 'none'
+        });
+        if (!row.uq && c[1]) {
+          text(g, t.x + W - 8, y, c[1], { 'font-size': 10, 'font-weight': 700, fill: c[1] === 'PK' ? 'var(--indigo-text)' : 'var(--ink-2)', 'text-anchor': 'end' });
+        }
+      });
+      t.node = g;
+      bind(g, function () { select({ table: t }); });
+    });
+
+    var canvas = document.getElementById('canvas');
+    canvas.innerHTML = '';
+    canvas.appendChild(svg);
+
+    var removed = document.getElementById('removed');
+    removed.innerHTML = viewName === 'target'
+      ? '<b>Removed in Target:</b> students, teachers, admins (the role is users.role; NIS and NIP are users.login_id; class membership is enrollments).'
+      : '<b>Marked tables</b> change or go in the Target view; <b>~</b> marks a column that changes, a struck-through column goes.';
+
+    current = view;
+    resetInfo();
+  }
+
+  function drawEnd(g, x, y, dir, kind) {
+    /* dir: direction the line leaves the box (+1 to the right, -1 to the left). */
+    var a = function (n) { return x + dir * n; };
+    if (kind === 'many') {
+      el('path', { d: 'M' + a(12) + ' ' + y + ' L' + x + ' ' + (y - 6) + ' M' + a(12) + ' ' + y + ' L' + x + ' ' + (y + 6), 'class': 'end' }, g);
+      el('circle', { cx: a(17), cy: y, r: 3.2, 'class': 'end dot' }, g);
+    } else if (kind === 'one') {
+      el('path', { d: 'M' + a(7) + ' ' + (y - 6) + ' V' + (y + 6) + ' M' + a(12) + ' ' + (y - 6) + ' V' + (y + 6), 'class': 'end' }, g);
+    } else {
+      el('path', { d: 'M' + a(7) + ' ' + (y - 6) + ' V' + (y + 6), 'class': 'end' }, g);
+      el('circle', { cx: a(14), cy: y, r: 3.2, 'class': 'end dot' }, g);
+    }
+  }
+
+  function bind(node, fn) {
+    node.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+    node.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+    });
+  }
+
+  var current = null;
+  function clearSel() {
+    current.tables.forEach(function (t) { t.node.classList.remove('sel', 'dim'); });
+    current.rels.forEach(function (r) { r.node.classList.remove('on', 'dim'); });
+  }
+  function setInfo(title, body) {
+    var info = document.getElementById('info');
+    info.innerHTML = '';
+    var h = document.createElement('h2'); h.textContent = title; info.appendChild(h);
+    var p = document.createElement('p'); p.textContent = body; info.appendChild(p);
+  }
+  function resetInfo() {
+    setInfo('Select a table or a line', 'Click a box or a line (or tab to it and press Enter) to read what it means.');
+  }
+  function select(what) {
+    clearSel();
+    if (what.table) {
+      var t = what.table;
+      var touching = current.rels.filter(function (r) { return r.f === t.n || r.t === t.n; });
+      var names = {}; names[t.n] = true;
+      touching.forEach(function (r) { names[r.f] = true; names[r.t] = true; });
+      current.tables.forEach(function (x) { if (!names[x.n]) { x.node.classList.add('dim'); } });
+      current.rels.forEach(function (r) { r.node.classList.add(touching.indexOf(r) >= 0 ? 'on' : 'dim'); });
+      t.node.classList.add('sel');
+      var label = { changes: ' (changes in Target)', removed: ' (removed in Target)', changed: ' (changed)', 'new': ' (new)', same: '' }[t.s];
+      setInfo(t.n + label, t.d);
+    } else {
+      var r = what.rel;
+      current.tables.forEach(function (x) { if (x.n !== r.f && x.n !== r.t) { x.node.classList.add('dim'); } });
+      current.rels.forEach(function (x) { x.node.classList.add(x === r ? 'on' : 'dim'); });
+      setInfo(r.f + '.' + r.k + ' → ' + r.t, r.d);
+    }
+  }
+
+  function legend() {
+    var box = document.getElementById('legend');
+    box.innerHTML =
+      '<span><i class="sw" style="background:var(--warn-bg)"></i>changes / changed</span>' +
+      '<span><i class="sw" style="background:var(--ok-bg)"></i>new</span>' +
+      '<span><i class="sw" style="background:var(--bad-bg)"></i>removed</span>' +
+      '<span><b style="color:var(--ok)">+</b> column added</span>' +
+      '<span><b style="color:var(--warn)">~</b> column changes</span>' +
+      '<span><b style="color:var(--indigo-text)">PK</b> primary key, <b>FK</b> foreign key, <b>UQ</b> unique</span>';
+  }
+
+  function show(viewName) {
+    if (!VIEWS[viewName]) { viewName = 'today'; }
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.view === viewName ? 'true' : 'false');
+    });
+    render(viewName);
+  }
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (location.hash !== '#' + b.dataset.view) { location.hash = b.dataset.view; } else { show(b.dataset.view); }
+    });
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  document.getElementById('canvas').addEventListener('click', function () { clearSel(); resetInfo(); });
+
+  legend();
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
