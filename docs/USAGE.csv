@@ -4,3 +4,4 @@ date,milestone,task,type,size,result,fix_rounds,minutes,turns,cost_usd,input_tok
 2026-12-08 12:05,m1-mockup-options,T002,feat,hard,blocked,0,3.5,6,0.7956,12,1909,262508,4150,claude-opus-5-5=$0.5487 claude-sonnet-5-5=$0.2469
 2026-12-08 12:07,m1-mockup-options,T003,feat,hard,blocked,0,1.3,8,0.1804,16,1590,303141,33531,claude-sonnet-5-5=$0.1804
 2026-12-08 12:08,m1-mockup-options,T004,feat,hard,blocked,0,0.8,9,0.1432,14,1583,231468,26051,claude-sonnet-5-5=$0.1432
+2026-12-08 12:27,m1-mockup-options,T002,feat,hard,done,2,11.6,6,4.4089,12,1900,301715,4039,claude-opus-5-5=$4.0478 claude-sonnet-5-5=$0.3611
