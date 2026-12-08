@@ -94,6 +94,6 @@
         @endforeach
     </div>
 
-    <x-ui.toast></x-ui.toast>
+    <x-ui.toast-legacy></x-ui.toast-legacy>
 
 </div>

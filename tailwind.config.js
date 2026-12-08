@@ -13,9 +13,80 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                // B2 Tinta (resources/css/tokens.css): font-ui
+                ui: ['"Instrument Sans Variable"', '"Instrument Sans"', '"Segoe UI"', 'system-ui', '-apple-system', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+            },
+
+            // B2 Tinta type scale (docs/mockups/option-b2-tinta.html). Size only: line height comes
+            // from the page (1.5) or a leading-* class, as with the mockup. Tailwind's own sm, lg, xl
+            // and 2xl stay in use for 14, 18, 20 and 24px.
+            fontSize: {
+                caption: '12.5px', // tags, table heads, meta under a name
+                meta: '13px', // help text, small labels, card footers
+                small: '13.5px', // small buttons, alerts, pagination
+                control: '14.5px', // buttons, tabs
+                body: '15px', // body text, inputs
+                lead: '17px', // answer options, scores
+                question: '19px', // question text
+                title: '28px', // page title
+                display: '40px', // countdown
+                figure: '46px', // stat numbers
+                clock: '52px', // exam timer
+            },
+
+            // B2 Tinta tokens, values live in resources/css/tokens.css.
+            borderWidth: {
+                line: 'var(--line-width)',
+                'line-thin': 'var(--line-thin-width)',
+            },
+            borderRadius: {
+                ui: 'var(--r)',
+            },
+            boxShadow: {
+                offset: 'var(--shadow)',
             },
 
             colors: {
+                // B2 Tinta tokens (resources/css/tokens.css). The mockup's "none" status is "idle"
+                // here, because bg-none, outline-none, border-none and shadow-none are taken.
+                ground: 'var(--ground)',
+                sheet: 'var(--sheet)',
+                head: 'var(--head)',
+                ink: {
+                    DEFAULT: 'var(--ink)',
+                    2: 'var(--ink-2)',
+                },
+                rule: {
+                    DEFAULT: 'var(--rule)',
+                    soft: 'var(--rule-soft)',
+                },
+                indigo: {
+                    DEFAULT: 'var(--indigo)',
+                    press: 'var(--indigo-press)',
+                    text: 'var(--indigo-text)',
+                },
+                tint: {
+                    DEFAULT: 'var(--tint)',
+                    2: 'var(--tint-2)',
+                },
+                ok: {
+                    DEFAULT: 'var(--ok)',
+                    bg: 'var(--ok-bg)',
+                },
+                warn: {
+                    DEFAULT: 'var(--warn)',
+                    bg: 'var(--warn-bg)',
+                },
+                bad: {
+                    DEFAULT: 'var(--bad)',
+                    bg: 'var(--bad-bg)',
+                },
+                idle: {
+                    DEFAULT: 'var(--none)',
+                    bg: 'var(--none-bg)',
+                },
+
+                // Old palettes, still used by existing pages.
                 primary: {
                     100: '#FFFFFC', // Very light cream
                     200: '#FCFCF7', // Slightly off-white
