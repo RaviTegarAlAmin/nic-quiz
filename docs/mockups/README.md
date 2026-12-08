@@ -2,6 +2,33 @@
 
 Design directions for the new NIC-Quiz look. Spec: `docs/specs/m1-mockup-options.md`.
 
+The three options are single-page HTML files (owner's decision, 2026-12-08). The FigCraft
+sections further down (Foundations, variables, components) are reference only; the HTML options
+choose their own palette and type.
+
+## Options
+
+### A - Tenang (`option-a-tenang.html`, screenshot `option-a-tenang.png`)
+
+- **What:** the student dashboard ("Dashboard Siswa") with its left sidebar, then the component
+  sheet ("Komponen": navigation states, data table, dashboard cards, buttons and tags, form input,
+  empty state).
+- **Idea:** a calm study desk. Warm paper, indigo ink and thin rules; the page opens with one
+  quiet serif sentence about the exam that is running now and a single "Lanjutkan ujian" action.
+- **How it differs:** left sidebar, few boxes (sections are divided by hairlines, not cards),
+  editorial serif headings and large serif numerals, generous whitespace; subject averages are a
+  quiet serif number list on hairlines, with the ones below KKM 75 in ochre (no charts). The
+  grown-up version of today's cream-and-indigo app.
+- **Fonts:** Newsreader (headings, numerals) and Hanken Grotesk (UI text), one Google Fonts
+  stylesheet; fallbacks Georgia and the system sans.
+- **Palette:** paper `#F5F0E1`, sidebar `#ECE5D0`, sheet `#FBF8EF`, ink `#1D1B33`, indigo
+  `#2F2A78`, rules `#D8CFB6`; status sage `#3E6B50`, ochre `#8A5A12`, brick `#9C3B2E`. Any
+  score below KKM 75 is ochre; brick is only for a named danger state (e.g. "Waktu habis").
+- **Open:** open `docs/mockups/option-a-tenang.html` in a browser (works offline, then with
+  fallback fonts). Hover and Tab show states; the tabs above the table filter its rows.
+
+## FigCraft foundations (reference only)
+
 ## Where
 
 - Tool: FigCraft on the owner's PC, window mode (`.agentic/scripts/figcraft.py`).
