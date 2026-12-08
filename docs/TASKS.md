@@ -18,7 +18,7 @@ Spec: `docs/specs/m1-mockup-options.md`
 - [x] T006 | feat | hard | mockup: round 2, Option B2 - Tinta, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b2-tinta.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 - [x] T007 | feat | hard | mockup: round 2, Option B3 - Lembut, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b3-lembut.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 
-## Milestone: m2-ui-foundation | status: approved
+## Milestone: m2-ui-foundation | status: done
 Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.html`.
 
 - [x] T008 | chore | hard | Environment proof in the worktree: composer install, npm ci, npm run build, php artisan view:cache, php artisan test on in-memory SQLite (settings in phpunit.xml, no .env) | done when: all five commands and their output are in the report, `commands` in .agentic.json match what worked, and what cannot work here is written in docs/DECISIONS.md
@@ -59,4 +59,17 @@ Recommended order: P9, P10, P11 (P1 to P8 above stay as listed; P1 to P5 only if
 - P9 (now statement 6 of the m2 spec) | fix | boilerplate | B2 Tinta: essay question 27 counts as answered | why: option-b2-tinta.html:954 and handler at 1018-1021 never mark 27 answered; B1 (1077) and B3 (1104) do
 - P10 (now statement 6 of the m2 spec) | fix | boilerplate | B1 and B2: grid numbers 26 to 28 scroll to the essay card, not the multiple-choice card | why: option-b1-kertas.html:1026, option-b2-tinta.html:990; B3 does it right at option-b3-lembut.html:1087
 - P11 | fix | boilerplate | B3 Lembut: apply the nits listed in STATUS (timer digit colour, "elapsed" wording, essay no. 26 to 28, Komponen card spacing) | why: only needed if Lembut is chosen
+
+### After m2-ui-foundation (proposed 2026-12-08)
+Recommended order: P12, P13, P14, P15, P16, P17, P18, P19, P20
+- P12 | fix | boilerplate | Countdown uses the server's remaining seconds, not the device clock | why: ui/exam/countdown.blade.php:173-176 shows the wrong time on a skewed clock; set end = Date.now() + left*1000 in init()
+- P13 | fix | boilerplate | Confirm dialog cannot be closed while its action is pending | why: ui/confirm.blade.php:118-119 vs modal.blade.php:67,69; Escape or backdrop closes "Akhiri ujian" mid-submit
+- P14 | fix | boilerplate | submit-state uses $slot->hasActualContent() | why: ui/exam/submit-state.blade.php:319 renders an empty row inside Livewire views
+- P15 | fix | boilerplate | Input, textarea and select focus indicator at least 3:1 | why: ui/input.blade.php:139 (also textarea:210, select:287) ring-tint-2 is about 1.4:1, WCAG 1.4.11
+- P16 | fix | hard | Admin classroom Livewire actions: admin check in each action, persistent EnsureAdmin middleware, #[Locked] classroomId; check the admin student and teacher components too | why: security review, Form/DeleteClassroom.php:37, EditClassroom.php:49, EditHomeroomTeacher.php:37,53, IndexLeftPanel.php:39 (from main, not m2)
+- P17 | fix | boilerplate | Dropdown not clipped by card or table | why: ui/dropdown.blade.php:84-88 inside card.blade.php:30 and table.blade.php:59; use x-anchor and teleport
+- P18 | fix | boilerplate | Doc fixes: link-button example route (student.grades.index), question-card focus wording, "HTML must be sanitised on the server" note, "props are code, not data" notes on confirm, countdown, timer, pagination | why: link-button.blade.php:5, question-card.blade.php:25,162-164, security review findings 2 and 4
+- P19 | chore | boilerplate | Tests for the T012 components (question grid answered rule and #soal-N links, pagination folding, confirm aria, toast-legacy) | why: spec statement 6 has only a screenshot behind it; no test covers the 18 T012 components
+- P20 | enhance | boilerplate | Size tokens for the repeated pixel values, or a DECISIONS line keeping them; add text-base and text-xs to the README scale | why: about 84 arbitrary values remain, spec statement 3 says none; button.blade.php:138-140, tabs.blade.php:250-251
+- Then m3-student-pages (T014 to T021), already proposed: do P12 to P15 before T019, P17 before any table with row actions.
 
