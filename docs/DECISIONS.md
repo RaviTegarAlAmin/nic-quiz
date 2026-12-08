@@ -2,6 +2,7 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | T028 closed by the planner: the attempt was complete and blocked only on one label (ERD.md said recommended where TRD.md says must); attempt cherry-picked and the label fixed | third fix round not allowed by the workflow; a one-word change
 2026-12-08 | T022: dropdown uses x-anchor.fixed without x-teleport (teleport would break the dialog focus trap and outside-click); modal close lock is named closeLocked | clipping fixed without new dependencies
 2026-12-08 | m2 gets a short fix run (T022, T023) before it is merged; P16 (admin classroom authorization) goes to the auth milestone | owner
 2026-12-08 | npm dependency @fontsource-variable/instrument-sans is confirmed | owner

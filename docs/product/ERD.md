@@ -158,6 +158,12 @@ embedding.
 
 - **recommended**: Step 5 may run before steps 1 to 4, as it does not touch roles and D-01 is
   critical. Cost: the refuse key on `exam_takers.student_id` is made twice (old and new key).
+- **must**: Columns needed before these steps come in additive migrations of the
+  milestone that needs them (`TRD.md` section 3): `users.must_change_password` in s1;
+  `exam_assignments.results_released_at`, `embeddings.model`,
+  `questions.ref_answer_embed_model` and UQ `embeddings.answer_id` in g1, after the owner's
+  duplicate check on `embeddings.answer_id`. Of these and steps 1 and 5, whichever runs later
+  skips what exists.
 - **must**: No step deletes data without a backup taken just before it (workflow approval gate).
 
 ## 5. Open questions

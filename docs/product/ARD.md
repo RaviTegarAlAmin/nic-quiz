@@ -283,8 +283,8 @@ A-13, A-27.
   A vector database is built for searching millions of vectors. At school scale (assumed one
   class of about 32 and a few essays per exam; class size is open, PRD section 6, `data.md`
   line 400) JSON is small enough, and it is already in the schema.
-- Cost: small, one write in the grading action, the invalidation rules, and the step 5
-  migration of `ERD.md` section 4.
+- Cost: small, one write in the grading action, the invalidation rules, and an additive
+  migration in g1 (`ERD.md` section 4, `TRD.md` section 3).
 - Vectors are stored with their model name; a changed answer drops its vector, a changed
   reference refetches only the reference vector, and a vector from another model counts as
   missing. The exact rules go into the TRD.
