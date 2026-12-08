@@ -32,7 +32,9 @@ Put long JSON arguments in a file under `.agentic/tmp/` (ignored by git) and pas
    wrong (overlaps, clipped text, misalignment, unreadable contrast) before reporting.
 6. Run the design check: `figcraft.py cmd design.audit '{"scope":"page"}'`, fix findings of
    severity high, and keep the score line for the report.
-7. Save the file in FigCraft when the task says where; otherwise leave it open and unsaved.
+7. Leave the owner looking at your work: go to your page (`page.select`) and run `view.zoomFit`.
+   The window does not follow what you build by itself; without this it can look empty.
+8. Save the file in FigCraft when the task says where; otherwise leave it open and unsaved.
 
 ## What goes into git
 

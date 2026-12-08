@@ -283,6 +283,10 @@ def main():
         total += row["cost_usd"]
         summary.append("- milestone close: %s ($%s)" % (row["result"], row["cost_usd"]))
 
+    fig = wt / ".agentic" / "scripts" / "figcraft.py"
+    if fig.exists():  # close the FigCraft connection (and its console window on the PC), if one is open
+        subprocess.run([str(fig), "stop"], cwd=wt, capture_output=True, env=env)
+
     if summary:
         branch = "agent/" + slug
         text = "%s, branch `%s`\n%s\n- total: $%.2f\n- left in this milestone: %d open, %d blocked\n" % (
