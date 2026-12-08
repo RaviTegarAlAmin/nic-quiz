@@ -13,7 +13,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
   resumed), parallel parts, usage log per agent, no co-author line in commits.
 
 ## Next
-- T008 runs first, alone (it proves install, build and tests work in a worktree); then the rest of m2.
+- T010 (gallery harness and student layout) is next, then T011 to T013.
 - When m2 closes: the planner assesses the branch before the owner merges.
 - After each m2 task: look at `orch_peak_ctx` and `agents` in `docs/USAGE.csv`; they are the
   numbers the context guard is tuned from.
@@ -27,11 +27,14 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - Read the m3 task list before m2 is merged.
 - Other clones of this repo must be re-cloned or reset: history was rewritten on 2026-12-08.
 - Allow or keep refusing the `impeccable` design skill launcher in unattended runs.
+- T009 added the npm dependency `@fontsource-variable/instrument-sans` (project rule: dependencies need approval). Confirm it, or tell me to host the woff2 files by hand.
+- Scans were denied in T009: run `.agentic/scripts/secret-scan.sh` and `npm audit --omit=dev` yourself.
+- `resources/views/welcome.blade.php:10-11` still loads Figtree from fonts.bunny.net (old page, left alone).
 
 ## Not verified yet
 - `composer install` and Laravel tests with the static PHP 8.4 build (T008 finds out). If the
   migrations do not run on SQLite, page render tests in m3 need another plan.
-- Whether the Instrument Sans package ships the width axis the mockup uses (T009).
+- New Tailwind utilities (`bg-ink`, `rounded-ui`, `shadow-offset`, `font-ui`) are only generated once a view uses them; T010 shows it.
 - A real run with parallel parts and an engineer handoff (first seen in T011).
 
 ## Last unattended run
