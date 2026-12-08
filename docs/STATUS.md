@@ -19,6 +19,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08
 - Later, before the first code milestone: finish the kickoff (tests, check commands, whether agents may run tests and builds in worktrees).
 
 ## Last unattended run
-2026-12-08 11:45, branch `agent/m1-mockup-options`
-- T001 chore: done (0 fix rounds)
-- left in this milestone: 3 open
+2026-12-08 11:56, branch `agent/m1-mockup-options`
+- T001 chore: done (0.4 min, $2.0892)
+- total: $2.09
+- left in this milestone: 3 open, 0 blocked
