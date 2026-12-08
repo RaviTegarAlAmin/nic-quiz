@@ -54,6 +54,30 @@ hierarchy and tone, not only in colour:
   exams as a compact list. Mode C: warm paper background, sage as the accent, terracotta only
   for warnings.
 
+## Component sheet per option (added by the owner, 2026-12-08)
+The owner wants to compare the options element by element. So each option page has **two**
+frames side by side: the dashboard frame above, and to its right a frame
+`Components - <option name>` (1440 wide) showing this option's own version of:
+
+1. **Navigation bar**, complete: A the left sidebar, B the top bar, C the icon rail. With the
+   real menu of the student role, the active state, and the profile / logout area.
+2. **Data table**: title, search input, a filter or action button, header row, at least five
+   rows of believable data with a status tag column and a row action, and pagination. Take the
+   columns from a real table in the app (`resources/views/livewire/data-table.blade.php`,
+   `resources/views/livewire/admin/student/index-student-data-table.blade.php`, or the grades
+   tables under `resources/views/livewire/grade/`).
+3. **Dashboard cards**: a stat card, an exam card with its action (title, course, time, status,
+   "Mulai" button), and a score card (latest scores or average per course).
+4. **Buttons, tags and a form input** as this option styles them.
+
+Label each group. Where an option needs an element the Foundations lack (table, top bar, rail,
+exam card, bars), build it as a component on the option's own page, named with the option's
+letter (`A/Table row`, `B/Top bar`), and use instances of it in the dashboard frame. The same
+elements must be recognisable across the three sheets, so the owner can compare like with like.
+
+Screenshots per option: `docs/mockups/<name>.png` (dashboard) and
+`docs/mockups/<name>-components.png` (component sheet).
+
 ## Out of scope
 Other screens, mobile, dark mode, prototyping links, any change to application code.
 
