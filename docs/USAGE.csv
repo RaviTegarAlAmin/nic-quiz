@@ -1,2 +1,3 @@
 date,milestone,task,type,size,result,fix_rounds,minutes,turns,cost_usd,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,models
 2026-12-08 11:45,m1-mockup-options,T001,chore,hard,blocked,0,1.1,11,0.6431,18,3594,370585,33233,claude-opus-5-5=$0.4371 claude-sonnet-5-5=$0.2060
+2026-12-08 11:56,m1-mockup-options,T001,chore,hard,done,0,0.4,12,2.0892,18,3711,381115,6952,claude-opus-5-5=$1.8202 claude-sonnet-5-5=$0.2689
