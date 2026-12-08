@@ -3,7 +3,7 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session held in agentic-coding-master)
 
 ## Now
-- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). Next T027, then T028.
+- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). T027 done (docs/product/ARD.md, nine records ARD-1 to ARD-9, all proposed; two review rounds; detail moved out for the TRD). Next T028.
 - Design direction chosen: **B2 Tinta** (`docs/mockups/option-b2-tinta.html`).
 - m1-mockup-options is squash-merged into local `main`. `main` is ahead of origin and not pushed.
 - `m2-ui-foundation` is **approved** and running unattended; `m3-student-pages` is proposed:
