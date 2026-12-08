@@ -7,17 +7,21 @@ The queue. Format and rules: `.agentic/core/workflow.md` section 3.
 States: `[ ]` todo, `[~]` doing, `[x]` done, `[!]` blocked. Only the owner sets a milestone to
 `status: approved`. Nothing under "Proposed" is ever run.
 
-## Milestone: m1-mockup-options | status: done
+## Milestone: m1-mockup-options | status: approved
 Spec: `docs/specs/m1-mockup-options.md`
 
 - [x] T001 | chore | hard | mockup: Foundations page in FigCraft (review settings, Theme and Scale variables, six components) | done when: page Foundations exists, design.audit on it has no high finding, docs/mockups/foundations.png and docs/mockups/README.md are committed
 - [x] T002 | feat | hard | mockup: Option A - Tenang, single-page HTML (dashboard + component sheet) | done when: docs/mockups/option-a-tenang.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry | after: T001
 - [x] T003 | feat | hard | mockup: Option B - Arena, single-page HTML (dashboard + component sheet) | done when: docs/mockups/option-b-arena.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry | after: T001
 - [x] T004 | feat | hard | mockup: Option C - Rapor, single-page HTML (dashboard + component sheet) | done when: docs/mockups/option-c-rapor.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry | after: T001
+- [ ] T005 | feat | hard | mockup: round 2, Option B1 - Kertas, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b1-kertas.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
+- [ ] T006 | feat | hard | mockup: round 2, Option B2 - Tinta, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b2-tinta.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
+- [ ] T007 | feat | hard | mockup: round 2, Option B3 - Lembut, single-page HTML (student dashboard, exam page, admin Data Siswa, components) | done when: docs/mockups/option-b3-lembut.html and .png are committed, html-shot at 1440 reports no overflow or load warning, README has its entry
 
 ## Proposed
 
 ### After m1-mockup-options (proposed 2026-12-08)
+Owner picked Arena on 2026-12-08: P1 to P5 concern options A and C and are dropped unless he returns to them.
 Recommended order: P1, P2, P3, P4, P5, P6, P7, P8
 - P1 | fix | boilerplate | Option C: Escape closes the account menu only when it is open | why: option-c-rapor.html:747 steals focus from the search box; B does it right at option-b-arena.html:780
 - P2 | fix | boilerplate | Option C: exam card "Mulai" matches its state | why: option-c-rapor.html:614-621 shows "Belum mulai" with an enabled primary button

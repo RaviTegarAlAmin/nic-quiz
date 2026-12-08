@@ -61,3 +61,68 @@ Other screens, dark mode, any change to application code, publishing the mockups
 `html-shot docs/mockups/<name>.html docs/mockups/<name>.png 1440` with no overflow or load
 warnings, the PNG opened and looked at, and a second render at 390 wide checked (not committed).
 These files in `docs/mockups/` are explicitly requested by the owner.
+
+---
+
+# Round 2: options based on Arena (owner's pick, 2026-12-08)
+
+The owner chose **Option B - Arena** as the base and gave two reference screenshots of a quiz
+site he likes. He also said: **tone the colour down, because the same look must serve the admin
+application**, not only students. Round 2 makes three new single-page options in that family.
+
+## References (look at them first)
+`.agentic/tmp/reference/ref-1-quiz-list.png` and `ref-2-exam-attempt.png` (local files, not in
+git; open them with the Read tool). Take the *system*, never the brand, logo, copy or exact
+layout:
+
+- cream paper background with a faint dot grid; pure black lines; square corners;
+- hard offset shadows with no blur; flat fills, no gradients;
+- small uppercase monospace labels; heavy grotesk headings; big numerals;
+- one highlight colour (lime) used sparingly for "selected / answered / key number", and one
+  action colour (blue) for the primary button; everything else is black, white and paper;
+- the exam screen: a timer block, a numbered question grid with answered / unanswered / current
+  states and a legend, the question with large option rows, "Hapus pilihan / Kembali / Lanjut",
+  and a "Selesai & Kirim" action.
+
+Also read `docs/mockups/option-b-arena.html`: keep what made Arena work (the next exam as the
+hero, big numerals, clear status, fast to scan) and drop the candy palette.
+
+## Rules for all three
+- Neutral base, **at most one accent plus one action colour**. Status colours (success,
+  warning, danger) only on status tags, scores and alerts, never as decoration.
+- It has to hold up on dense admin screens: tables, filters, forms, bulk actions.
+- Same content rules as round 1: real Indonesian labels from the app, believable school data.
+
+## The page (one HTML file per option, four sections, with jump links at the top)
+1. **Dashboard Siswa**: Arena's dashboard in this option's look (hero for the next exam,
+   statistics, active exams, averages per subject, latest scores).
+2. **Halaman ujian** (taking an exam): timer, question navigation grid with states and legend,
+   one multiple-choice question with an option selected, one essay question state, the
+   navigation buttons and the submit action, the autosave status. From
+   `resources/views/livewire/student/exam-attempt*.blade.php` and
+   `resources/views/livewire/student/exam-attempt-component/*.blade.php`.
+3. **Admin: Data Siswa**: the admin navigation, a short statistics row, the student table with
+   search, class filter, import and export buttons, row selection with a bulk action bar,
+   status tags, row actions and pagination, and the "Tambah siswa" form (as an open panel or
+   modal) with a validation error shown. From `resources/views/livewire/admin/student/*.blade.php`,
+   `resources/views/sidebar/admin.blade.php` and `resources/views/livewire/admin/dashboard/main.blade.php`.
+4. **Komponen**: a compact sheet: buttons (primary, secondary, danger, disabled), tags, input
+   states, a card, a table row, the empty state.
+
+## The three options: same family, three positions on "how much Arena is left"
+- **B1 - Kertas** (`option-b1-kertas`). *Closest to the references.* Keywords: cream paper,
+  dot grid, pure black 2 to 3 px lines, square corners, hard black shadow, lime highlight,
+  blue action, monospace uppercase labels, heavy grotesk. Raw, confident, a little retro.
+- **B2 - Tinta** (`option-b2-tinta`). *The sober one, admin first.* Keywords: off-white and
+  cool grey, ink-navy lines of 1.5 to 2 px, small 6 px radius, short 3 px offset shadow, the
+  app's indigo as the only accent and action colour, selection shown as a tint, tighter
+  density, tabular numerals. Brutalist structure with the volume turned down.
+- **B3 - Lembut** (`option-b3-lembut`). *Keeps most of Arena's character.* Keywords: chunky
+  rounded shapes (14 to 16 px radius), Arena's display numerals, navy outlines and hard navy
+  shadow, soft blue-grey background, warm yellow as the single accent, colour blocks only in
+  the student hero, calm white surfaces in the admin section. Friendly without being a toy.
+
+## Deliverable and verification (each task)
+`docs/mockups/<name>.html` and `docs/mockups/<name>.png` (html-shot at 1440, no overflow or load
+warning, the PNG opened and looked at; a 390-wide render checked) and an entry in
+`docs/mockups/README.md`. Options A and C of round 1 stay as they are; do not edit them.
