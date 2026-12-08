@@ -78,6 +78,49 @@ choose their own palette and type.
   tabs on "Ujian aktif" switch lists; in "Nilai saya" the search box and the "Filter status" chips
   filter the rows; Tab shows focus rings.
 
+## Round 2: options based on Arena
+
+The owner picked B - Arena and asked for less colour, so the same look can also serve the admin
+app. Each round-2 file has four sections with jump links at the top: Dashboard Siswa, Halaman
+ujian, Admin: Data Siswa, Komponen. Spec: "Round 2" in `docs/specs/m1-mockup-options.md`.
+
+### B1 - Kertas (`option-b1-kertas.html`, screenshot `option-b1-kertas.png`)
+
+- **What:** the student dashboard under a top navigation bar; the exam page (timer, 28-question
+  grid with answered / unanswered / current / flagged and a legend, a multiple-choice question
+  with B selected, an essay question while it saves, Hapus pilihan / Kembali / Lanjut, Selesai &
+  Kirim, autosave status); the admin "Data Siswa" screen (sidebar, statistics row, student table
+  for XI IPA 2 with search, class filter, Impor Excel / Ekspor, three rows selected with the bulk
+  action bar, status tags, row actions, pagination, and the "Tambah Siswa" panel open with an NIS
+  error); and a compact component sheet.
+- **Idea:** the option closest to the references: a printed worksheet. Cream paper with a dot
+  grid, pure black 2-3 px lines, square corners and a hard black shadow without blur. Arena's
+  structure stays (the open exam as the hero, big numerals, clear status) but the candy blocks
+  are gone: everything is black, white and paper, with lime only where something is selected,
+  answered or the key number, and blue only on the action you are meant to take.
+- **How it differs:** of the three round-2 options, the most raw and most retro. Labels are
+  small uppercase monospace; headings are heavy, slightly expanded grotesk; the countdown and the
+  exam timer are lime digits on a black block. Subject averages are black bars with a dashed KKM
+  75 line, hatched when below KKM (no colour needed). In the admin screen the same lines and
+  shadows carry a dense table; selected rows get a pale lime tint, and the bulk action bar is a
+  black strip.
+- **Fonts:** Archivo (headings at 900 weight and partly expanded width, UI text, big numerals)
+  and JetBrains Mono (labels, codes, NIS, timers), one Google Fonts stylesheet; fallbacks
+  Helvetica Neue / Arial and ui-monospace / Menlo / Consolas.
+- **Palette:** paper `#F1EDE2` with dots `#C9C1AA`, sheet `#FFFFFF`, panel heads `#E9E4D6`, ink
+  `#000000`, muted text `#4A4740`; highlight lime `#D6F04A` (pale `#F1FAC4` for selected rows);
+  action blue `#2433D6` (pressed `#1A26A6`). Status only, as text on a light tint: green `#17663A`
+  ("Lulus", "Aktif", "Tersimpan"), amber `#7A4E00` ("Remedial", "Belum login", "Ditunda", "Menyimpan",
+  scores 60 to 74), red `#9B2414` ("Tidak lulus", errors, Hapus, scores below 60), grey `#5C5A53`
+  ("Menunggu", "Nonaktif").
+- **Open:** open `docs/mockups/option-b1-kertas.html` in a browser (works offline, then with
+  fallback fonts). The countdowns tick. The profile button opens its menu, and the "Ujian aktif"
+  tabs filter the list. On the exam page, clicking an option, Hapus pilihan, Tandai soal or a
+  question number updates the grid, the legend and the autosave badge, and typing in the essay
+  shows "Menyimpan..." then "Tersimpan". In the admin table, row checkboxes and "select all" drive
+  the bulk bar, the search box filters rows, and Tambah Siswa / the close button open and close
+  the panel. Tab shows focus rings.
+
 ## FigCraft foundations (reference only)
 
 ## Where
