@@ -296,6 +296,12 @@ def main():
             result = "done"
         elif after["st"] == "!":
             result = "blocked"
+            if sh(["git", "status", "--porcelain"], wt):
+                # blocked with work left uncommitted: keep it on the side branch, not on the milestone branch
+                sh(["git", "add", "-A"], wt)
+                sh(["git", "commit", "-q", "-m", "wip(%s): attempt left uncommitted by a blocked task" % t["id"]], wt)
+                sh(["git", "branch", "-f", "agent/%s--%s-attempt" % (slug, t["id"])], wt)
+                sh(["git", "reset", "-q", "--hard", "HEAD~1"], wt)
         else:
             # The session ended without closing the task. Keep its work on a side branch, put the
             # milestone branch back where it was, and block the task so the run can go on cleanly.
