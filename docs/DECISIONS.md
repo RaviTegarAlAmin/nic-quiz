@@ -2,6 +2,8 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | T030 closed by the planner: two runs failed for toolkit reasons (session ended while the engineer worked; 60 minute limit during a 25 minute seeding); the engineer's files were taken from the attempt branch and the planner ran the checks (login page, Vite assets, login as student, teacher and admin, Redis sessions, tests in the container, clean git status) | the work was complete; a third run would have hit the same limit
+2026-12-09 | ClassroomSeeder and ClassroomFactory set grade and capacity | the seeder failed on MySQL without them
 2026-12-09 | Order: the B2 mockup is implemented on every page (student, then teacher, then admin: m3, m5, m6) before any back-end milestone (s1, e1, g1, r1); this overrides the order recommended in docs/product/TRD.md section 3 | owner. Known cost: the critical access findings (auth A-11, A-12, A-14 to A-17, P16) stay open meanwhile; acceptable because the app is not in service
 2026-12-09 | Docker is installed on the development server; the app runs there in containers (FrankenPHP, MySQL 8, Redis) for the owner to look at; its ports are open on that server | owner: the app is not in service, treat the server as dev; overrides the toolkit rule that nothing listens on a port
 2026-12-09 | Unattended agents may use Boost's read-only tools (docs search, app info, routes, artisan list) and `docker`/`curl`; lint is Pint on the diff plus view:cache | owner approved; the Laravel conventions were not enforced before

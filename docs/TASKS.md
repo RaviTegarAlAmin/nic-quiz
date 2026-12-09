@@ -30,7 +30,7 @@ Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.ht
 - [x] T022 | fix | hard | Review fixes before merge (P12, P13, P14, P15, P17): countdown runs from the server's remaining seconds; confirm dialog cannot be closed while its action is pending; submit-state uses $slot->hasActualContent(); input, textarea and select focus indicator at least 3:1; dropdown is not clipped inside a card or a table | done when: each fix has a test or a gallery state that shows it, the contrast ratio of the new focus indicator is in the report, npm run build, php artisan view:cache, php artisan test and `vendor/bin/pint --test --diff=main` pass, html-shot at 1440 and 390 has no warning | after: T013
 - [x] T023 | chore | hard | Tests for the T012 components (P19): question grid answered rule (essay with text counts) and #soal-N links, pagination folding, confirm aria and pending state, modal and side-panel markup, toast-legacy, exam option, timer, autosave badge, submit states | done when: every component under components/ui/exam and every T012 overlay and structure component is rendered by at least one test, spec statement 6 is covered by a test, php artisan test and `vendor/bin/pint --test --diff=main` pass | after: T022
 
-## Milestone: d1-product-docs | status: approved
+## Milestone: d1-product-docs | status: done (on branch agent/d1-product-docs, not merged; T029 added there)
 Spec: `docs/specs/d1-product-docs.md`. Documents only, no application code.
 
 - [ ] T024 | docs | hard | Audit of the repo as it is (parallel parts A, B, C in the spec, then frontend.md): docs/product/audit/auth.md, data.md, backend.md, frontend.md | done when: the four files exist, every finding has file:line and a severity, auth.md has the table of every route and Livewire action with its guard, the reviewer's sample of twenty findings per file holds
@@ -39,10 +39,10 @@ Spec: `docs/specs/d1-product-docs.md`. Documents only, no application code.
 - [ ] T027 | docs | hard | ARD: docs/product/ARD.md - one record per decision listed in the spec, each with options, recommendation and consequences | done when: all nine decisions have a record with status proposed, each cites the audit findings it answers | after: T025, T026
 - [ ] T028 | docs | hard | TRD and roadmap: docs/product/TRD.md, docs/product/README.md, roadmap milestones added to docs/GOALS.md as planned | done when: every requirement names its source and its check, the roadmap places m3, auth with P16, the role and schema change, the scoring queue and m4 to m6, no document contradicts another | after: T027
 
-## Milestone: c1-dev-container | status: approved
+## Milestone: c1-dev-container | status: done
 Spec: `docs/specs/c1-dev-container.md`.
 
-- [ ] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run
+- [x] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run | closed by the planner 2026-12-09, see DECISIONS
 
 ## Milestone: m3-student-pages | status: proposed
 Spec: `docs/specs/m3-student-pages.md`. Starts after m2 is merged. Parts are written into the spec when m2 lands.
