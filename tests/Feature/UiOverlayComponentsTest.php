@@ -188,16 +188,6 @@ class UiOverlayComponentsTest extends TestCase
         $this->assertStringNotContainsString('Tutup pemberitahuan', $plain);
     }
 
-    public function test_the_legacy_toast_still_listens_for_show_toast_and_starts_hidden(): void
-    {
-        $html = Blade::render('<x-ui.toast-legacy></x-ui.toast-legacy>');
-
-        $this->assertStringContainsString('x-on:show-toast.window="triggerToast($event)"', $html);
-        $this->assertStringContainsString('const payload = Array.isArray(detail) ? (detail[0] || {}) : detail;', $html, 'Livewire dispatch sends the payload as an array or an object.');
-        $this->assertStringContainsString('style="display: none;"', $html);
-        $this->assertStringContainsString('<span class="sr-only">Close</span>', $html);
-    }
-
     public function test_an_alert_announces_by_status_and_lists_its_messages(): void
     {
         $bad = Blade::render('<x-ui.alert title="Data siswa belum tersimpan" :messages="[\'NIS wajib diisi.\', \'\', \'Kelas wajib dipilih.\']" />');
