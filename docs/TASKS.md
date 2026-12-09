@@ -44,7 +44,7 @@ Spec: `docs/specs/c1-dev-container.md`.
 
 - [x] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run | closed by the planner 2026-12-09, see DECISIONS
 
-## Milestone: m3-student-pages | status: approved
+## Milestone: m3-student-pages | status: done
 Spec: `docs/specs/m3-student-pages.md` (rewritten 2026-12-09: the live exam page is the controller page with Alpine.js; UI and UX defects are fixed with each page). Front end only.
 Since 2026-12-09 it covers every role: T032 to T041 put the mockup on the teacher and admin pages (they were m5 and m6). The slug is unchanged.
 
@@ -109,3 +109,19 @@ Recommended order: P21, P22, P23, P24, P25 (then P16, P18, P20 above)
 - P24 | chore | boilerplate | npm audit fix for lodash-es (high); decision line for katex and quill (fixes are breaking) | why: security review, package-lock.json, not from m2
 - P25 | fix | boilerplate | gate.py: strip only -m/-F message text, still check git add arguments | why: security review, .agentic/scripts/gate.py:53-63,101 lets `git add -f .env` pass (toolkit, low)
 
+
+### After m3-student-pages (proposed 2026-12-10)
+Reviews: code review verdict fix (12 findings), security review pass (secret scan clean, no new routes or raw output).
+Recommended order: P26, P27, P28, P29, P30, P31, P32, P33, P34, P35, then P36 (s1) and P37 (m4)
+- P26 | fix | boilerplate | Admin teacher table: step back a page when the last row of the last page is deleted | why: review 1, IndexTeacherDataTable.php:38, index-teacher-data-table.blade.php:11,59; copy IndexStudentDataTable::currentPageOfStudents
+- P27 | fix | boilerplate | Admin student table: resetPage() in mount() so another class opens on page 1 | why: review 2, IndexStudentDataTable.php:25
+- P28 | fix | boilerplate | File drop zone clears its chosen file after a successful import | why: review 4, ui/file-drop.blade.php:82,88
+- P29 | fix | boilerplate | Exam timer start and end times in one display timezone, or hidden until the owner sets APP_TIMEZONE | why: review 3, exam-attempt/main.blade.php:155 (UTC shows 01.00 for 08.00 WIB)
+- P30 | fix | boilerplate | Remove the NIS line on teacher participant rows, or the owner accepts it (rule 10) | why: review 5, teacher-grade-index.blade.php:161-163
+- P31 | fix | boilerplate | Edit-exam delete confirm uses the list page's wording (assignments, attempts, grades go too) | why: review 6, livewire/exam/edit-exam.blade.php:34
+- P32 | fix | boilerplate | Result page uses AnswerText::hasContent | why: review 7, student-result.blade.php:43 (F-9 one rule)
+- P33 | chore | boilerplate | Restore _ide_helper_models.php from 3c4a0fd; git rm the scratch files in storage/framework and ignore them; untrack the .pyc | why: review 8, 9 and security finding 1
+- P34 | fix | boilerplate | aria-controls on the correction collapse button names both blocks; side-panel docblock says 340px | why: review 10 and 12, correction.blade.php:181, side-panel.blade.php:20
+- P35 | enhance | hard | Row actions in tables at 390 (owner decision in STATUS) and one page-subtitle position | why: T041 open points; goal "consistent look"
+- P36 | fix | hard | s1 back end: owner and admin checks (STATUS "Needs me": A-11, A-12, A-14 to A-17, DataTable actions, P16) | why: the back end is the next unfinished goal after m3; the app must not go into service before it
+- P37 | chore | hard | m4-frontend-structure: the items listed under T040 in STATUS (dead JS, show-toast name, routes with no page, view regrouping) | why: GOALS.md m4 is the next planned row
