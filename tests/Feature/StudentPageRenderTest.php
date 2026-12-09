@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Answer;
 use App\Models\Classroom;
 use App\Models\Course;
@@ -33,9 +34,10 @@ class StudentPageRenderTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Where the rendered pages are written for html-shot (ignored by git).
+     * Where the rendered pages are written for html-shot (ignored by git). The pages before m3
+     * were written to app/ui/pages/before by T014; their screenshots stay in docs/ui/pages/before.
      */
-    public const OUTPUT_PATH = 'app/ui/pages/before';
+    public const OUTPUT_PATH = 'app/ui/pages';
 
     private bool $writesHtml = false;
 
@@ -74,7 +76,12 @@ class StudentPageRenderTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
+        $this->assertGuestLayout($response);
         $response->assertSee('name="username"', false);
+        $response->assertSee('name="password"', false);
+        $response->assertSee('NIS atau NIP');
+        $response->assertSee('action="'.route('login.store').'"', false);
+        $response->assertSee('href="'.route('login.admin').'"', false);
         $this->writePage('login', $response);
     }
 
@@ -83,8 +90,26 @@ class StudentPageRenderTest extends TestCase
         $response = $this->get(route('login.admin'));
 
         $response->assertOk();
+        $this->assertGuestLayout($response);
         $response->assertSee('name="username"', false);
+        $response->assertSee('Email admin');
+        $response->assertSee('action="'.route('login.admin.store').'"', false);
+        $response->assertSee('href="'.route('login').'"', false);
         $this->writePage('login-admin', $response);
+    }
+
+    public function test_a_failed_login_shows_the_error_at_the_field(): void
+    {
+        $this->from(route('login'))
+            ->post(route('login.store'), ['username' => '2324081', 'password' => 'salah'])
+            ->assertRedirect(route('login'));
+
+        $response = $this->get(route('login'));
+
+        $response->assertOk();
+        $response->assertSee('Username atau password salah');
+        $response->assertSee('aria-invalid="true"', false);
+        $this->writePage('login-error', $response);
     }
 
     public function test_the_student_dashboard_renders_its_five_parts(): void
@@ -151,13 +176,130 @@ class StudentPageRenderTest extends TestCase
         $this->writePage('student-classroom', $response);
     }
 
-    public function test_the_profile_page_renders_for_a_student(): void
+    public function test_the_profile_page_renders_for_a_student_in_the_student_layout(): void
     {
+        $this->user->update(['password' => bcrypt('rahasia-rina')]);
+
         $response = $this->actingAs($this->user)->get(route('user.profile'));
 
         $response->assertOk();
+        $response->assertSee('<html lang="id">', false);
+        $response->assertSee('aria-label="Menu siswa"', false);
         $response->assertSee('Rina Aulia Putri');
+        $response->assertSee('2324081');
+        $response->assertSee('Kelas 8.2');
+        $response->assertSee('action="'.route('user.password.change').'"', false);
+        $response->assertSee('name="oldpassword"', false);
+        $response->assertSee('name="newpassword_confirmation"', false);
+        $response->assertDontSee('cdn.jsdelivr.net');
         $this->writePage('student-profile', $response);
+    }
+
+    public function test_a_student_with_the_default_password_is_asked_for_a_new_one_only(): void
+    {
+        $this->user->update(['password' => bcrypt('password')]);
+
+        $response = $this->actingAs($this->user)->get(route('user.profile'));
+
+        $response->assertOk();
+        $response->assertSee('Buat kata sandi baru');
+        $response->assertDontSee('name="oldpassword"', false);
+    }
+
+    public function test_a_password_change_error_shows_as_a_toast_that_stays(): void
+    {
+        $response = $this->actingAs($this->user)
+            ->withSession(['error' => 'The newpassword field confirmation does not match.'])
+            ->get(route('user.profile'));
+
+        $response->assertOk();
+        $response->assertSee('The newpassword field confirmation does not match.');
+        $response->assertSee("persistent: type === 'bad' || type === 'warn'", false);
+        $this->writePage('student-profile-error', $response);
+    }
+
+    public function test_a_teacher_still_opens_the_profile_page(): void
+    {
+        $teacher = Teacher::factory()->create(['name' => 'Budi Hartono, S.Pd.', 'nip' => '198601012010011001']);
+
+        $response = $this->actingAs($teacher->user)->get(route('user.profile'));
+
+        $response->assertOk();
+        $response->assertSee('Budi Hartono, S.Pd.');
+        $response->assertSee('NIP: 198601012010011001');
+        $response->assertSee('action="'.route('user.password.change').'"', false);
+        $response->assertDontSee('aria-label="Menu siswa"', false);
+    }
+
+    public function test_an_admin_still_opens_the_profile_page(): void
+    {
+        $adminUser = User::factory()->create(['email' => 'admin@example.test']);
+        Admin::factory()->create(['name' => 'Admin Tata Usaha', 'user_id' => $adminUser->id]);
+
+        $response = $this->actingAs($adminUser)->get(route('user.profile'));
+
+        $response->assertOk();
+        $response->assertSee('Admin Tata Usaha');
+        $response->assertSee('action="'.route('user.password.change').'"', false);
+        $response->assertDontSee('aria-label="Menu siswa"', false);
+    }
+
+    /**
+     * F-14, F-15, P21 on the student layout: Indonesian page, a skip link that shows on focus and
+     * leads to the main content, and profile menu items with a real focus outline.
+     */
+    public function test_the_student_layout_has_the_skip_link_and_focus_outlines_on_the_profile_menu(): void
+    {
+        $html = $this->actingAs($this->user)->get(route('user.profile'))->getContent();
+
+        $this->assertStringContainsString('<html lang="id">', $html);
+        $this->assertMatchesRegularExpression('#<a href="\#konten"\s+class="sr-only focus:not-sr-only focus:fixed[^"]*">\s*Lewati ke konten utama#', $html);
+        $this->assertStringContainsString('<main id="konten" tabindex="-1"', $html);
+
+        preg_match('#<div id="menu-profil".*?</form>#s', $html, $profileMenu);
+        $this->assertNotEmpty($profileMenu);
+        $this->assertSame(2, substr_count($profileMenu[0], 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo'));
+        $this->assertStringNotContainsString('outline-none', $profileMenu[0]);
+    }
+
+    /**
+     * P22: bad and warn toasts have no timer; ok and info pause on hover and on focus.
+     */
+    public function test_toasts_that_report_a_problem_stay_and_the_others_pause_on_hover_and_focus(): void
+    {
+        $html = $this->actingAs($this->user)->withSession(['success' => 'Password berhasil diperbarui!'])
+            ->get(route('user.profile'))->getContent();
+
+        $this->assertSame(1, substr_count($html, 'aria-live="polite"'));
+        $this->assertStringContainsString('Password berhasil diperbarui!', $html);
+        $this->assertStringContainsString("persistent: type === 'bad' || type === 'warn'", $html);
+        $this->assertStringContainsString('if (! toast || toast.persistent || toast.timer !== null || toast.hovered || toast.focused) return;', $html);
+        foreach (['x-on:mouseenter="toast.hovered = true; pause(toast.id)"', 'x-on:mouseleave="toast.hovered = false; resume(toast.id)"', 'x-on:focusin="toast.focused = true; pause(toast.id)"'] as $handler) {
+            $this->assertStringContainsString($handler, $html);
+        }
+    }
+
+    /**
+     * app.css made [x-cloak] do nothing; it must hide until Alpine starts.
+     */
+    public function test_x_cloak_hides_content_until_alpine_starts(): void
+    {
+        $this->assertMatchesRegularExpression('#\[x-cloak\]\s*\{\s*display:\s*none !important;\s*\}#', File::get(resource_path('css/app.css')));
+    }
+
+    /**
+     * welcome.blade.php loaded Figtree from fonts.bunny.net and no route rendered it.
+     */
+    public function test_the_unused_welcome_page_is_gone_and_no_login_page_loads_a_cdn(): void
+    {
+        $this->assertFalse(view()->exists('welcome'));
+
+        foreach (['login', 'login.admin'] as $routeName) {
+            $html = $this->get(route($routeName))->getContent();
+            foreach (['fonts.bunny.net', 'cdn.jsdelivr.net', 'unpkg.com'] as $host) {
+                $this->assertStringNotContainsString($host, $html, $routeName);
+            }
+        }
     }
 
     /**
@@ -254,6 +396,20 @@ class StudentPageRenderTest extends TestCase
         Question::factory()->essay()->for($exam)->create(['teacher_id' => $teaching->teacher_id]);
 
         return $assignmentFactory->published()->for($exam)->for($teaching)->create(['duration' => 90]);
+    }
+
+    /**
+     * The guest layout of the login pages: Indonesian, a skip link to the main content, the
+     * stylesheet from Vite and no script.
+     */
+    private function assertGuestLayout(TestResponse $response): void
+    {
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('<html lang="id">', $html);
+        $this->assertMatchesRegularExpression('#<a href="\#konten"\s+class="sr-only focus:not-sr-only[^"]*">\s*Lewati ke konten utama#', $html);
+        $this->assertStringContainsString('<main id="konten" tabindex="-1"', $html);
+        $this->assertStringNotContainsString('<script', $html);
     }
 
     /**

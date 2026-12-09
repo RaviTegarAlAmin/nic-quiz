@@ -25,21 +25,29 @@ class UiOverlayComponentsTest extends TestCase
 
         $this->assertStringContainsString(
             e('closeLocked = true; '
-                ."let off = window.Livewire?.hook('commit', ({ fail }) => fail(() => { closeLocked = false; off?.() })); "
-                .'Promise.resolve().then(() => $wire.kirim()).finally(() => { closeLocked = false; off?.() }).then(() => close())'),
+                .'let button = $el; '
+                .'let unlock = () => { closeLocked = false; off?.(); $nextTick(() => button.focus()) }; '
+                ."let off = window.Livewire?.hook('commit', ({ fail }) => fail(unlock)); "
+                .'Promise.resolve().then(() => $wire.kirim()).then(() => { closeLocked = false; off?.(); close() }, unlock)'),
             $html,
         );
         $this->assertStringNotContainsString('x-data="{ closeLocked', $html, 'A footer scope of its own would hide closeLocked from the modal close().');
         $this->assertSame(1, preg_match_all('#close\(\) \{ if \(this\.closeLocked\) return;#', $html));
     }
 
+    /**
+     * P23: a failed request or a rejected promise unlocks the dialog, puts focus back on the
+     * confirm button and is caught (no unhandled rejection).
+     */
     public function test_a_failed_or_throwing_confirm_action_unlocks_the_dialog_without_closing_it(): void
     {
         $html = Blade::render('<x-ui.confirm title="Hapus soal?" action="$wire.hapus(12)">Soal dihapus.</x-ui.confirm>');
 
-        $this->assertStringContainsString(e('fail(() => { closeLocked = false; off?.() })'), $html, 'A failed Livewire request never settles the $wire promise.');
+        $this->assertStringContainsString(e('fail(unlock)'), $html, 'A failed Livewire request never settles the $wire promise.');
+        $this->assertStringContainsString(e('$nextTick(() => button.focus())'), $html, 'Focus goes back to the confirm button once it is enabled again.');
         $this->assertStringContainsString(e('Promise.resolve().then(() => $wire.hapus(12))'), $html, 'A synchronous throw must land inside the chain.');
-        $this->assertStringContainsString(e('.finally(() => { closeLocked = false; off?.() }).then(() => close())'), $html, 'close() runs only after the action resolved.');
+        $this->assertStringContainsString(e('.then(() => { closeLocked = false; off?.(); close() }, unlock)'), $html, 'close() runs only after the action resolved; a rejection is handled by unlock.');
+        $this->assertStringNotContainsString('.finally(', $html, 'finally() passes the rejection on unhandled.');
     }
 
     public function test_a_loading_confirm_locks_the_dialog(): void

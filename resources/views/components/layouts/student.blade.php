@@ -8,8 +8,9 @@
     - active: dashboard | ujian | nilai | kelas; defaults to the current route.
     - studentName, classroomName: shown in the profile menu; default to the signed-in student.
 
-    Toasts: dispatch a window event, e.g. $dispatch('toast', { type: 'ok', message: 'Jawaban tersimpan.' })
-    (type: ok | warn | bad | info). Session flashes 'success' and 'error' show on load.
+    Toasts: components/ui/toast-region. Dispatch a window event, e.g.
+    $dispatch('toast', { type: 'ok', message: 'Jawaban tersimpan.' }) (type: ok | warn | bad | info).
+    bad and warn stay until closed. Session flashes 'success' and 'error' show on load.
 --}}
 @props([
     'title' => null,
@@ -45,7 +46,7 @@
     $flashToasts = collect([
         ['type' => 'ok', 'message' => session('success')],
         ['type' => 'bad', 'message' => session('error')],
-    ])->filter(fn (array $toast): bool => filled($toast['message']))->values();
+    ])->filter(fn (array $toast): bool => filled($toast['message']))->values()->all();
 
     $iconClass = 'size-[18px] shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]';
 @endphp
@@ -125,14 +126,14 @@
                             @endif
                         </div>
                         <a href="{{ route('user.profile') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 font-semibold no-underline hover:bg-head focus-visible:bg-tint focus-visible:outline-none">
+                            class="flex items-center gap-2.5 px-4 py-2.5 font-semibold no-underline hover:bg-head focus-visible:bg-tint focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo">
                             <svg class="{{ $iconClass }}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                             Profil saya
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="border-t-line-thin border-rule-soft">
                             @csrf
                             <button type="submit"
-                                class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-semibold text-bad hover:bg-bad-bg focus-visible:bg-bad-bg focus-visible:outline-none">
+                                class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-semibold text-bad hover:bg-bad-bg focus-visible:bg-bad-bg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo">
                                 <svg class="{{ $iconClass }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
                                 Keluar
                             </button>
@@ -175,46 +176,7 @@
         {{ $slot }}
     </main>
 
-    <div x-data="{
-            toasts: @js($flashToasts),
-            nextId: 0,
-            init() {
-                this.toasts = this.toasts.map((toast) => this.schedule(toast));
-            },
-            schedule(toast) {
-                const id = this.nextId++;
-                setTimeout(() => this.dismiss(id), 5000);
-                const type = ['ok', 'warn', 'bad'].includes(toast.type) ? toast.type : 'info';
-                return { id, type, message: toast.message };
-            },
-            dismiss(id) {
-                this.toasts = this.toasts.filter((toast) => toast.id !== id);
-            },
-        }" x-on:toast.window="toasts.push(schedule($event.detail))" role="status" aria-live="polite"
-        aria-label="Pemberitahuan"
-        class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
-        {{ $toasts ?? '' }}
-        <template x-for="toast in toasts" x-bind:key="toast.id">
-            {{-- Same markup as components/ui/toast, driven by toast.type: icon shape plus a hidden status word. --}}
-            <div x-transition.opacity
-                x-bind:class="{ 'before:bg-ok': toast.type === 'ok', 'before:bg-warn': toast.type === 'warn', 'before:bg-bad': toast.type === 'bad', 'before:bg-indigo': toast.type === 'info' }"
-                class="pointer-events-auto relative flex min-w-0 items-start gap-3 overflow-hidden rounded-ui border-line border-ink bg-sheet py-3 pl-5 pr-3 text-ink shadow-offset before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:content-['']">
-                <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full"
-                    x-bind:class="{ 'bg-ok-bg text-ok': toast.type === 'ok', 'bg-warn-bg text-warn': toast.type === 'warn', 'bg-bad-bg text-bad': toast.type === 'bad', 'bg-tint text-indigo-text': toast.type === 'info' }">
-                    <x-ui.icon name="circle-check" x-show="toast.type === 'ok'" />
-                    <x-ui.icon name="triangle-alert" x-show="toast.type === 'warn'" />
-                    <x-ui.icon name="circle-alert" x-show="toast.type === 'bad'" />
-                    <x-ui.icon name="info" x-show="toast.type === 'info'" />
-                </span>
-                <div class="grid min-w-0 flex-1 gap-0.5 pt-1">
-                    <p class="m-0 font-semibold leading-snug">
-                        <span class="sr-only" x-text="({ ok: 'Berhasil', warn: 'Perhatian', bad: 'Gagal', info: 'Info' })[toast.type] + ': '"></span><span x-text="toast.message"></span>
-                    </p>
-                </div>
-                <x-ui.icon-button icon="x" label="Tutup pemberitahuan" x-on:click="dismiss(toast.id)" />
-            </div>
-        </template>
-    </div>
+    <x-ui.toast-region :toasts="$flashToasts">{{ $toasts ?? '' }}</x-ui.toast-region>
 
     @livewireScripts
     {{ $scripts ?? '' }}
