@@ -1,186 +1,199 @@
-<div>
-    <x-header class=" mb-4 bg-secondary-400 text-white border-r-4 border-secondary-300 rounded-md">
-        Penilaian {{ $exam->title }}
-    </x-header>
+{{--
+    Grades of one exam (App\Livewire\Grade\Teacher\TeacherGradeIndex), B2 "Tinta" on
+    components/layouts/staff (set by grade/teacher/index.blade.php).
 
+    Data from the class: $exam (with questions) and $examAssignments of the exam (with
+    teaching.classroom, examTakers.student.classroom and examTakers.grade); after
+    changeCurrentAssignment(id): $currentAssignment. Actions kept as they were:
+    changeCurrentAssignment(id) and correction(id), which scores every attempt of the chosen class.
+    The only query of the view is the old one per row: the number of answered questions.
 
+    Rule 10: the route has no owner check and the old view showed every assignment, attempt and
+    score of the exam; this one shows the same, nothing more.
+--}}
+@php
+    $statusLabels = [
+        'not_started' => ['label' => 'Belum Mulai', 'tone' => 'none'],
+        'ongoing' => ['label' => 'Berjalan', 'tone' => 'ok'],
+        'on_hold' => ['label' => 'Ditunda', 'tone' => 'warn'],
+        'finished' => ['label' => 'Selesai', 'tone' => 'none'],
+    ];
+    $formatDay = fn ($date): string => $date ? \Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('j M Y') : '-';
+    $formatDateTime = fn ($date): array => $date
+        ? [\Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('D, j M Y'), \Illuminate\Support\Carbon::parse($date)->format('H.i')]
+        : ['-', ''];
+    $scoreOf = fn ($examTaker): ?float => is_numeric($examTaker->grade?->exam_score) ? (float) $examTaker->grade->exam_score : null;
 
-    <x-tag class=" md:w-32 text-center mb-4">
-        Daftar Kelas
-    </x-tag>
+    $examTitle = filled($exam->title) ? $exam->title : 'Ujian tanpa judul';
+    $questionCount = $exam->questions->count();
+    $currentAssignmentId = $currentAssignment?->id;
+    $examTakers = $currentAssignment ? $currentAssignment->examTakers : collect();
+    $gradedCount = $examTakers->filter(fn ($examTaker) => $scoreOf($examTaker) !== null)->count();
+    $currentClassName = $currentAssignment?->teaching?->classroom?->name ?? '-';
+@endphp
 
-    {{-- Assignment Card List --}}
-    <div class=" md:flex md:justify-between md:gap-3 gap-5 w-full mx-auto px-0">
-        <div
-            class=" grid grid-flow-col grid-rows-2 gap-3 overflow-x-auto md:w-2/3 w-full py-4 border  border-secondary-400 px-4 rounded-md border-b-4 border-r-8 bg-gray-100/80 ">
-            @foreach ($examAssignments as $assignment)
-                <x-card @class([
-                    ' w-64 cursor-pointer hover:shadow-xl border-2 border-l-4 border-gray-100 border-r-gray-200 hover:border-secondary-400 hover:rotate-1 transition-all ease-in-out',
-                    'border-r-secondary-400 border-secondary-400 shadow-md' =>
-                        $currentAssignment != null && $currentAssignment->id == $assignment->id,
-                ]) wire:key="assignment-{{ $assignment->id }}"
-                    wire:click="changeCurrentAssignment({{ $assignment->id }})">
-                    <div class=" flex justify-between mb-4">
-                        <x-class-status-tag class=" !text-secondary-400">
-                            {{ $assignment->teaching?->classroom?->name ?? 'Tidak ada kelas' }}
-                        </x-class-status-tag>
-                        <x-tag>
-                            {{ $assignment->duration }}
-                        </x-tag>
-                    </div>
-                    <p>
-                        {{ 'Mulai     : ' . date_format($assignment->start_at, 'd M Y') }}
-                    </p>
-                    <p>
-                        {{ 'Berakhir : ' . date_format($assignment->end_at, 'd M Y') }}
-                    </p>
-
-                </x-card>
-            @endforeach
+<div class="grid min-w-0 grid-cols-1 gap-[18px]">
+    <div class="grid min-w-0 gap-2">
+        <div>
+            <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left">Daftar ujian</x-ui.link-button>
         </div>
-
-        {{-- Assignment Info --}}
-        <x-card class=" md:w-1/3 w-full border border-b-4 border-secondary-400 border-r-8">
-            <h2 class=" font-bold text-secondary-400 mb-4">Info Penugasan</h2>
-            <hr class=" border border-secondary-300 w-full mx-auto">
-            @if ($currentAssignment != null)
-                <div class=" font-semibold" wire:loading.remove>
-                    <div></div>
-                    <p class=" m-2">Peserta Ujian {{ $currentAssignment->examTakers->count() }}</p>
-                    <p class=" m-2"> Waktu Mulai: {{ $currentAssignment->start_at }} </p>
-                </div>
-                <div class="h-32 relative w-full -mx-4 -my-4" wire:loading>
-                    <div class="absolute left-1/2 top-1/2">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"
-                            class="size-10 fill-secondary-400 motion-safe:animate-spin dark:fill-primary-dark">
-                            <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-                                opacity=".25" />
-                            <path
-                                d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z" />
-                        </svg>
-                    </div>
-
-                </div>
-            @else
-                <div class=" py-14 text-center text-gray-400 text-lg">
-                    Pilih penugasan untuk melihat info
-                </div>
-            @endif
-
-        </x-card>
+        <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">Penilaian {{ $examTitle }}</h1>
+            <p class="m-0 text-ink-2">
+                @if ($examAssignments->isEmpty())
+                    Belum ditugaskan ke kelas mana pun.
+                @else
+                    {{ $examAssignments->count() }} kelas · pilih satu untuk melihat peserta dan nilainya.
+                @endif
+            </p>
+        </div>
     </div>
 
-    {{-- Exam Taker Data Table For Teacher Grade --}}
-
-    @if ($currentAssignment)
-        <div class=" flex justify-between align-middle">
-            <x-tag class="w-32 mt-5">Peserta Ujian</x-tag>
-            <x-button wire:click="correction({{ $currentAssignment }})" variant="success"
-                class="mt-5 transition-opacity duration-200" wire:loading.class="opacity-50 cursor-not-allowed"
-                wire:target="correction">
-                <span wire:loading.remove wire:target="correction">Nilai Ujian</span>
-                <span wire:loading wire:target="correction">Loading...</span>
-            </x-button>
-        </div>
-        <div class="md:overflow-x-visible overflow-x-auto">
-            <div wire:loading
-                class=" w-full min-h-28 bg-gray-100 animate-pulse border border-slate-100 drop-shadow-md rounded-md mt-5 flex justify-center items-center">
-                <p class=" text-center font-bold text-secondary-400 opacity-50 align-middle">Memuat Tabel...</p>
-            </div>
-            <table
-                class="table w-full border-separate border-spacing-0 drop-shadow-lg text-center rounded-lg overflow-hidden mt-10 border-r-8 border-r-secondary-500/60"
-                wire:loading.remove>
-                <thead class="bg-secondary-400 text-white px-4 py-6 font-semibold text-center">
-                    <tr>
-                        <th class="py-6">
-                            Nama
-                        </th>
-                        <th>
-                            Mulai
-                        </th>
-                        <th>
-                            Selesai
-                        </th>
-                        <th>
-                            Soal Terisi
-                        </th>
-                        <th>
-                            Status
-                        </th>
-                        <th>
-                            Nilai
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($currentAssignment->examTakers as $examTaker)
-                        <tr class="odd:bg-white even:bg-slate-100 hover:bg-slate-200">
-
-                            {{-- Generic Text Data --}}
-
-                            <td class=" border px-4 py-2 whitespace-nowrap text-left flex justify-between">
-                                <a href="" class=" hover:underline hover:text-seondary-400">
-                                    {{ $examTaker->student->name . ' id: ' . $examTaker->student->id }}
-                                </a>
-
-                                <div>
-                                    <a
-                                        href="{{ route('teacher.exams.grade.correction', [$exam, $currentAssignment]) }}?examTakerId={{ $examTaker->id }}">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round" title="Lihat Hasil Ujian"
-                                            class="lucide lucide-move-up-right-icon lucide-move-up-right text-slate-400 hover:text-gray-600 cursor-pointer">
-                                            <path d="M13 5H19V11" />
-                                            <path d="M19 5L5 19" />
-                                        </svg>
-                                    </a>
-                                </div>
-                            </td>
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ date_format($examTaker->start_at, 'D, d M Y H:i') }}
-                            </td>
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ $examTaker->finished_at ? date_format($examTaker->finished_at, 'D, d M Y H:i') : '-' }}
-                            </td>
-
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ $examTaker->filledAnswers()->count() }}
-                            </td>
-
-
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                @if ($examTaker->status == 'ongoing')
-                                    <x-class-status-tag status="ongoing" :label="true">
-                                    </x-class-status-tag>
-                                @else
-                                    <x-class-status-tag status="finished" :label="true">
-                                    </x-class-status-tag>
-                                @endif
-                            </td>
-                            @if ($examTaker->grade?->exam_score != null)
-                                <td class=" border px-4 py-2 whitespace-nowrap">
-                                    {{ $examTaker->grade->exam_score }}
-                                </td>
-                            @else
-                                <td class=" px-3">
-                                    <x-tag class=" bg-danger-400 border-danger-500 !text-danger-600">
-                                        Belum Dinilai
-                                    </x-tag>
-                                </td>
-                            @endif
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-
-        </div>
+    @if ($examAssignments->isEmpty())
+        <x-ui.empty-state title="Belum ada kelas yang mengerjakan ujian ini" :level="2">
+            Peserta dan nilainya muncul di sini setelah ujian ditugaskan ke kelas dan siswa mengerjakannya.
+            <x-slot:icon>
+                <x-ui.icon name="file-chart-column" size="lg" />
+            </x-slot:icon>
+        </x-ui.empty-state>
     @else
-        {{-- No Current Assignment --}}
-        <div
-            class=" border-4 border-slate-100 border-dashed text-center text-slate-300 py-5 hover:border-slate-400/75 hover:text-slate-400/75 mt-8 cursor-pointer">
-            Pilih Penugasan
+        <section aria-labelledby="daftar-kelas-judul" class="grid min-w-0 gap-3">
+            <h2 id="daftar-kelas-judul" class="m-0 text-xl font-bold leading-tight [font-stretch:85%]">Daftar Kelas</h2>
+            <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($examAssignments as $assignment)
+                    @php
+                        $isCurrent = $currentAssignmentId === $assignment->id;
+                        $status = $statusLabels[$assignment->status] ?? ['label' => 'Status tidak dikenal', 'tone' => 'bad'];
+                    @endphp
+                    <li wire:key="penugasan-{{ $assignment->id }}" class="min-w-0">
+                        <button type="button" wire:click="changeCurrentAssignment({{ $assignment->id }})"
+                            aria-pressed="{{ $isCurrent ? 'true' : 'false' }}"
+                            aria-controls="peserta-terpilih"
+                            @class([
+                                'grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 rounded-ui border-ink px-4 py-3.5 text-left text-ink transition-[background-color,box-shadow]',
+                                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo',
+                                'border-line bg-tint shadow-offset' => $isCurrent,
+                                'border-line-thin bg-sheet hover:bg-head' => ! $isCurrent,
+                            ])>
+                            <span class="grid min-w-0 gap-1">
+                                <span class="flex min-w-0 flex-wrap items-center gap-2">
+                                    <span class="text-lead font-bold leading-tight [font-stretch:85%] [overflow-wrap:anywhere]">Kelas {{ $assignment->teaching?->classroom?->name ?? '-' }}</span>
+                                    <x-ui.tag :status="$status['tone']">{{ $status['label'] }}</x-ui.tag>
+                                </span>
+                                <span class="text-meta text-ink-2">{{ $formatDay($assignment->start_at) }} – {{ $formatDay($assignment->end_at) }} · {{ $assignment->duration }} menit</span>
+                                <span class="text-meta text-ink-2">{{ $assignment->examTakers->count() }} peserta</span>
+                            </span>
+                            <span aria-hidden="true" @class([
+                                'grid size-7 place-items-center rounded-full border-line-thin',
+                                'border-ink bg-ink text-sheet' => $isCurrent,
+                                'border-rule text-transparent' => ! $isCurrent,
+                            ])>
+                                <x-ui.icon name="check" size="sm" />
+                            </span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <div id="peserta-terpilih" class="grid min-w-0 gap-[18px]"
+            wire:loading.attr="aria-busy" wire:target="changeCurrentAssignment">
+            <div wire:loading.grid wire:target="changeCurrentAssignment" class="gap-3">
+                <x-ui.skeleton variant="block" class="h-24" label="Memuat peserta ujian" />
+                <x-ui.skeleton variant="block" class="h-48" />
+            </div>
+
+            @if ($currentAssignment)
+                @php
+                    [$startDate, $startTime] = $formatDateTime($currentAssignment->start_at);
+                    [$endDate, $endTime] = $formatDateTime($currentAssignment->end_at);
+                @endphp
+                <div class="grid min-w-0 gap-[18px]" wire:loading.remove wire:target="changeCurrentAssignment">
+                    <div class="grid min-w-0 gap-1">
+                        <h2 class="m-0 text-2xl font-bold leading-tight [font-stretch:85%] [overflow-wrap:anywhere]">Kelas {{ $currentClassName }}</h2>
+                        <p class="m-0 text-ink-2">Mulai {{ $startDate }} {{ $startTime }} · Berakhir {{ $endDate }} {{ $endTime }}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+                        <x-ui.stat :value="$examTakers->count()" label="Peserta" hint="siswa yang mulai mengerjakan" />
+                        <x-ui.stat :value="$gradedCount" label="Sudah dinilai" hint="punya nilai akhir" />
+                        <x-ui.stat :value="$examTakers->count() - $gradedCount" label="Belum dinilai" hint="menunggu penilaian" />
+                    </div>
+
+                    <x-ui.card id="peserta-ujian" title="Peserta Ujian" :level="3" flush>
+                        <x-slot:actions>
+                            <x-ui.button variant="primary" size="sm" icon="list-checks"
+                                wire:click="correction({{ $currentAssignment->id }})" wire:target="correction"
+                                wire:loading.attr="disabled" wire:loading.class="is-loading">Nilai Ujian<span class="sr-only"> kelas {{ $currentClassName }}</span></x-ui.button>
+                        </x-slot:actions>
+
+                        <p class="m-0 border-b border-rule-soft px-4 py-3 text-sm text-ink-2">
+                            <strong class="font-semibold text-ink">Nilai Ujian</strong> menilai jawaban pilihan ganda dan esai semua peserta kelas ini dan menghitung ulang nilai akhirnya.
+                            Buka <strong class="font-semibold text-ink">Koreksi</strong> untuk melihat jawaban dan nilai satu siswa.
+                        </p>
+
+                        <x-ui.table :caption="'Peserta ujian kelas '.$currentClassName" min-width="900px" :framed="false"
+                            wire:loading.class="is-loading" wire:target="correction">
+                            <x-slot:head>
+                                <th scope="col">Nama</th>
+                                <th scope="col">Mulai</th>
+                                <th scope="col">Selesai</th>
+                                <th scope="col" class="text-right">Soal terisi</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-right">Nilai</th>
+                                <th scope="col"><span class="sr-only">Koreksi</span></th>
+                            </x-slot:head>
+
+                            @foreach ($examTakers as $examTaker)
+                                @php
+                                    $studentName = filled($examTaker->student?->name) ? $examTaker->student->name : 'Nama belum diisi';
+                                    [$takerStartDate, $takerStartTime] = $formatDateTime($examTaker->start_at);
+                                    [$takerEndDate, $takerEndTime] = $formatDateTime($examTaker->finished_at);
+                                    $attemptStatus = match (true) {
+                                        $examTaker->status !== 'ongoing' => ['label' => 'Selesai', 'tone' => 'ok'],
+                                        $currentAssignment->status === 'finished' => ['label' => 'Tidak dikirim', 'tone' => 'warn'],
+                                        default => ['label' => 'Mengerjakan', 'tone' => 'none'],
+                                    };
+                                @endphp
+                                <tr wire:key="peserta-{{ $examTaker->id }}">
+                                    <th scope="row" class="[overflow-wrap:anywhere]">
+                                        <span class="block">{{ $studentName }}</span>
+                                        @if (filled($examTaker->student?->nis))
+                                            <span class="block text-meta font-normal tabular-nums text-ink-2">NIS {{ $examTaker->student->nis }}</span>
+                                        @endif
+                                    </th>
+                                    <td class="whitespace-nowrap">
+                                        <span class="block">{{ $takerStartDate }}</span>
+                                        <span class="block tabular-nums text-meta text-ink-2">{{ $takerStartTime }}</span>
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <span class="block">{{ $takerEndDate }}</span>
+                                        <span class="block tabular-nums text-meta text-ink-2">{{ $takerEndTime }}</span>
+                                    </td>
+                                    <td class="whitespace-nowrap text-right tabular-nums">{{ $examTaker->filledAnswers()->count() }} dari {{ $questionCount }}</td>
+                                    <td><x-ui.tag :status="$attemptStatus['tone']">{{ $attemptStatus['label'] }}</x-ui.tag></td>
+                                    <td class="text-right"><x-ui.score-badge :score="$scoreOf($examTaker)" /></td>
+                                    <td class="text-right">
+                                        <x-ui.link-button size="sm" icon="square-pen"
+                                            :href="route('teacher.exams.grade.correction', [$exam, $currentAssignment]).'?examTakerId='.$examTaker->id">Koreksi<span class="sr-only"> jawaban {{ $studentName }}</span></x-ui.link-button>
+                                    </td>
+                                </tr>
+                            @endforeach
+
+                            <x-slot:empty>Belum ada siswa kelas {{ $currentClassName }} yang mengerjakan ujian ini.</x-slot:empty>
+                        </x-ui.table>
+                    </x-ui.card>
+                </div>
+            @else
+                <div wire:loading.remove wire:target="changeCurrentAssignment">
+                    <x-ui.empty-state title="Pilih satu kelas" :level="2">
+                        Peserta ujian kelas itu, jumlah yang sudah dinilai dan nilai tiap siswa muncul di sini.
+                        <x-slot:icon>
+                            <x-ui.icon name="users" size="lg" />
+                        </x-slot:icon>
+                    </x-ui.empty-state>
+                </div>
+            @endif
         </div>
     @endif
-
 </div>
