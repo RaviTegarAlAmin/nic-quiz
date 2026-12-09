@@ -35,7 +35,7 @@
 <div class="grid min-w-0 grid-cols-1 gap-[18px]">
     <div class="grid min-w-0 gap-2">
         <div>
-            <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left">Daftar ujian</x-ui.link-button>
+            <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left" class="-ml-3">Daftar ujian</x-ui.link-button>
         </div>
         <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">Penilaian {{ $examTitle }}</h1>
@@ -58,7 +58,7 @@
         </x-ui.empty-state>
     @else
         <section aria-labelledby="daftar-kelas-judul" class="grid min-w-0 gap-3">
-            <h2 id="daftar-kelas-judul" class="m-0 text-xl font-bold leading-tight [font-stretch:85%]">Daftar Kelas</h2>
+            <h2 id="daftar-kelas-judul" class="m-0 text-2xl font-bold leading-tight [font-stretch:85%]">Daftar Kelas</h2>
             <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($examAssignments as $assignment)
                     @php

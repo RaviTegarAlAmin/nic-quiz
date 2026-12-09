@@ -14,7 +14,7 @@
     <div class="grid min-w-0 max-w-[960px] grid-cols-1 gap-[18px]">
         <div class="grid min-w-0 gap-2">
             <div>
-                <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left">Daftar ujian</x-ui.link-button>
+                <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left" class="-ml-3">Daftar ujian</x-ui.link-button>
             </div>
             <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Sunting ujian</h1>
         </div>

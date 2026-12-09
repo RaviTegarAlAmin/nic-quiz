@@ -56,7 +56,7 @@
 
 <x-layouts.staff title="Dashboard">
     <div class="grid min-w-0 grid-cols-1 gap-[18px]">
-        <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div class="grid min-w-0 gap-1">
             <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">
                 {{ filled($firstName) ? 'Halo, '.$firstName : 'Dashboard' }}
             </h1>

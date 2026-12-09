@@ -64,7 +64,7 @@
                 Buat kelas baru dengan tombol di atas.
             </x-ui.empty-state>
         @else
-            <div class="grid max-h-[22rem] min-h-0 content-start gap-3 overflow-y-auto pb-1 pr-1 md:max-h-none md:flex-1">
+            <div class="grid min-h-0 content-start gap-3 overflow-y-auto pb-1 pr-1 md:flex-1">
                 @foreach ($classrooms as $gradeLevel => $classroomGroup)
                     <div class="grid min-w-0 gap-2" wire:key="tingkat-{{ $gradeLevel }}">
                         <h3 class="m-0 text-meta font-semibold uppercase tracking-[.04em] text-ink-2">Kelas {{ $gradeLevel }}</h3>

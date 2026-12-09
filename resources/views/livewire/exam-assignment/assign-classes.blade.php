@@ -21,7 +21,7 @@
     x-on:show-toast.window="const toast = $event.detail?.[0] ?? {}; $dispatch('toast', { type: ({ success: 'ok', warning: 'warn', failed: 'bad' })[toast.type] ?? 'info', message: toast.message ?? '' })">
     <div class="grid min-w-0 gap-2">
         <div>
-            <x-ui.link-button :href="route('exams.show', $exam)" variant="ghost" size="sm" icon="arrow-left">Detail ujian</x-ui.link-button>
+            <x-ui.link-button :href="route('exams.show', $exam)" variant="ghost" size="sm" icon="arrow-left" class="-ml-3">Detail ujian</x-ui.link-button>
         </div>
         <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Penugasan Ujian</h1>

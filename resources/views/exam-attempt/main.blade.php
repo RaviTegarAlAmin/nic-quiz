@@ -51,7 +51,11 @@
 
 <x-layouts.exam :title="$exam->title" :x-data="$isOngoing ? 'examAttempt('.$attemptConfig.')' : null">
     <x-slot:bar>
-        <h1 class="m-0 min-w-0 flex-1 text-lead font-bold leading-tight [font-stretch:85%] max-sm:basis-full md:truncate md:text-question">{{ $exam->title }}</h1>
+        {{-- Below sm the title and the back link share the first row; from sm they are items of the bar (the link last). --}}
+        <div class="flex min-w-0 basis-full items-start gap-3 sm:contents">
+            <h1 class="m-0 min-w-0 flex-1 text-lead font-bold leading-tight [font-stretch:85%] md:truncate md:text-question">{{ $exam->title }}</h1>
+            <x-ui.link-button :href="route('student.exams.index')" variant="ghost" size="sm" icon="arrow-left" class="ml-auto shrink-0 sm:order-last">Daftar ujian</x-ui.link-button>
+        </div>
 
         @if ($isOngoing)
             {{-- Whether the answers are on the server; the retry sends the unsaved answers now. --}}
@@ -65,8 +69,6 @@
             <x-ui.exam.timer compact :seconds="$remainingSeconds" :total="$durationSeconds" bind="timeleft"
                 aria-hidden="true" data-bar-timer class="lg:hidden" />
         @endif
-
-        <x-ui.link-button :href="route('student.exams.index')" variant="ghost" size="sm" icon="arrow-left" class="ml-auto">Daftar ujian</x-ui.link-button>
     </x-slot:bar>
 
     @if (! $isOngoing)

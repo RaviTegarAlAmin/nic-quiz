@@ -11,7 +11,7 @@
 <div class="flex min-w-0 flex-col gap-4 md:h-[calc(100dvh-108px)] lg:h-[calc(100dvh-3rem)]"
     x-on:classroom-selected.window="if (window.matchMedia('(max-width: 767px)').matches) $nextTick(() => $refs.classroomDetail.scrollIntoView({ block: 'start' }))">
 
-    <div class="flex min-w-0 flex-shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div class="grid min-w-0 flex-shrink-0 gap-1">
         <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">Manajemen Kelas</h1>
         <p class="m-0 text-ink-2">Pilih kelas untuk melihat ringkasan, pengajaran, jadwal dan siswanya.</p>
     </div>
@@ -22,7 +22,7 @@
         </section>
 
         <section x-ref="classroomDetail" aria-label="Detail kelas"
-            class="flex min-h-[60vh] min-w-0 scroll-mt-[72px] flex-col md:min-h-0 md:flex-1">
+            class="flex min-h-0 min-w-0 scroll-mt-[72px] flex-col md:flex-1">
             <livewire:admin.classroom.index-right-panel lazy />
         </section>
     </div>

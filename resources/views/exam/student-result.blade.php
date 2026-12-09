@@ -81,7 +81,7 @@
 <x-layouts.student :title="'Hasil '.$title" active="ujian">
     <div class="grid min-w-0 grid-cols-1 gap-[18px]">
         <div>
-            <x-ui.link-button :href="route('student.exams.index')" variant="ghost" size="sm" icon="arrow-left">Daftar ujian</x-ui.link-button>
+            <x-ui.link-button :href="route('student.exams.index')" variant="ghost" size="sm" icon="arrow-left" class="-ml-3">Daftar ujian</x-ui.link-button>
         </div>
 
         <div class="grid min-w-0 gap-1">

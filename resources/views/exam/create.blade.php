@@ -4,10 +4,10 @@
     from ExamController::create. After the exam is made the form goes to the exam list.
 --}}
 <x-layouts.staff title="Buat Ujian">
-    <div class="grid min-w-0 max-w-[640px] grid-cols-1 gap-[18px]">
+    <div class="grid min-w-0 max-w-[960px] grid-cols-1 gap-[18px]">
         <div class="grid min-w-0 gap-2">
             <div>
-                <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left">Daftar ujian</x-ui.link-button>
+                <x-ui.link-button :href="route('exams')" size="sm" variant="ghost" icon="arrow-left" class="-ml-3">Daftar ujian</x-ui.link-button>
             </div>
             <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Buat ujian baru</h1>
             <p class="m-0 text-ink-2">Beri judul dan pilih mapelnya. Setelah itu isi soalnya, lalu tugaskan ke kelas.</p>
