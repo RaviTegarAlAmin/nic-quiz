@@ -76,8 +76,8 @@ class TeacherPageRenderTest extends TestCase
         $response->assertOk();
         $response->assertSee('Daftar Ujian');
         $response->assertSee('Ulangan Harian: Persamaan Linear Satu Variabel');
-        $response->assertSee('3 Soal Pilihan Ganda');
-        $response->assertSee('3 Total Penugasan');
+        $response->assertSee('3 pilihan ganda');
+        $response->assertSee('3 penugasan');
         $response->assertSee('Kuis Bilangan Bulat');
         $response->assertSee('Ulangan Harian IPA: Bab 3 Gaya dan Gerak');
         $response->assertDontSee('Ujian Guru Lain');
@@ -94,14 +94,15 @@ class TeacherPageRenderTest extends TestCase
     }
 
     /**
-     * The detail page is a stub today: it prints a placeholder line and nothing of the exam.
+     * The detail page (T035 part A) shows the owner the exam's title instead of the old placeholder.
      */
     public function test_the_exam_detail_page_renders(): void
     {
         $response = $this->actingAs($this->teacher->user)->get(route('exams.show', $this->exam));
 
         $response->assertOk();
-        $response->assertSee('Exam Detail Here');
+        $response->assertSee($this->exam->title);
+        $response->assertDontSee('Exam Detail Here');
         $this->writePage('before/teacher-exam-show', $response);
     }
 

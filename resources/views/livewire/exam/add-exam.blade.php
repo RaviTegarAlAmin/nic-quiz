@@ -1,35 +1,29 @@
-<div>
+{{--
+    Add-exam form (App\Livewire\Exam\AddExam), B2 "Tinta". Rendered inside the "tambah-ujian"
+    dialog of the exam list (exam/teacher) and inside the card of the new-exam page (exam/create).
+    The names the class reads are kept: title (wire:model.blur), courseId (wire:model) and the
+    addExam action, now fired by the form's submit so Enter in the title field submits too.
+    $courses: the subjects the teacher teaches (passed to mount by both pages).
+--}}
+@php
+    $courseOptions = collect($courses)->mapWithKeys(fn ($course): array => [$course->id => $course->name])->all();
+@endphp
 
-    <x-card>
-        <div class="grid grid-cols-3 gap-3">
-            <div class="col-span-2 flex">
-                <div><x-label for="title" class="mr-3">Judul</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="title" type="text" id="title" wire:model.blur="title"
-                        placeholder="Tulis nama ujian..." />
-                </div>
-            </div>
+<form wire:submit="addExam" novalidate class="grid min-w-0 gap-4">
+    <x-ui.input wire:model.blur="title" id="judul-ujian-baru" label="Judul ujian" required autocomplete="off"
+        placeholder="Contoh: Ulangan Harian Bab 3 Gaya dan Gerak"
+        help="Minimal 5 karakter, dan belum dipakai ujian lain." />
 
-            <div class="flex">
-                <div><x-label for="courseId" class="mr-3">Mata Pelajaran</x-label></div>
-                <div class="flex-1">
-                    <select wire:model="courseId" id="courseId"
-                        class="w-full border border-slate-400 focus:border-primary-100 focus:ring-1 focus:ring-primary-400 shadow-sm hover:shadow-md rounded-sm text-sm font-normal py-1 px-2 focus:outline-none">
-                        <option value="">Piih Mata Pelajaran...</option>
-                        @foreach ($courses as $course)
-                            <option value="{{ $course->id }}">{{ $course->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('courseId')
-                        <div class=" text-danger-500 text-sm">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-            </div>
+    <x-ui.select wire:model="courseId" id="mapel-ujian-baru" label="Mata pelajaran" required
+        :options="$courseOptions" placeholder="Pilih mata pelajaran"
+        :help="$courseOptions === [] ? 'Anda belum mengajar mapel apa pun. Mapel yang Anda ajar diatur oleh admin sekolah.' : 'Hanya mapel yang Anda ajar.'" />
 
-            <x-submit-button class=" col-span-3" wire:click="addExam">Buat Ujian Baru</x-submit-button>
-    </x-card>
+    <p class="m-0 text-sm text-ink-2">Soal ditambahkan setelah ujian dibuat, di halaman sunting ujian.</p>
 
-
-</div>
+    <div class="flex justify-end">
+        <x-ui.button type="submit" variant="primary" icon="plus" loading-text="Membuat ujian..."
+            wire:target="addExam" wire:loading.attr="disabled" wire:loading.class="is-loading">
+            Buat ujian
+        </x-ui.button>
+    </div>
+</form>

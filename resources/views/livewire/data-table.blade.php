@@ -1,162 +1,121 @@
-    {{--  This Data Tablse specficicay created for Exam Asssignment  --}}
-    @php
-        $columnWidths = [
-            'start_at' => 'w-36 sm:w-40',
-            'end_at' => 'w-36 sm:w-40',
-            'duration' => 'w-20 sm:w-24',
-            'teaching.classroom.name' => 'w-24 sm:w-28',
-        ];
-    @endphp
+{{--
+    Assignment table of one exam (App\Livewire\DataTable, used only by
+    livewire/exam-assignment/assign-classes), B2 "Tinta".
 
-    <div class="w-full overflow-x-auto">
-        <table class="table-fixed min-w-[980px] w-full border-separate border-spacing-0 drop-shadow-lg text-center rounded-lg overflow-hidden">
-            <thead class="bg-gray-100">
-                <tr>
-                    @foreach ($columns as $column)
-                        <th @class([
-                            'border px-3 py-2 font-semibold text-gray-700 text-center whitespace-normal break-words align-top',
-                            $columnWidths[$column['field']] ?? 'w-auto',
-                        ])>
-                            {{ $column['label'] }}
-                        </th>
-                    @endforeach
-                    <th class="w-32 border px-4 py-2 font-semibold text-gray-700 text-center">
-                        Status
-                    </th>
-                    <th class="w-32 border px-4 py-2 font-semibold text-gray-700 text-center">
-                        Published
-                    </th>
-                    <th class="w-28 border px-3 py-2 font-semibold text-gray-700 text-center">
-                        Aksi
-                    </th>
-                    <th class="w-32 border px-3 py-2 font-semibold text-gray-700 text-center">
-                        Ubah Status
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
+    Data from the class: $model, the exam's assignments (with teaching.classroom), newest first.
+    Actions kept as they were: changeStatus(id, status), publishExam(id) and delete(id). Publishing,
+    withdrawing and deleting each ask first in one shared x-ui.confirm; the row's button puts the
+    assignment in `chosen` before it opens the dialog (F-26, F-33).
+--}}
+@php
+    $statusLabels = [
+        'not_started' => ['label' => 'Belum Mulai', 'tone' => 'none'],
+        'ongoing' => ['label' => 'Berjalan', 'tone' => 'ok'],
+        'on_hold' => ['label' => 'Ditunda', 'tone' => 'warn'],
+        'finished' => ['label' => 'Selesai', 'tone' => 'none'],
+    ];
+    $formatDate = fn ($date): array => $date
+        ? [\Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('D, j M Y'), \Illuminate\Support\Carbon::parse($date)->format('H:i')]
+        : ['-', ''];
+@endphp
+
+<div class="grid min-w-0 gap-3" x-data="{ chosen: { id: null, kelas: '' } }">
+    <x-ui.card id="daftar-penugasan" title="Daftar Penugasan" :level="2" flush>
+        <x-slot:actions>
+            <span class="text-sm text-ink-2">{{ $model->count() }} penugasan</span>
+        </x-slot:actions>
+
+        @if ($model->isEmpty())
+            <x-ui.empty-state title="Belum ada penugasan" :level="3" compact>
+                Pilih kelas di atas, isi waktunya, lalu buat penugasan.
+                <x-slot:icon>
+                    <x-ui.icon name="calendar" size="lg" />
+                </x-slot:icon>
+            </x-ui.empty-state>
+        @else
+            <x-ui.table caption="Daftar penugasan ujian ini per kelas" min-width="1080px" :framed="false"
+                wire:loading.class="is-loading" wire:target="changeStatus, publishExam, delete">
+                <x-slot:head>
+                    <th scope="col">Kelas</th>
+                    <th scope="col">Mulai</th>
+                    <th scope="col">Berakhir</th>
+                    <th scope="col" class="text-right">Durasi</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Terbit</th>
+                    <th scope="col">Jalannya ujian</th>
+                    <th scope="col">Penugasan</th>
+                </x-slot:head>
+
                 @foreach ($model as $data)
-                    <tr class="odd:bg-white even:bg-slate-100 hover:bg-slate-200">
-
-                        {{-- Generic Text Data --}}
-
-                        <td class="border px-3 py-2 whitespace-normal break-words align-top">
-                            <span class="block">{{ $data->start_at->format('D, d M Y') }}</span>
-                            <span class="block">{{ $data->start_at->format('H:i') }}</span>
+                    @php
+                        $className = $data->teaching?->classroom?->name ?? '-';
+                        $status = $statusLabels[$data->status] ?? ['label' => 'Status tidak dikenal', 'tone' => 'bad'];
+                        [$startDate, $startTime] = $formatDate($data->start_at);
+                        [$endDate, $endTime] = $formatDate($data->end_at);
+                        $chooseExpression = 'chosen = { id: '.$data->id.', kelas: '.\Illuminate\Support\Js::from($className).' }';
+                    @endphp
+                    <tr wire:key="penugasan-{{ $data->id }}">
+                        <th scope="row" class="whitespace-nowrap">Kelas {{ $className }}</th>
+                        <td class="whitespace-nowrap">
+                            <span class="block">{{ $startDate }}</span>
+                            <span class="block tabular-nums text-meta text-ink-2">{{ $startTime }}</span>
                         </td>
-                        <td class="border px-3 py-2 whitespace-normal break-words align-top">
-                            <span class="block">{{ date_format($data->end_at, 'D, d M Y') }}</span>
-                            <span class="block">{{ date_format($data->end_at, 'H:i') }}</span>
+                        <td class="whitespace-nowrap">
+                            <span class="block">{{ $endDate }}</span>
+                            <span class="block tabular-nums text-meta text-ink-2">{{ $endTime }}</span>
                         </td>
-                        <td class="border px-2 py-2 whitespace-normal break-words align-top">
-                            {{ $data->duration }}
-                        </td>
-
-                        <td class="border px-2 py-2 whitespace-normal break-words align-top">
-                            {{ $data->teaching->classroom->name }}
-                        </td>
-
-                        {{-- Specific Model Data and Non-Text Data --}}
-                        <td class=" border px-4 py-2 whitespace-nowrap">
-                            <x-class-status-tag :label="true" :status="$data->status"></x-class-status-tag>
-                        </td>
-                        <td class=" border px-4 py-2 whitespace-nowrap">
+                        <td class="whitespace-nowrap text-right tabular-nums">{{ $data->duration }} menit</td>
+                        <td><x-ui.tag :status="$status['tone']">{{ $status['label'] }}</x-ui.tag></td>
+                        <td>
                             @if ($data->published)
-                                <x-class-status-tag :label="true" :status="'published'"></x-class-status-tag>
+                                <x-ui.tag status="ok">Terbit</x-ui.tag>
                             @else
-                                <x-class-status-tag>Belum</x-class-status-tag>
+                                <x-ui.tag>Belum terbit</x-ui.tag>
                             @endif
                         </td>
-                        @if ($action)
-                        <td class="border px-3 py-2">
-                                <div class="flex justify-center gap-2">
-                                    <div wire:click="publishExam({{ $data }})">
-                                        <span title="Sebarkan Ujian"
-                                            class="inline-flex rounded-md bg-secondary-50 p-2 text-slate-400 cursor-pointer hover:bg-secondary-100 hover:text-secondary-400">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round"
-                                                class="lucide lucide-message-square-share-icon lucide-message-square-share">
-                                                <path
-                                                    d="M12 3H4a2 2 0 0 0-2 2v16.286a.71.71 0 0 0 1.212.502l2.202-2.202A2 2 0 0 1 6.828 19H20a2 2 0 0 0 2-2v-4" />
-                                                <path d="M16 3h6v6" />
-                                                <path d="m16 9 6-6" />
-                                            </svg>
-                                        </span>
-                                    </div>
-                                    <div wire:click="delete({{ $data }})">
-                                        <span title="Hapus Pertanyaan"
-                                            class="inline-flex rounded-md bg-danger-50 p-2 text-slate-400 cursor-pointer hover:bg-danger-100 hover:text-danger-500">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round"
-                                                class="lucide lucide-trash2-icon lucide-trash-2">
-                                                <path d="M10 11v6" />
-                                                <path d="M14 11v6" />
-                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                                <path d="M3 6h18" />
-                                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                            </svg>
-                                        </span>
-                                    </div>
-
-                                </div>
-
-                            </td>
-                        @endif
-
-                        <td class="border px-3 py-2">
-                            <div class="flex justify-center gap-2">
+                        <td>
+                            <div class="flex flex-wrap gap-2">
                                 @if ($data->status == 'ongoing')
-                                    <div>
-                                        <span title="Pause Ujian"
-                                            class="inline-flex rounded-md bg-warning-50 p-2 text-warning-500 cursor-pointer hover:bg-warning-100 hover:text-warning-600"
-                                            wire:click="changeStatus({{$data->id}}, 'on_hold')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round"
-                                                class="lucide lucide-pause-icon lucide-pause">
-                                                <rect x="14" y="3" width="5" height="18" rx="1" />
-                                                <rect x="5" y="3" width="5" height="18" rx="1" />
-                                            </svg>
-
-                                        </span>
-                                    </div>
+                                    <x-ui.button size="sm" icon="pause" wire:click="changeStatus({{ $data->id }}, 'on_hold')">Tunda<span class="sr-only"> ujian kelas {{ $className }}</span></x-ui.button>
                                 @else
-                                    <div>
-                                        <span title="Jalankan Ujian"
-                                            class="inline-flex rounded-md bg-secondary-50 p-2 text-secondary-400 cursor-pointer hover:bg-secondary-100 hover:text-secondary-500"
-                                            wire:click="changeStatus({{$data->id}}, 'ongoing')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round"
-                                                class="lucide lucide-play-icon lucide-play">
-                                                <path
-                                                    d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-                                            </svg>
-                                        </span>
-                                    </div>
+                                    <x-ui.button size="sm" icon="play" wire:click="changeStatus({{ $data->id }}, 'ongoing')">Jalankan<span class="sr-only"> ujian kelas {{ $className }}</span></x-ui.button>
                                 @endif
-
-                                <div>
-                                    <span title="Berhentikan Ujian"
-                                        class="inline-flex rounded-md bg-danger-50 p-2 text-danger-700 cursor-pointer hover:bg-danger-100 hover:text-danger-800"
-                                        wire:click="changeStatus({{$data->id}}, 'finished')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-circle-stop-icon lucide-circle-stop">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <rect x="9" y="9" width="6" height="6" rx="1" />
-                                        </svg>
-                                    </span>
-                                </div>
+                                <x-ui.button size="sm" icon="x" wire:click="changeStatus({{ $data->id }}, 'finished')">Hentikan<span class="sr-only"> ujian kelas {{ $className }}</span></x-ui.button>
                             </div>
                         </td>
-
+                        <td>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($data->published)
+                                    <x-ui.button size="sm" icon="rotate-ccw"
+                                        x-on:click="{{ $chooseExpression }}; $dispatch('open-modal', 'tarik-penugasan')">Tarik<span class="sr-only"> ujian dari kelas {{ $className }}</span></x-ui.button>
+                                @else
+                                    <x-ui.button size="sm" variant="primary" icon="send"
+                                        x-on:click="{{ $chooseExpression }}; $dispatch('open-modal', 'terbitkan-penugasan')">Terbitkan<span class="sr-only"> ujian ke kelas {{ $className }}</span></x-ui.button>
+                                @endif
+                                <x-ui.button size="sm" icon="trash-2"
+                                    x-on:click="{{ $chooseExpression }}; $dispatch('open-modal', 'hapus-penugasan')">Hapus<span class="sr-only"> penugasan kelas {{ $className }}</span></x-ui.button>
+                            </div>
+                        </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
 
-    </div>
+            </x-ui.table>
+        @endif
+    </x-ui.card>
+
+    <x-ui.confirm name="terbitkan-penugasan" title="Terbitkan ujian ke kelas ini?" tone="info" confirm-label="Ya, terbitkan"
+        action="$wire.publishExam(chosen.id)">
+        Siswa kelas <strong x-text="chosen.kelas"></strong> akan melihat ujian ini di daftar ujian mereka.
+    </x-ui.confirm>
+
+    <x-ui.confirm name="tarik-penugasan" title="Tarik ujian dari kelas ini?" confirm-label="Ya, tarik"
+        action="$wire.publishExam(chosen.id)">
+        Siswa kelas <strong x-text="chosen.kelas"></strong> tidak lagi melihat ujian ini sampai Anda menerbitkannya lagi.
+    </x-ui.confirm>
+
+    <x-ui.confirm name="hapus-penugasan" title="Hapus penugasan ini?" tone="bad" confirm-label="Ya, hapus penugasan"
+        loading-text="Menghapus..." action="$wire.delete(chosen.id)">
+        Penugasan untuk kelas <strong x-text="chosen.kelas"></strong> dihapus, beserta pengerjaan siswa kelas itu.
+        Ujian dan soalnya tetap ada.
+    </x-ui.confirm>
+</div>

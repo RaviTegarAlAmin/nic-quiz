@@ -1,119 +1,85 @@
-<div >
-    <x-card x-data="{ modal: false }">
-        <div class="grid grid-cols-3 gap-3">
-            <div class="col-span-2 flex">
-                <div class="flex gap-0">
-                    <x-label class="mr-0">Judul</x-label>
-                    <div class=" p-1.5 mr-3 text-secondary-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" class="lucide lucide-lock-keyhole-icon lucide-lock-keyhole">
-                            <circle cx="12" cy="16" r="1" />
-                            <rect x="3" y="10" width="18" height="12" rx="2" />
-                            <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="flex-1">
-                    <x-form-input disabled :value="$exam->title" name="{{ $exam->title }}" />
-                </div>
-            </div>
+{{--
+    Assign an exam to classes (App\Livewire\ExamAssignment\AssignClasses), B2 "Tinta" on
+    components/layouts/staff (set by exam-assignment/index.blade.php).
 
-            <div class="flex">
-                <div class="flex gap-0">
-                    <x-label class="mr-0">Mata Pelajaran</x-label>
-                    <div class=" p-1.5 mr-3 text-secondary-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" class="lucide lucide-lock-keyhole-icon lucide-lock-keyhole">
-                            <circle cx="12" cy="16" r="1" />
-                            <rect x="3" y="10" width="18" height="12" rx="2" />
-                            <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="flex-1">
-                    <x-form-input :value="$exam->course->name" disabled name="{{ $exam->course->name }}"></x-form-input>
-                </div>
-            </div>
+    Data from the class: $exam (with its course), $teachings of the exam's teacher in the exam's
+    course (with classroom), the form fields start_at, end_at, duration and the chosen
+    $assignedTeaching ids. Actions kept as they were: toggleAssignedTeaching(id) and assignExam(),
+    which now runs from a confirm dialog. The assignment table below is livewire/data-table.
 
-            <div class="flex">
-                <div><x-label for="start_at" class="mr-3">Mulai</x-label></div>
-                <div class="flex-1">
-                    <x-form-input type="datetime-local" id="start_at" wire:model.live="start_at" name="start_at"
-                        placeholder="Waktu mulai..." />
-                </div>
-            </div>
+    Both components dispatch `show-toast` with [{ message, type: success | warning | failed }];
+    the root turns it into the layout's `toast` event (ok | warn | bad).
+--}}
+@php
+    $chosenTeachings = $teachings->filter(fn ($teaching): bool => in_array($teaching->id, $assignedTeaching));
+    $chosenNames = $chosenTeachings->map(fn ($teaching): string => $teaching->classroom?->name ?? '-')->values();
+    $courseName = $exam->course?->name ?? 'Mata pelajaran tanpa nama';
+@endphp
 
-            <div class="flex">
-                <div><x-label for="end_at" class="mr-3">Akhir</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="end_at" type="datetime-local" id="end_at" wire:model.live="end_at" />
-                </div>
-            </div>
-
-            <div class="flex">
-                <div><x-label for="duration" class="mr-3">Durasi</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="duration" type="number" id="duration" wire:model.live="duration"
-                        placeholder="Waktu dalam menit..." />
-                </div>
-            </div>
-        </div>
-
+<div class="grid min-w-0 grid-cols-1 gap-[18px]"
+    x-data
+    x-on:show-toast.window="const toast = $event.detail?.[0] ?? {}; $dispatch('toast', { type: ({ success: 'ok', warning: 'warn', failed: 'bad' })[toast.type] ?? 'info', message: toast.message ?? '' })">
+    <div class="grid min-w-0 gap-2">
         <div>
-            <x-label class=" mb-5">Pilih Kelas</x-label>
-            <div class=" flex gap-2 mb-4">
-                @foreach ($teachings as $teaching)
-                    <div wire:key="teaching-{{ $teaching->id }}">
-                        <x-class-status-tag class=" hover:bg-secondary-400/60 hover:text-white "
-                            wire:click="toggleAssignedTeaching({{ $teaching->id }})"
-                            status="{{ in_array($teaching->id, $assignedTeaching) ? 'clicked' : null }} ">{{ $teaching->classroom->name }}
-                        </x-class-status-tag>
-                    </div>
-                @endforeach
+            <x-ui.link-button :href="route('exams.show', $exam)" variant="ghost" size="sm" icon="arrow-left">Detail ujian</x-ui.link-button>
+        </div>
+        <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Penugasan Ujian</h1>
+            <p class="m-0 min-w-0 text-ink-2 [overflow-wrap:anywhere]">
+                <span class="font-semibold text-ink">{{ $exam->title }}</span> · {{ $courseName }}
+            </p>
+        </div>
+    </div>
+
+    <x-ui.card id="buat-penugasan" title="Buat penugasan baru" :level="2">
+        <div class="grid min-w-0 gap-5">
+            <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
+                <x-ui.input type="datetime-local" id="start_at" name="start_at" wire:model.live="start_at" label="Mulai" required />
+                <x-ui.input type="datetime-local" id="end_at" name="end_at" wire:model.live="end_at" label="Berakhir" required />
+                <x-ui.input type="number" id="duration" name="duration" wire:model.live="duration" label="Durasi (menit)"
+                    help="Waktu mengerjakan, paling sedikit 5 menit." min="5" inputmode="numeric" required />
             </div>
+
+            <x-ui.field group for="pilih-kelas" label="Kelas" required
+                :help="$teachings->isEmpty() ? null : 'Pilih satu kelas atau lebih. Tekan lagi untuk membatalkan.'">
+                @if ($teachings->isEmpty())
+                    <p class="m-0 text-sm text-ink-2">Anda belum mengajar {{ $courseName }} di kelas mana pun, jadi ujian ini belum bisa ditugaskan.</p>
+                @else
+                    <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+                        @foreach ($teachings as $teaching)
+                            @php
+                                $isChosen = in_array($teaching->id, $assignedTeaching);
+                            @endphp
+                            <li wire:key="kelas-{{ $teaching->id }}">
+                                <x-ui.button size="sm" :pressed="$isChosen" :icon="$isChosen ? 'check' : 'plus'"
+                                    wire:click="toggleAssignedTeaching({{ $teaching->id }})">Kelas {{ $teaching->classroom?->name ?? '-' }}</x-ui.button>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-ui.field>
         </div>
 
-        <x-submit-button x-on:click="modal=!modal">Buat Penugasan Baru</x-submit-button>
+        <x-slot:footer>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="m-0 text-sm text-ink-2" aria-live="polite">
+                    @if ($chosenNames->isEmpty())
+                        Belum ada kelas yang dipilih.
+                    @else
+                        {{ $chosenNames->count() }} kelas dipilih: {{ $chosenNames->implode(', ') }}.
+                    @endif
+                </p>
+                <x-ui.button variant="primary" icon="plus" :disabled="$chosenNames->isEmpty()"
+                    x-on:click="$dispatch('open-modal', 'buat-penugasan')">Buat penugasan</x-ui.button>
+            </div>
+        </x-slot:footer>
+    </x-ui.card>
 
-        <x-modal message="Tambahkan Penugasan Pada Kelas?">
-            <x-submit-button class=" bg-success-500 hover:bg-success-600" wire:click="assignExam"
-                x-on:click="modal=!modal">Ya</x-submit-button>
-        </x-modal>
-    </x-card>
+    <livewire:data-table :model-id="$exam->id" />
 
-    {{-- Table for Exam Assignments --}}
-
-    <div class=" mt-4">
-        <x-header>Daftar Penugasan</x-header>
-        <livewire:data-table :model-id="$exam->id" :columns="[
-            ['label' => 'Mulai', 'field' => 'start_at'],
-            ['label' => 'Akhir', 'field' => 'end_at'],
-            ['label' => 'Durasi', 'field' => 'duration'],
-            ['label' => 'Kelas', 'field' => 'teaching.classroom.name']
-        ]"
-        >
-
-        </livewire:data-table>
-    </div>
-
-    {{-- Toast --}}
-
-    <div x-data="{
-        toast: false,
-        message: '',
-        type: 'success'
-    }"
-        x-on:show-toast.window="
-        toast = true;
-        message = $event.detail[0].message || '';
-        type = $event.detail[0].type || 'success';
-     ">
-
-        <x-toast />
-
-    </div>
-
-
+    <x-ui.confirm name="buat-penugasan" title="Buat penugasan ini?" tone="info" confirm-label="Ya, buat" loading-text="Menyimpan..."
+        action="$wire.assignExam()">
+        Ujian ditugaskan ke {{ $chosenNames->count() }} kelas: {{ $chosenNames->implode(', ') ?: '-' }}.
+        Siswa baru melihatnya setelah Anda menerbitkannya di Daftar Penugasan.
+    </x-ui.confirm>
 </div>
