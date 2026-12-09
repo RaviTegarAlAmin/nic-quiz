@@ -69,8 +69,7 @@ class AdminPageRenderTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Data Siswa');
-        $response->assertSeeInOrder(['8.2', '6 Siswa']);
-        $this->writePage('before/admin-students', $response);
+        $response->assertSee('8.2 (6 siswa)');
     }
 
     public function test_the_admin_teachers_page_renders(): void
@@ -79,10 +78,9 @@ class AdminPageRenderTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Data Guru');
-        $response->assertSee('Direktori Guru');
+        $response->assertSee('Daftar guru');
         $response->assertSee('Sri Wahyuni, S.Pd.');
         $response->assertSee('Budi Santoso, S.Pd.');
-        $this->writePage('before/admin-teachers', $response);
     }
 
     /**

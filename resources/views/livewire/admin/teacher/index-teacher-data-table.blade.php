@@ -1,76 +1,62 @@
-<div>
-    <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <x-tag>Daftar Guru</x-tag>
-        <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama, NIP, atau alamat..."
-            class="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm shadow-sm md:w-80">
-    </div>
+{{--
+    Teacher list (App\Livewire\Admin\Teacher\IndexTeacherDataTable, T039 part B), B2 "Tinta":
+    toolbar with the search, the table, and the pager (WithPagination, 10 a page). The row
+    buttons dispatch open-teacher-edit and open-teacher-delete to IndexTeacher, as before.
+--}}
+<section aria-label="Daftar guru" class="grid min-w-0 gap-3">
+    <x-ui.table-toolbar label="Saring guru" :count="number_format($teachers->total(), 0, ',', '.').' guru'.($search !== '' ? ' cocok' : '')">
+        <x-ui.search wire:model.live.debounce.300ms="search" id="cari-guru" label="Cari guru" placeholder="Cari nama, NIP, atau alamat" />
+    </x-ui.table-toolbar>
 
-    <div class="overflow-x-auto">
-        <table class="w-full overflow-hidden rounded-xl border-separate border-spacing-0 border-r-8 border-r-secondary-500/60 shadow-lg">
-            <thead class="bg-secondary-400 text-sm font-semibold text-white">
-                <tr>
-                    <th class="px-4 py-4 text-left">Guru</th>
-                    <th class="px-4 py-4">NIP</th>
-                    <th class="px-4 py-4">Gender</th>
-                    <th class="px-4 py-4">Tanggal Lahir</th>
-                    <th class="px-4 py-4 text-left">Alamat</th>
-                    <th class="px-4 py-4">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($teachers as $teacher)
-                    <tr class="odd:bg-white even:bg-slate-100 hover:bg-slate-50">
-                        <td class="whitespace-nowrap border px-4 py-3">
-                            <div class="flex items-center gap-3">
-                                <div class="h-12 w-12 overflow-hidden rounded-full border border-slate-200 bg-slate-100">
-                                    <img src="{{ asset('Assets/Logo/default-profile.png') }}" alt="Teacher avatar"
-                                        class="h-full w-full object-cover">
-                                </div>
-                                <div class="text-left">
-                                    <p class="font-semibold text-slate-700">{{ $teacher->name }}</p>
-                                    <p class="text-xs text-slate-400">{{ $teacher->user?->email ?? '-' }}</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="whitespace-nowrap border px-4 py-3 text-center">{{ $teacher->nip }}</td>
-                        <td class="whitespace-nowrap border px-4 py-3 text-center">{{ $teacher->gender }}</td>
-                        <td class="whitespace-nowrap border px-4 py-3 text-center">{{ $teacher->born_date }}</td>
-                        <td class="border px-4 py-3 text-left">{{ $teacher->address }}</td>
-                        <td class="whitespace-nowrap border px-4 py-3">
-                            <div class="flex items-center justify-center gap-2">
-                                <button type="button" title="Sunting guru"
-                                    wire:click="$dispatch('open-teacher-edit', { teacherId: {{ $teacher->id }} })"
-                                    class="rounded-md bg-warning-100 p-2 text-warning-700 transition hover:bg-warning-200 hover:text-warning-800">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path
-                                            d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                                        <path d="m15 5 4 4" />
-                                    </svg>
-                                </button>
-                                <button type="button" title="Hapus guru"
-                                    wire:click="$dispatch('open-teacher-delete', { teacherId: {{ $teacher->id }} })"
-                                    class="rounded-md bg-danger-100 p-2 text-danger-600 transition hover:bg-danger-200 hover:text-danger-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                        <path d="M3 6h18" />
-                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="border px-4 py-10 text-center text-sm text-slate-400">
-                            Belum ada data guru.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
+    @if ($teachers->isEmpty())
+        <x-ui.empty-state :title="$search !== '' ? 'Tidak ada guru yang cocok' : 'Belum ada data guru'" :level="2"
+            wire:loading.class="opacity-50" wire:target="search">
+            @if ($search !== '')
+                Tidak ada guru dengan nama, NIP atau alamat "{{ $search }}". Coba kata lain.
+            @else
+                Tambahkan guru satu per satu atau impor dari file Excel.
+            @endif
+        </x-ui.empty-state>
+    @else
+    <x-ui.table caption="Daftar guru" min-width="760px" dense
+        wire:loading.class="is-loading" wire:loading.attr="aria-busy" wire:target="search,gotoPage,previousPage,nextPage">
+        <x-slot:head>
+            <th scope="col">Nama</th>
+            <th scope="col">NIP</th>
+            <th scope="col">Jenis kelamin</th>
+            <th scope="col">Tanggal lahir</th>
+            <th scope="col">Alamat</th>
+            <th scope="col" class="text-right">Aksi</th>
+        </x-slot:head>
+
+        @foreach ($teachers as $teacher)
+            <tr wire:key="guru-{{ $teacher->id }}">
+                <th scope="row">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                        <x-ui.avatar :name="$teacher->name" size="sm" />
+                        <div class="grid min-w-0">
+                            <span>{{ $teacher->name }}</span>
+                            <span class="text-caption font-normal text-ink-2">{{ $teacher->user?->email ?? '-' }}</span>
+                        </div>
+                    </div>
+                </th>
+                <td class="whitespace-nowrap tabular-nums">{{ $teacher->nip }}</td>
+                <td class="whitespace-nowrap">{{ $teacher->gender }}</td>
+                <td class="whitespace-nowrap tabular-nums">{{ $teacher->born_date }}</td>
+                <td class="max-w-[260px] text-ink-2">{{ $teacher->address }}</td>
+                <td>
+                    <div class="flex items-center justify-end gap-1.5">
+                        <x-ui.icon-button icon="pencil" :label="'Sunting '.$teacher->name"
+                            wire:click="$dispatch('open-teacher-edit', { teacherId: {{ $teacher->id }} })" />
+                        <x-ui.icon-button icon="trash" tone="danger" :label="'Hapus '.$teacher->name"
+                            wire:click="$dispatch('open-teacher-delete', { teacherId: {{ $teacher->id }} })" />
+                    </div>
+                </td>
+            </tr>
+        @endforeach
+    </x-ui.table>
+
+    <x-ui.pagination :paginator="$teachers" item-label="guru" livewire
+        wire:loading.class="is-loading" wire:target="search,gotoPage,previousPage,nextPage" />
+    @endif
+</section>

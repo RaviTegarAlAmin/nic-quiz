@@ -1,15 +1,12 @@
-<div class="space-y-4">
-    <div class="rounded-lg border border-danger-200 bg-danger-50 px-4 py-4 text-sm text-danger-700">
-        <p class="font-semibold">Konfirmasi penghapusan guru</p>
-        <p class="mt-2">
-            Anda akan menghapus <span class="font-semibold">{{ $teacher?->name ?? '-' }}</span> dengan NIP
-            <span class="font-semibold">{{ $teacher?->nip ?? '-' }}</span>.
-        </p>
-    </div>
-
-    <div class="flex justify-end">
-        <x-button type="button" wire:click="delete" variant="danger" class="w-full md:w-auto">
-            Hapus Guru
-        </x-button>
-    </div>
+{{--
+    Delete a teacher (App\Livewire\Admin\Teacher\DeleteTeacher, T039 part B): the message of
+    IndexTeacher's x-ui.confirm "hapus-guru". The confirm button finds this component by the id
+    below and calls its delete(); the dialog stays open and locked until it returns.
+--}}
+<div id="hapus-guru-isi" class="grid gap-1">
+    <p class="m-0">
+        Data guru <strong>{{ $teacher?->name ?? '-' }}</strong> dengan NIP <strong>{{ $teacher?->nip ?? '-' }}</strong>
+        dihapus{{ $teacher?->user_id ? ' beserta akun masuknya' : '' }}.
+    </p>
+    <p class="m-0">Tindakan ini tidak bisa dibatalkan.</p>
 </div>
