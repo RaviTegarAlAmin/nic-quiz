@@ -8,7 +8,7 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
 - The task runner was started on m3 on 2026-12-09: `.agentic/scripts/run.sh status`.
-- m3: T014 to T018 done (T018: grades and classroom pages, 12 screenshots in docs/ui/pages; next task T019) (T015: guest layout, login, student profile, toast region, confirm; T016: student dashboard, skeleton placeholder, empty-state crash fixed in `AverageScores.php`, 25 render tests). Staff profile kept as `user/profile-staff.blade.php` until T033. T017: exam list and result rebuilt on real data only (no reference answer, Q-F2 open). Next task: T018. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`), for T018 B.
+- m3: T032 done (teacher and admin render tests, 26 before screenshots; `exams.show` is a stub). T014 to T018 done (T018: grades and classroom pages, 12 screenshots in docs/ui/pages; next task T019) (T015: guest layout, login, student profile, toast region, confirm; T016: student dashboard, skeleton placeholder, empty-state crash fixed in `AverageScores.php`, 25 render tests). Staff profile kept as `user/profile-staff.blade.php` until T033. T017: exam list and result rebuilt on real data only (no reference answer, Q-F2 open). Next task: T018. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`), for T018 B.
 
 ## Next
 1. m3 is approved (owner, 2026-12-09) and covers every role: student T014 to T021 and T031, teacher and admin T032 to T041 (page tables, rules 9 and 10 and the parts are in `docs/specs/m3-student-pages.md`). The first run was started on 2026-12-09 with the default cap of 5 tasks. Rule 8: the owner said yes on 2026-12-09, T031 removes the unused Livewire attempt page.
@@ -31,6 +31,8 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - `npm audit`: lodash-es (high), katex, quill; not from m2.
 - Other clones of this repo must be re-cloned or reset: history was rewritten on 2026-12-08.
 - Back end, for s1: profile allows passwords up to 24 (`UserController.php:25`) but login accepts 16 (`AuthController.php:32`); login reports unknown account and wrong password under different keys and timing; a failed login drops the typed username (no `withInput()`).
+
+- T032 front end: `exams.show` renders only "Exam Detail Here"; admin-classrooms overflows 16px on the old page; admin dashboard "Isi" is 0% on SQLite (integer division in the query, check on MySQL).
 
 ## Not verified yet
 - Dev stack: editing a Blade file and seeing it change, the queue doing a job, a second checkout beside the first, tests on MySQL.
