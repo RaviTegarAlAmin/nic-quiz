@@ -3,7 +3,7 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session held in agentic-coding-master)
 
 ## Now
-- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). T027 done (docs/product/ARD.md, nine records ARD-1 to ARD-9, all proposed; two review rounds; detail moved out for the TRD). Next T028.
+- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). T027 done (docs/product/ARD.md, nine records ARD-1 to ARD-9, all proposed; two review rounds; detail moved out for the TRD). T028 done (TRD, README, roadmap). T029 done (ARD-9 rewritten for containers: Docker, FrankenPHP, Redis accepted; TRD R-40 to R-52, GOALS o1 and PRD Q-7 aligned; two fix rounds). All d1 tasks done; milestone close review is next.
 - Design direction chosen: **B2 Tinta** (`docs/mockups/option-b2-tinta.html`).
 - m1-mockup-options is squash-merged into local `main`. `main` is ahead of origin and not pushed.
 - `m2-ui-foundation` is **approved** and running unattended; `m3-student-pages` is proposed:
@@ -24,6 +24,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
+- T029 ARD-9 containers: answer the new open questions Q-D7 to Q-D10 (server size, other sites and an existing reverse proxy, domain and DNS, image registry) plus Q-D1 to Q-D4 and Q-D6; approve removing `predis/predis` and `laravel/sail` (unused; config selects phpredis). o1 grew from size S to M. ARD.md is now about 630 lines.
 - T028 TRD and roadmap: closed by the planner (attempt cherry-picked, ERD.md label changed to must to match TRD.md section 3). Needs approval: TRD R-13 adds an HTML cleaner library (mews/purifier). Open: m3 spec calls the Livewire attempt page live (PRD Q-7); pass mark per subject is missing from the ERD (Q-8).
 - T027 ARD: all nine records are proposed. Answer the open questions Q-D1 to Q-D6 in ARD-9 (production DB, backups, deploy target: a push to main deploys over SSH, runs migrate --force, no tests, no backup; .agentic.json says none). ARD-4 would add app/Actions/ (new base folder, needs approval). ARD-4/7 rebuild of the controller exam page overturns DECISIONS.md:24 if PRD Q-7 is answered as recommended.
 - T026 ERD: answer Q-E1 (does every teacher have a NIP?), Q-E2 (one person both teacher and admin; recommended two accounts), Q-E3 (teachings per school year). Migration step 0 needs read-only duplicate checks on the real database (nis, nip, teachings): agents may not run them. Not click-tested: open docs/product/erd.html and click a box and a line in each view.

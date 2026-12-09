@@ -9,8 +9,8 @@ What the app does today, what is wrong with it, what it should become, and in wh
    finding by finding, with `file:line` and severity. Read when a PRD row cites an id.
 3. `ERD.md` (and `erd.html`, opened from the file system): tables today, the target with one
    `users` table, and the migration steps.
-4. `ARD.md`: nine architecture decisions, all **proposed** until the owner accepts them.
-5. `TRD.md`: requirements R-1 to R-49, each with its source and its check, and the roadmap.
+4. `ARD.md`: nine architecture decisions, proposed except the parts the owner accepted on 2026-12-09 (ARD-4, ARD-7, ARD-9).
+5. `TRD.md`: requirements R-1 to R-52, each with its source and its check, and the roadmap.
 
 ## Summary
 

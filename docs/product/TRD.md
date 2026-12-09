@@ -12,8 +12,10 @@ checked, and the order of milestones (T028).
 - **From**: PRD job or question (`S-n`, `T-n`, `H-n`, `AD-n`, `Q-n`) and audit finding (`A-n`
   `audit/auth.md`, `D-n` `audit/data.md`, `B-n` `audit/backend.md`, `F-n`
   `audit/frontend.md`). `P16`, `P22`, `P24` are under "Proposed" in `docs/TASKS.md`.
-- **ARD**: the record relied on. All ARD records are **proposed**, so how a row is met stays
-  recommended until the owner accepts the record. "none": a fix under any architecture.
+- **ARD**: the record relied on. ARD records are **proposed**, so how a row is met stays
+  recommended until the owner accepts the record; the parts marked **accepted** (Docker,
+  FrankenPHP, Redis in ARD-9; Q-7 in ARD-4 and ARD-7) are decided. "none": a fix under any
+  architecture.
 - **In**: the milestone that delivers it (section 3). "Q-n" in a row: holds as written only
   if the owner answers Q-n as recommended.
 - *Render test*: a feature test that renders a page to HTML; *html-shot* screenshots it at
@@ -40,7 +42,7 @@ checked, and the order of milestones (T028).
 | R-8 | `admin`, `teacher`, `student` middleware run on every Livewire action request, and every action that changes or reveals data calls a policy. Unused gates and policies are removed or wired in. | AD-3, AD-4, AD-5, AD-6; A-19 to A-25, A-27, A-28, A-32, P16 | ARD-2 | Test per admin Livewire action: teacher and student get 403. Review rejects an action without `authorize`. A-27, A-28: component removed or each action authorized. | s1 |
 | R-9 | A teacher reads and changes only their own exams, questions and assignments, and results of classes they teach. | T-4, T-5, T-7, T-8, T-10, T-11; A-14 to A-18, A-26, B-11, B-25 | ARD-2 | Test per teacher route and action: another teacher gets 403. | s1 |
 | R-10 | `teacher_id`, `student_id` and `status` never come from the request; record ids in Livewire components are `#[Locked]`. | T-5, T-8; A-17, A-21, A-23, B-7, B-12 | ARD-2 | Test: a posted foreign `teacher_id` is ignored; changing a locked id throws. | s1 |
-| R-11 | A student opens only their own attempt, and the answer key never reaches the browser during it. The Livewire attempt page and route (`routes/web.php:58`) go (Q-7); if kept, its check is restored. | S-14; A-11, A-12, B-5, B-14 | ARD-2, ARD-4 | Test: another student's attempt gives 403 or 404; `php artisan route:list` has no `exams.attempt`. | s1 |
+| R-11 | A student opens only their own attempt, and the answer key never reaches the browser during it. The Livewire attempt page and route (`routes/web.php:58`) go (Q-7, answered 2026-12-09). | S-14; A-11, A-12, B-5, B-14 | ARD-2, ARD-4 | Test: another student's attempt gives 403 or 404; `php artisan route:list` has no `exams.attempt`. | s1 |
 | R-12 | A student never sees another student's NIS; the classroom page lists names only. | S-12 (new in PRD) | ARD-2 | Render test: no classmate NIS in the HTML. | s1 |
 | R-13 | Question HTML is cleaned on save with an allow-list; viewer and editor render only Quill deltas or cleaned HTML. | S-7, T-5; F-2 | none | Test: a saved `<img onerror>` comes back without the handler. | s1 |
 
@@ -89,16 +91,19 @@ checked, and the order of milestones (T028).
 
 | R | Must | From | ARD | Check | In |
 |---|---|---|---|---|---|
-| R-40 | **Security, server**: debug off, `secure` session cookie over HTTPS, the OpenAI key only in the environment, `.env.example` lists every key the app reads with safe values and no secret. | B-46, B-48; `auth.md` section 3 | ARD-9 | The owner ticks the server checklist; review of `.env.example` against `env(` in `config/`. | o1 |
-| R-41 | **Security, dependencies**: no high advisory at release; unused packages removed. | P24; B-52, B-53 | ARD-9 | `npm audit --omit=dev` and `composer audit --locked` show no high. | o1 |
+| R-40 | **Security, server**: debug off, `secure` session cookie over HTTPS, `.env.example` lists every key the app reads with safe values and no secret. Secrets (`APP_KEY`, database and Redis passwords, the OpenAI key) reach the containers only from the server's env file (mode 600, `env_file:`), never from the image, the repo or a CI log; that file is backed up with the database. | B-46, B-48; `auth.md` section 3 | ARD-9 | The owner ticks the server checklist; review of `.env.example` against `env(` in `config/`; `docker run --rm <image> ls -a /app` shows no `.env`. | o1 |
+| R-41 | **Security, dependencies**: no high advisory at release; unused packages removed (`laravel/sail`; `predis/predis`, as phpredis is the Redis client), with the owner's approval. | P24; B-49, B-52, B-53 | ARD-9 | CI runs `npm audit --omit=dev` and `composer audit --locked`, no high; `composer show predis/predis` fails. | o1 |
 | R-42 | **Security, scripts**: nothing loads from a CDN; one Alpine, the copy Livewire ships. Q-9. | F-18, F-19, F-21 to F-23 | ARD-7 | `grep -rnE "jsdelivr\|unpkg\|cdnjs" resources/views` is empty. | m3 (student, exam), m4 (rest) |
 | R-43 | **Performance**: one whole class sits one exam at once with no lost answer. N is the largest `classrooms.capacity` the school confirms; until then 32 (`audit/data.md` line 400). A save costs the same number of queries however long the exam is. | PRD section 6; F-5 | ARD-4, ARD-8 | Test: N attempts start, save and submit, every answer stored; query count asserted per save. Load test: section 4. | e1 |
 | R-44 | **Accessibility**: student pages meet WCAG 2.1 AA: text contrast 4.5:1, focus indicator 3:1, keyboard and screen reader use, `lang="id"`, dialogs with `role="dialog"` and a focus trap, error toasts that stay. | S-13; F-14, F-31, F-32, P22 | ARD-7 | m3 render tests and html-shot; contrast list as in T013; options are labelled radios; one keyboard pass by the owner, with R-18's offline step. | m3 (m5, m6 for theirs) |
-| R-45 | **Deploys**: tests pass first; no deploy while an exam is open; `npm ci`. Every deploy and production migration stays an owner approval gate. | ARD-9 context (`.github/workflows/ci.yml:3-43`) | ARD-9 | `ci.yml` has a test job the deploy job needs; the checklist has the "no open exam" step. | o1 |
-| R-46 | **Backups**: daily, kept 30 days; one more before every `migrate`; one restored on a copy before ERD step 4. Q-D3. | `ERD.md` section 4 | ARD-9 | The deploy log shows the backup; the owner records the restore in `docs/DECISIONS.md`. | o1 (restore: r1) |
-| R-47 | **Time**: times are entered and shown in WIB. Q-D4. | `backend.md` section 7 | ARD-9 | Time-travel test: a 07:30 WIB exam opens at 07:30 WIB. | o1 |
+| R-45 | **Deploys by image**: CI builds the image (`npm ci`, Composer without dev packages) tagged with the commit and runs the tests on SQLite and on MySQL 8 before pushing it; the deploy pulls that tag, backs up, runs `migrate` in a one-off container, then replaces `app`, `worker` and `scheduler`; roll back by starting the previous tag. No deploy while an exam is open. Every deploy and production migration stays an owner approval gate. | ARD-9 context (`.github/workflows/ci.yml:3-43`) | ARD-9 | `ci.yml`: the push job needs the test jobs, the deploy job needs push and a required reviewer; the deploy log shows backup, migrate, `up -d` in that order; the checklist has the "no open exam" step; a rollback to the previous tag is tried once. | o1 |
+| R-46 | **Backups**: a daily `mysqldump` of the `mysql` container, kept 30 days, outside its volume and copied off the server; one more before every `migrate`; one restored into a throwaway MySQL container before ERD step 4, then once a term. Q-D3. | `ERD.md` section 4 | ARD-9 | The deploy log shows the backup and its size; the owner records the restore in `docs/DECISIONS.md`. | o1 (restore: r1) |
+| R-47 | **Time**: times are entered and shown in WIB; `APP_TIMEZONE` is the same in `app`, `worker` and `scheduler`. Q-D4. | `backend.md` section 7 | ARD-9 | Time-travel test: a 07:30 WIB exam opens at 07:30 WIB; `docker compose config` shows one `APP_TIMEZONE`. | o1 |
 | R-48 | **Logging**: one line per grading run with assignment id, API calls and tokens, no answer text; caught errors are reported. | B-36, B-50 | ARD-5 | Test with a log spy. | g1 |
 | R-49 | **Tests first**: an area has tests of its correct behaviour and of the bug before it is refactored; every bug fix adds a test; suites `unit` and `integration` on from s1. | B-51; `auth.md` section 10 | ARD-8 | `tests` in `.agentic.json`; each milestone's first task lists its tests. | s1 onwards |
+| R-50 | **Containers**: one `Dockerfile` (FrankenPHP, PHP 8.4, `pdo_mysql`, `redis` and `pcntl` extensions (`pcntl` so the queue worker can enforce `--timeout` and stop cleanly on SIGTERM during a deploy), Composer without dev packages and `--no-scripts`, assets built in a Node stage) and one `compose.yaml` with `app`, `worker` (`queue:work`) and `scheduler` (`schedule:work`) from that image, MySQL 8 and Redis; health checks on `app` (`/up`), `mysql` and `redis`; volumes for MySQL, Redis, `storage/app` and, in the own-certificates case only (Q-D8), FrankenPHP's Caddy data; logs to standard error; only `app` is reachable from outside. Development adds `compose.dev.yaml`. Octane stays off. | Owner 2026-12-09 (`docs/DECISIONS.md:5`); B-37, B-47 | ARD-9 | CI builds the image; `docker compose config` passes; on the server `docker compose ps` shows every service healthy; when the worker process exits (e.g. `docker compose exec worker php artisan queue:restart`, or `--max-time` running out), Docker starts it again (`restart: unless-stopped`) and `docker compose ps` shows it up. | o1 |
+| R-51 | **Redis**: cache, sessions, queue and maintenance mode use Redis through phpredis; Redis persists to its volume (append-only); the switch from the database store happens with no exam open. Q-D5 (answered yes). | Owner 2026-12-09; B-49, B-55 | ARD-9 | in the `app` container `php artisan config:show cache.default`, `config:show session.driver`, `config:show queue.default` and `config:show app.maintenance.store` each show `redis`, and `config:show app.maintenance.driver` shows `cache` (the store is used only with that driver, `config/app.php:122-123`); a logged-in session survives `docker compose up -d` with a new app image and a Redis restart. | o1 |
+| R-52 | **HTTPS**: FrankenPHP's own certificates if the server hosts only this app; otherwise the server's existing proxy forwards to the app port on `127.0.0.1` and the app trusts that proxy. No nginx container. Q-D8, Q-D9. | `auth.md` section 3; ARD-9 | ARD-9 | `curl -sI http://<domain>` redirects to `https://`; a feature test with `X-Forwarded-Proto: https` from the trusted proxy gets `https://` links (proxy case only). | o1 |
 
 ## 3. Roadmap
 
@@ -112,11 +117,11 @@ CDN scripts stay until then). Size: S is 1 to 3 tasks, M 4 to 6, L 7 to 10.
 | # | Milestone | Goal | Done when | After | Size |
 |---|---|---|---|---|---|
 | 1 | d1-product-docs | Audit, PRD, ERD, ARD, TRD | its row in `docs/GOALS.md`: read by the owner, roadmap re-planned | - | M |
-| 2 | o1-deploy-safety | A push to `main` cannot deploy untested code or migrate without a backup | R-40, R-41, R-45 to R-47 (R-46 restore: r1); `.agentic.json` records the deploy target | d1; Q-D1 to Q-D6 | S |
+| 2 | o1-deploy-safety | The app runs in Docker (FrankenPHP, MySQL 8, Redis, worker and scheduler containers); a push to `main` cannot deploy untested code or migrate without a backup | R-40, R-41, R-45 to R-47 (R-46 restore: r1), R-50 to R-52; today's database moved into the `mysql` container; `.agentic.json` records the deploy target | d1; Q-D1 to Q-D4, Q-D6 to Q-D10 (ARD-9) | M |
 | 3 | s1-auth-and-access | Each user reaches only their own pages and records; login hardened; P16 closed | R-1 to R-5, R-8 to R-13, R-39 (factories), R-49; `users.must_change_password` in an additive migration; the tests of `auth.md` section 10 pass | d1; o1 first is recommended, as merging s1 deploys | L |
 | 4 | e1-exam-lifecycle | The server decides when an attempt opens, saves and closes | R-7, R-14 to R-16, R-19, R-20, R-43 | s1 | M |
 | 5 | m3-student-pages | Student pages on the B2 components (existing spec) | its `docs/GOALS.md` row, plus R-17, R-18, R-42, R-44 | d1; m3 spec corrected first (Pages row "Exam attempt", rules 1 and 6; F-1, F-3, Q-7); s1; e1 recommended | L |
-| 6 | g1-scoring-queue | Grading in the background, correct, shown only when released | R-22 to R-29, R-48; one additive migration: `exam_assignments.results_released_at`, `embeddings.model`, `questions.ref_answer_embed_model`, UQ `embeddings.answer_id`; a supervised queue worker runs in production | e1; o1; owner's duplicate check on `embeddings.answer_id` | M |
+| 6 | g1-scoring-queue | Grading in the background, correct, shown only when released | R-22 to R-29, R-48; one additive migration: `exam_assignments.results_released_at`, `embeddings.model`, `questions.ref_answer_embed_model`, UQ `embeddings.answer_id`; the `worker` container (o1) runs the grading jobs in production | e1; o1; owner's duplicate check on `embeddings.answer_id` | M |
 | 7 | r1-roles-and-schema | One `users` table with a role; no delete removes results | R-6, R-21, R-33 to R-35, R-39 (seeders), R-46 (restore before step 4); ERD step 0, then 5, then 1 to 4 | s1; o1 (backups); owner's duplicate checks; Q-4, Q-E1 to Q-E3 | L |
 | 8 | m4-frontend-structure | One layout per context, scripts per page; Tailwind 4, Vite 7 and Livewire 4 (if released and supported) in one step (ARD-7) | its `docs/GOALS.md` row, plus R-42 on every page | m3 | L |
 | 9 | m5-teacher-pages | Teacher pages on the B2 components | R-30 to R-32, R-44; score change and release (g1) have pages | m4, g1 | L |
@@ -133,18 +138,22 @@ CDN scripts stay until then). Size: S is 1 to 3 tasks, M 4 to 6, L 7 to 10.
 
 ## 4. Open questions the roadmap waits on
 
-Each is **open**; the recommended answer is in the cited document.
+Each is **open** unless listed as answered; the recommended answer is in the cited document.
 
-- Before s1: PRD Q-2, Q-3, Q-7; the `app/Actions/` folder (ARD-4, a new base folder).
+- Answered on 2026-12-09: PRD Q-7 (controller exam page) and ARD-9 Q-D5 (Redis is used).
+- Before s1: PRD Q-2, Q-3; the `app/Actions/` folder (ARD-4, a new base folder).
 - Before e1: PRD Q-10. Before e1 and g1: PRD Q-5, Q-6, Q-8; the spending limit (ARD-5); for
   g1 also the owner's duplicate check on `embeddings.answer_id` (`ERD.md` section 4).
-- Before o1: Q-D1 to Q-D6 (ARD-9). Before r1: PRD Q-4, Q-11; Q-E1 to Q-E3 (ERD); the duplicate
-  checks of `ERD.md` section 4, step 0. Before m6: PRD Q-1.
+- Before o1: Q-D1 to Q-D4 and Q-D6 to Q-D10 (ARD-9: PHP version, what runs today, backups,
+  time zone, deploy target, server size, other sites and proxy, domain, registry); the
+  removal of `predis/predis` and `laravel/sail` (a dependency change). Before r1: PRD Q-4,
+  Q-11; Q-E1 to Q-E3 (ERD); the duplicate checks of `ERD.md` section 4, step 0. Before m6:
+  PRD Q-1.
 - **open**: R-13 needs an HTML cleaner, a new dependency. Recommended answer: approve
   `mews/purifier` (HTML Purifier).
 - **open**: R-28 needs a pass mark per subject (Q-8), but `courses` in `ERD.md` section 3.3 has
   no such column. Recommended answer: add `courses.pass_mark` to the ERD and `erd.html` once
   Q-8 is answered.
-- **open**: R-43 is tested on SQLite only. Which load test, and how many classes at once?
+- **open**: R-43's test runs on SQLite and on MySQL 8 in CI, which is no load test. Which load test, and how many classes at once?
   Recommended answer: before the first real exam after e1, the owner runs N browsers against a
   copy of production; one class at a time until the school says otherwise.

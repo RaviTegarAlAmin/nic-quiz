@@ -20,7 +20,7 @@ Recommended order with the milestones above: o1, s1, e1, m3, g1, r1, m4, m5, m6.
 
 | Milestone | Done when | Status |
 |---|---|---|
-| o1-deploy-safety | a push to `main` cannot deploy untested code or migrate without a backup; TRD R-40, R-41, R-45 to R-47 checked (R-46 restore: r1); `.agentic.json` records the deploy target | planned |
+| o1-deploy-safety | the app runs in Docker from one image (FrankenPHP app, queue worker and scheduler; MySQL 8 and Redis as containers; ARD-9) and today's database is moved into it; a push to `main` cannot deploy untested code or migrate without a backup; TRD R-40, R-41, R-45 to R-47 (R-46 restore: r1), R-50 to R-52 checked; `.agentic.json` records the deploy target | planned |
 | s1-auth-and-access | each user reaches only their own role's pages and records, login is hardened, P16 is closed; TRD R-1 to R-5, R-8 to R-13, R-39 (factories), R-49 checked; `users.must_change_password` added in an additive migration; the tests of `docs/product/audit/auth.md` section 10 pass | planned |
 | e1-exam-lifecycle | the server decides when an attempt opens, saves and closes; TRD R-7, R-14 to R-16, R-19, R-20, R-43 checked | planned |
 | g1-scoring-queue | grading runs as a queued job and students see results only when released; TRD R-22 to R-29, R-48 checked; one additive migration adds `exam_assignments.results_released_at`, `embeddings.model`, `questions.ref_answer_embed_model` and UQ `embeddings.answer_id` | planned |

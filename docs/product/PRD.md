@@ -125,8 +125,8 @@ still has to decide (T025). Evidence is cited from the four audit files.
 
 ## 4. Open questions
 
-Each question is **open**. Later documents assume the recommended answer until the owner
-says otherwise.
+Each question is **open** unless marked answered. Later documents assume the recommended
+answer until the owner says otherwise.
 
 | # | Question | Recommended answer | Source |
 |---|---|---|---|
@@ -136,7 +136,7 @@ says otherwise.
 | Q-4 | Are classes and results kept per school year? | Yes: a school year and a "student in class for that year" record. | D-11, `data.md` Q-2 |
 | Q-5 | Is `(similarity + 1) / 2` the essay score? | No: the AI score is a suggestion the teacher confirms or changes; a blank answer scores 0. | B-22, B-29, `backend.md` section 3 |
 | Q-6 | When does a student see scores and reference answers? | After the assignment has ended and the teacher releases results. | F-13, `frontend.md` Q-F2, `auth.md` Q-3 |
-| Q-7 | Which exam page does m3 rebuild? | The controller page students use; the Livewire page and its route are removed. | F-1, `frontend.md` Q-F1, `auth.md` Q-4 |
+| Q-7 | Which exam page does m3 rebuild? | **Answered** (owner, 2026-12-09, as recommended): the controller page students use, with Alpine.js; the Livewire page and its route are removed. | F-1, `frontend.md` Q-F1, `auth.md` Q-4 |
 | Q-8 | Is the pass mark (KKM) set per subject? | Yes, by the admin, per subject. | F-13 (75 is hard-coded) |
 | Q-9 | May pages load scripts from a CDN (an outside server)? | No; everything ships with the app. | F-18, F-19, `frontend.md` Q-F3 |
 | Q-10 | How does a session outlast a long exam? Duration has no cap (`app/Livewire/ExamAssignment/AssignClasses.php:33`). | Keep 120 minutes, let every autosave extend it, show "your answers are saved"; or cap duration at 120. | `auth.md` section 3, Q-5 |
