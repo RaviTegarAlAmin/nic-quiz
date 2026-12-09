@@ -1,5 +1,5 @@
 <x-layouts.guest title="Masuk">
-    <x-ui.card>
+    <x-ui.card variant="frame">
         <x-slot:head>
             <div class="flex min-w-0 items-center gap-3">
                 <img src="{{ asset('Assets/Logo/Logo-MTs-Nurul-Islam-Cisauk.png') }}" alt="" class="size-11 shrink-0 object-contain">

@@ -114,7 +114,7 @@
                         <p class="m-0 text-ink-2">Mulai {{ $startDate }} {{ $startTime }} · Berakhir {{ $endDate }} {{ $endTime }}</p>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+                    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
                         <x-ui.stat :value="$examTakers->count()" label="Peserta" hint="siswa yang mulai mengerjakan" />
                         <x-ui.stat :value="$gradedCount" label="Sudah dinilai" hint="punya nilai akhir" />
                         <x-ui.stat :value="$examTakers->count() - $gradedCount" label="Belum dinilai" hint="menunggu penilaian" />

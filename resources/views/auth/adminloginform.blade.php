@@ -1,5 +1,5 @@
 <x-layouts.guest title="Masuk Admin">
-    <x-ui.card>
+    <x-ui.card variant="frame">
         <x-slot:head>
             <div class="grid min-w-0 gap-1.5">
                 <x-ui.tag status="warn" class="justify-self-start">Khusus admin</x-ui.tag>

@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <x-ui.stat :value="number_format($stats['total'], 0, ',', '.')" label="Guru" hint="terdaftar di sekolah" />
         <x-ui.stat :value="number_format($stats['male'], 0, ',', '.')" label="Laki-laki" hint="guru laki-laki" />
         <x-ui.stat :value="number_format($stats['female'], 0, ',', '.')" label="Perempuan" hint="guru perempuan" />

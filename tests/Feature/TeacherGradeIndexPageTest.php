@@ -125,8 +125,8 @@ class TeacherGradeIndexPageTest extends TestCase
         $this->assertHtmlSeesInOrder($html, ['Bunga Citra Lestari', '3 dari 3', 'Selesai', '33,3', 'jauh di bawah KKM 75']);
         $this->assertHtmlSeesInOrder($html, ['Dimas Saputra', '0 dari 3', 'Tidak dikirim', 'belum dinilai']);
         $this->assertHtmlSeesInOrder($html, ['Rina Aulia Putri', 'NIS', '2 dari 3', 'Selesai', 'belum dinilai']);
-        $this->assertMatchesRegularExpression('#<div[^>]*>\s*<span class="row-span-2[^"]*">2</span>\s*<span[^>]*>Sudah dinilai</span>#', $html);
-        $this->assertMatchesRegularExpression('#<div[^>]*>\s*<span class="row-span-2[^"]*">2</span>\s*<span[^>]*>Belum dinilai</span>#', $html);
+        $this->assertMatchesRegularExpression('#<div[^>]*>\s*<span class="[^"]*row-span-2[^"]*">2</span>\s*<span[^>]*>Sudah dinilai</span>#', $html);
+        $this->assertMatchesRegularExpression('#<div[^>]*>\s*<span class="[^"]*row-span-2[^"]*">2</span>\s*<span[^>]*>Belum dinilai</span>#', $html);
         $this->assertStringContainsString(
             'href="'.e(route('teacher.exams.grade.correction', [$this->exam, $finished]).'?examTakerId='.$attempts['Rina Aulia Putri']->id).'"',
             $html,
@@ -151,8 +151,8 @@ class TeacherGradeIndexPageTest extends TestCase
             ->call('changeCurrentAssignment', $finished->id);
         $html = $component->html();
 
-        $this->assertMatchesRegularExpression('#<span class="row-span-2[^"]*">3</span>\s*<span[^>]*>Sudah dinilai</span>#', $html);
-        $this->assertMatchesRegularExpression('#<span class="row-span-2[^"]*">0</span>\s*<span[^>]*>Belum dinilai</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="[^"]*row-span-2[^"]*">3</span>\s*<span[^>]*>Sudah dinilai</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="[^"]*row-span-2[^"]*">0</span>\s*<span[^>]*>Belum dinilai</span>#', $html);
         $this->assertHtmlSeesInOrder($html, ['Rina Aulia Putri', '66,7', 'di bawah KKM 75', 'Ahmad Rizki Pratama', '100,0', 'Bunga Citra Lestari', '0,0']);
         $this->assertStringNotContainsString('belum dinilai', $html);
         $this->assertStringNotContainsString('Tidak dikirim', $html);
@@ -170,7 +170,7 @@ class TeacherGradeIndexPageTest extends TestCase
             ->html();
 
         $this->assertStringContainsString('Belum ada siswa kelas 8.1 yang mengerjakan ujian ini.', $html);
-        $this->assertMatchesRegularExpression('#<span class="row-span-2[^"]*">0</span>\s*<span[^>]*>Peserta</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="[^"]*row-span-2[^"]*">0</span>\s*<span[^>]*>Peserta</span>#', $html);
 
         $this->writeChosenState('teacher-exam-grades-no-attempt', $html);
     }

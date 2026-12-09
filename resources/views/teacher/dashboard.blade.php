@@ -66,7 +66,7 @@
         <section aria-labelledby="ringkasan-mengajar-judul" class="min-w-0">
             <h2 id="ringkasan-mengajar-judul" class="sr-only">Ringkasan mengajar</h2>
 
-            <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+            <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
                 <x-ui.stat :value="$courseNames->count()" label="Mapel"
                     :hint="$courseNames->isNotEmpty() ? $listNames($courseNames) : 'belum ada mapel'" />
 

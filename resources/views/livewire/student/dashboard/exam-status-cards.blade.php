@@ -24,7 +24,7 @@
 <section aria-labelledby="ringkasan-ujian-judul" class="min-w-0">
     <h2 id="ringkasan-ujian-judul" class="sr-only">Ringkasan ujian</h2>
 
-    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <x-ui.stat :value="$upcoming" label="Ujian Mendatang" :href="route('student.exams.index')"
             :hint="$upcoming > 0 ? 'belum dimulai' : 'belum ada jadwal'" />
 

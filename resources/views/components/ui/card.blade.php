@@ -4,7 +4,8 @@
     Props:
     - title: heading text in the card head; no head when empty and no `head` slot is given.
     - level: heading level of the title, 2 to 4 (default 3).
-    - variant: frame (2px line and offset shadow, default) | box (1.5px line, no shadow).
+    - variant: box (1.5px line, no shadow, default; the mockup's content cards) | frame (2px
+      line and offset shadow; a card that is the whole screen, such as the login sheet).
     - flush: true drops the body padding (for lists and tables that run to the edge).
 
     Slots: default (body), `head` (replaces the title), `actions` (right side of the head),
@@ -15,7 +16,7 @@
 @props([
     'title' => null,
     'level' => 3,
-    'variant' => 'frame',
+    'variant' => 'box',
     'flush' => false,
 ])
 

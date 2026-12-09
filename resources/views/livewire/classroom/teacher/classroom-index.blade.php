@@ -83,7 +83,7 @@
             @if ($currentClassroom)
                 <h2 class="m-0 text-2xl font-bold leading-tight [font-stretch:85%] [overflow-wrap:anywhere]">{{ $currentLabel }}</h2>
 
-                <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-2"
+                <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink"
                     wire:loading.class="opacity-50" wire:target="changeCurrentTeaching">
                     <x-ui.stat :value="$students->count()" label="Siswa" :hint="$maleCount.' laki-laki · '.$femaleCount.' perempuan'" />
                     <x-ui.stat :value="$assignmentCount" label="Ujian" hint="ditugaskan di pengajaran ini" />

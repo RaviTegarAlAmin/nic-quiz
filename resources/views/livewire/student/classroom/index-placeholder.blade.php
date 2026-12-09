@@ -10,7 +10,7 @@
         <x-ui.skeleton class="w-64 max-w-full" />
     </div>
 
-    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         @for ($stat = 0; $stat < 3; $stat++)
             <div class="flex min-w-0 items-center gap-3.5 bg-sheet px-4 py-4">
                 <x-ui.skeleton variant="block" class="h-10 w-8" />

@@ -98,8 +98,8 @@ class AdminClassroomRightPanelTest extends TestCase
         $this->assertHtmlSeesInOrder($html, ['Wali kelas', 'Sri Wahyuni, S.Pd.', 'NIP 198503122010010001', 'Ganti Wali Kelas']);
         $this->assertHtmlSeesInOrder($html, ['Mengampu:', 'Matematika']);
         $this->assertHtmlSeesInOrder($html, ['Tingkat', '8', 'Kapasitas', '32 siswa', 'Ubah Kelas', 'Hapus Kelas']);
-        $this->assertMatchesRegularExpression('#<span class="row-span-2[^"]*">4</span>\s*<span[^>]*>Siswa</span>#', $html);
-        $this->assertMatchesRegularExpression('#<span class="row-span-2[^"]*">2</span>\s*<span[^>]*>Perempuan</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="[^"]*row-span-2[^"]*">4</span>\s*<span[^>]*>Siswa</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="[^"]*row-span-2[^"]*">2</span>\s*<span[^>]*>Perempuan</span>#', $html);
         $this->assertStringContainsString('role="progressbar" aria-label="Kursi terisi"', $html);
         $this->assertStringContainsString('4/32 · 28 kursi tersisa', html_entity_decode($html));
         $this->assertHasNoOldParts($html);

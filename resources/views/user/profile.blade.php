@@ -22,9 +22,9 @@
 @endphp
 
 <x-dynamic-component :component="$isStudent ? 'layouts.student' : 'layouts.staff'" title="Profil saya">
-    <h1 class="m-0 mb-5 text-title font-bold leading-tight [font-stretch:85%]">Profil saya</h1>
+    <h1 class="m-0 mb-[18px] text-title font-bold leading-tight [font-stretch:85%]">Profil saya</h1>
 
-    <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div class="grid items-start gap-[18px] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <x-ui.card id="data-diri" title="Data diri" level="2">
             <div class="mb-4 flex min-w-0 items-center gap-3">
                 <x-ui.avatar :name="$user->getUserProfileName()" size="lg" />

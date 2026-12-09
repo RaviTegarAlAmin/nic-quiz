@@ -36,7 +36,7 @@
         <p class="m-0 text-ink-2 [overflow-wrap:anywhere]">{{ $summary }}</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <x-ui.stat :value="$students->count()" label="Siswa" hint="termasuk kamu" />
         <x-ui.stat :value="$femaleCount" label="Perempuan" :hint="$femaleCount.' dari '.$students->count().' siswa'" />
         <x-ui.stat :value="$maleCount" label="Laki-laki" :hint="$maleCount.' dari '.$students->count().' siswa'" />

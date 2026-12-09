@@ -70,7 +70,7 @@ class StudentClassroomPageRenderTest extends TestCase
         $this->assertStringNotContainsString('bg-gray-', $html);
         $this->assertStringNotContainsString('lucide', $html);
 
-        preg_match_all('#<span class="row-span-2[^"]*">(\d+)</span>#', $html, $stats);
+        preg_match_all('#<span class="[^"]*row-span-2[^"]*">(\d+)</span>#', $html, $stats);
         $this->assertSame(['8', '4', '4'], $stats[1]);
         $this->writePage('student-classroom', $response);
     }
