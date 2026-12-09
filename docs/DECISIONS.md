@@ -2,6 +2,8 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | m3-student-pages approved and its first run started before the runner fixes listed in the toolkit status | owner said to start
+2026-12-09 | Teacher and admin pages are part of m3 (T032 to T041); m5 and m6 are dropped; the slug stays m3-student-pages; teacher and admin share one new layout, components/layouts/staff; pages with no mockup of their own are built from the components in the shell of their role | owner: the mockup on every page of every role in one milestone. Known cost: one long branch (19 tasks) before anything merges
 2026-12-09 | m3 may change the exam page's JavaScript and pass existing values from a controller to its view; it fixes the audit's front-end defects (F-3 to F-15, F-19, F-31, P21 to P23) with each page; server rules stay for later milestones | owner: mockup and UI/UX bugs first; a rebuilt page that still loses answers would be worse than the old one
 2026-12-09 | The student result page prints neither the reference answer nor the correct option until the owner answers Q-F2 | showing them is a product decision, not a view detail
 2026-12-09 | T030 closed by the planner: two runs failed for toolkit reasons (session ended while the engineer worked; 60 minute limit during a 25 minute seeding); the engineer's files were taken from the attempt branch and the planner ran the checks (login page, Vite assets, login as student, teacher and admin, Redis sessions, tests in the container, clean git status) | the work was complete; a third run would have hit the same limit

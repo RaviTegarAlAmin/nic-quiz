@@ -11,7 +11,7 @@
  ".agentic/core/workflow.md": "9b215046884723845c00c0604a92b244759304eb50a589dadb08d39b5543afdc",
  ".agentic/scripts/figcraft.py": "3aa6ab2dd3ac5ae838639d10931f7fe83b72cd4a77f8c299c3ad940e8eee85a7",
  ".agentic/scripts/gate.py": "4d0789c5fb0649f0aba49f961c524680a5409abe913f817e13e9bff0dc038709",
- ".agentic/scripts/run.sh": "affd7da3413a37110903185317ebbaa7296dc71935328e492fa3e60f9d690c6e",
+ ".agentic/scripts/run.sh": "d2911c6a5005a80e361cd926e8dbb35ee73112534fb510c483e2ae6f22f24ef6",
  ".agentic/scripts/run_queue.py": "f52cccdf114ed6bf1a5158f1dfdb7f5ea576629f541508be1a1c7b5dc81902e9",
  ".agentic/scripts/secret-scan.sh": "f36f6edd555bee252610e1761e0fd957cb151ef9d803f9cb5a77298cd640535e",
  ".agentic/scripts/session-start.sh": "f8607ee5b3453c0f68029cc0b3180c8d86c3fb040f310acaecd6739e45bc0fea",

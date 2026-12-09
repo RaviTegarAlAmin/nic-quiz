@@ -7,12 +7,12 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - m2-ui-foundation is merged (B2 Tinta tokens, font, student layout, 36 components, tests). The gallery has no route; it is rendered by `tests/Feature/UiGalleryTest.php` and shown in `docs/ui/gallery.png`.
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
-- Nothing is running in the task runner.
+- The task runner was started on m3 on 2026-12-09: `.agentic/scripts/run.sh status`.
 
 ## Next
-1. Owner reads `docs/specs/m3-student-pages.md` (rewritten: controller exam page with Alpine.js, UI and UX defects fixed with each page, front end only) and approves m3 (T014 to T021, T031), saying yes or no to rule 8 (remove the unused Livewire attempt page).
-2. Before m3 runs: the toolkit fixes in `agentic-coding-master/docs/STATUS.md` "Next" (the runner must survive a session that ends early; m3 has nine tasks, more than the default cap of 5 per run).
-3. Then m5 teacher pages and m6 admin pages on the same components; back end after (s1, e1, g1, r1). The TRD roadmap order is parked.
+1. m3 is approved (owner, 2026-12-09) and covers every role: student T014 to T021 and T031, teacher and admin T032 to T041 (page tables, rules 9 and 10 and the parts are in `docs/specs/m3-student-pages.md`). The first run was started on 2026-12-09 with the default cap of 5 tasks. Rule 8 (remove the unused Livewire attempt page, T031) still needs the owner's yes or no before T031 is reached.
+2. Not done before this run: the toolkit fixes in `agentic-coding-master/docs/STATUS.md` "Next" (the runner must survive a session that ends early; m3 has 19 tasks, more than the default cap of 5 per run: four runs, or a higher cap).
+3. Back end after m3 (s1, e1, g1, r1); m5 and m6 are folded into m3. The TRD roadmap order is parked.
 4. Owner keeps reading `docs/product/` on branch `agent/d1-product-docs` and answers its open questions; merge that branch when the owner says so. Delete branch `agent/c1-dev-container` and its worktree (its work is in `main`).
 
 ## Blocked

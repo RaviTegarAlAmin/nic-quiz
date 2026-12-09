@@ -26,7 +26,7 @@ fi
 if tmux has-session -t "$session" 2>/dev/null; then
   echo "already running: tmux attach -t $session" >&2; exit 1
 fi
-args=$(printf '%q ' "$@")
+args=""; [ $# -gt 0 ] && args=$(printf '%q ' "$@")   # printf with no arguments would pass an empty one
 tmux new-session -d -s "$session" -c "$main" \
   "env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT python3 .agentic/scripts/run_queue.py $args 2>&1 | tee -a $(printf '%q' "$log")"
 echo "started in tmux session $session"
