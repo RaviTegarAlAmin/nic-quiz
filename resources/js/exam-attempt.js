@@ -176,7 +176,7 @@ function registerExamAttempt() {
                 return false
             }
 
-            return String(answer).replace(/[\s ​]+/g, '') !== ''
+            return String(answer).replace(/[\s\u00A0\u200B]+/g, '') !== ''
         },
 
         isFlagged(questionId) {
