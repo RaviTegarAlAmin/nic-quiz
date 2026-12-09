@@ -1,72 +1,58 @@
-<div>
-    {{-- Header --}}
-    <div class="animate-pulse h-11 w-56 bg-gray-300 rounded-xl mb-6"></div>
-
-    <div class="grid lg:grid-cols-5 grid-cols-2 gap-3">
-
-        {{-- Left col --}}
-        <div class="lg:col-span-3 col-span-2 flex flex-col gap-3">
-
-            {{-- Statistik Ujian card --}}
-            <div class="animate-pulse border border-gray-200 rounded-xl p-4 space-y-3">
-                <div class="h-3 w-28 bg-gray-300 rounded"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="h-20 bg-gray-300 rounded-xl"></div>
-                    <div class="h-20 bg-gray-300 rounded-xl"></div>
-                </div>
-                <div class="grid grid-cols-4 gap-3">
-                    <div class="h-14 bg-gray-300 rounded-xl"></div>
-                    <div class="h-14 bg-gray-300 rounded-xl"></div>
-                    <div class="h-14 bg-gray-300 rounded-xl"></div>
-                    <div class="h-14 bg-gray-300 rounded-xl"></div>
-                </div>
-            </div>
-
-            {{-- Rata-Rata chart card --}}
-            <div class="animate-pulse border border-gray-200 rounded-xl p-4 space-y-3">
-                <div class="h-3 w-36 bg-gray-300 rounded"></div>
-                @foreach ([75, 60, 15, 50, 10, 5] as $w)
-                    <div class="flex items-center gap-3">
-                        <div class="h-3 w-20 bg-gray-300 rounded shrink-0"></div>
-                        <div class="h-5 bg-gray-300 rounded" style="width: {{ $w }}%"></div>
-                    </div>
-                @endforeach
-            </div>
-
-        </div>
-
-        {{-- Right col --}}
-        <div class="col-span-2 flex flex-col gap-3">
-
-            {{-- Ujian Aktif card --}}
-            <div class="animate-pulse border border-gray-200 rounded-xl p-4 space-y-3">
-                <div class="h-3 w-24 bg-gray-300 rounded"></div>
-                @for ($i = 0; $i < 3; $i++)
-                    <div class="flex justify-between items-center">
-                        <div class="space-y-2">
-                            <div class="h-3 w-32 bg-gray-300 rounded"></div>
-                            <div class="h-2.5 w-20 bg-gray-300 rounded"></div>
-                        </div>
-                        <div class="h-8 w-20 bg-gray-300 rounded-full"></div>
-                    </div>
-                @endfor
-            </div>
-
-            {{-- Aktivitas Terakhir card --}}
-            <div class="animate-pulse border border-gray-200 rounded-xl p-4 space-y-3">
-                <div class="h-3 w-28 bg-gray-300 rounded"></div>
-                @for ($i = 0; $i < 4; $i++)
-                    <div class="flex justify-between items-center">
-                        <div class="space-y-2">
-                            <div class="h-3 w-28 bg-gray-300 rounded"></div>
-                            <div class="h-2.5 w-20 bg-gray-300 rounded"></div>
-                        </div>
-                        <div class="h-6 w-10 bg-gray-300 rounded-lg"></div>
-                    </div>
-                @endfor
-            </div>
-
-        </div>
-
+{{--
+    Loading placeholder of the student dashboard (Main is #[Lazy]). Same grid as main.blade.php,
+    built from x-ui.skeleton (spec rule 5): greeting, the three exam counts, active exams beside
+    the averages, latest scores. The card titles are the real ones; nothing else is invented.
+--}}
+<div class="grid min-w-0 grid-cols-1 gap-[18px]" aria-busy="true">
+    <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <x-ui.skeleton variant="block" class="h-9 w-56 max-w-full" label="Memuat dashboard" />
+        <x-ui.skeleton class="w-72 max-w-full" />
     </div>
+
+    <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3">
+        @for ($stat = 0; $stat < 3; $stat++)
+            <div class="flex min-w-0 items-center gap-3.5 bg-sheet px-4 py-4">
+                <x-ui.skeleton variant="block" class="h-10 w-8" />
+                <x-ui.skeleton :lines="2" class="w-40 max-w-full" />
+            </div>
+        @endfor
+    </div>
+
+    <div class="grid min-w-0 grid-cols-1 items-start gap-[18px] xl:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+        <x-ui.card title="Ujian Aktif" :level="2" flush>
+            <ul class="m-0 list-none p-0" aria-hidden="true">
+                @for ($row = 0; $row < 3; $row++)
+                    <li class="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3.5 border-t border-rule px-3 py-[11px] first:border-t-0 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:px-4">
+                        <x-ui.skeleton variant="block" class="h-6 w-11" />
+                        <x-ui.skeleton :lines="2" />
+                        <x-ui.skeleton variant="block" class="hidden h-8 w-20 sm:block" />
+                    </li>
+                @endfor
+            </ul>
+        </x-ui.card>
+
+        <x-ui.card title="Rata-rata per mata pelajaran" :level="2" variant="box" flush>
+            <ul class="m-0 list-none divide-y divide-rule p-0" aria-hidden="true">
+                @for ($row = 0; $row < 4; $row++)
+                    <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5">
+                        <x-ui.skeleton variant="block" class="h-6 w-11" />
+                        <x-ui.skeleton />
+                        <x-ui.skeleton variant="block" class="h-6 w-12" />
+                    </li>
+                @endfor
+            </ul>
+        </x-ui.card>
+    </div>
+
+    <x-ui.card title="Nilai terbaru" :level="2" variant="box" flush>
+        <ul class="m-0 list-none divide-y divide-rule p-0" aria-hidden="true">
+            @for ($row = 0; $row < 5; $row++)
+                <li class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3">
+                    <x-ui.skeleton />
+                    <x-ui.skeleton />
+                    <x-ui.skeleton variant="block" class="h-6 w-14" />
+                </li>
+            @endfor
+        </ul>
+    </x-ui.card>
 </div>

@@ -8,7 +8,7 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
 - The task runner was started on m3 on 2026-12-09: `.agentic/scripts/run.sh status`.
-- m3: T014 and T015 done (T015: guest layout and login pages, student profile, toast region P22, confirm P23, x-cloak fix, welcome page and `layout/secondary` deleted; staff profile kept as `user/profile-staff.blade.php` until T033). Next task: T016. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`, no such column), for T018 B.
+- m3: T014 to T016 done (T015: guest layout, login, student profile, toast region, confirm; T016: student dashboard, skeleton placeholder, empty-state crash fixed in `AverageScores.php`, 25 render tests). Staff profile kept as `user/profile-staff.blade.php` until T033. Next task: T017. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`), for T018 B.
 
 ## Next
 1. m3 is approved (owner, 2026-12-09) and covers every role: student T014 to T021 and T031, teacher and admin T032 to T041 (page tables, rules 9 and 10 and the parts are in `docs/specs/m3-student-pages.md`). The first run was started on 2026-12-09 with the default cap of 5 tasks. Rule 8 (remove the unused Livewire attempt page, T031) still needs the owner's yes or no before T031 is reached.
@@ -20,6 +20,7 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - Nothing.
 
 ## Needs me
+- T016 back end, for s1: `StudentDashboardService` selects `t.name` and `c.name` under one name, lists every course not just the student's class, selects `et.start_at` instead of `ea.start_at`, and `firstOrFail()` 404s a student whose class has no teaching; `StudentExamController.php:106` has `dd('gagal')` and `startAttempt` does not check `published` (the dashboard now hides unpublished rows). The dashboard has no hero card for the next exam (no data for it).
 - Do not put the app in service before s1: any student can open another student's attempt and see the answer key (audit auth A-11, A-12); teachers can change other teachers' exams (A-14 to A-17); admin Livewire actions have no admin check (P16).
 - Decide when `main` may be pushed (it deploys). The production server's `git pull` may fail since history was rewritten on 2026-12-08; check the Actions run of the last push.
 - Approve or refuse: remove `predis/predis` and `laravel/sail`; add `mews/purifier` (TRD R-13); new folder `app/Actions/` (ARD-4).

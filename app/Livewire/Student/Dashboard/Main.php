@@ -5,22 +5,28 @@ namespace App\Livewire\Student\Dashboard;
 use App\Services\Dashboard\Student\StudentDashboardService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Lazy;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Lazy]
+#[Layout('components.layouts.student')]
+#[Title('Dashboard')]
 class Main extends Component
 {
-    #[Layout('layout.main')]
-
     public array $activeExams;
+
     public array $finishedExams;
+
     public array $latestScores;
+
     public array $averageScores;
+
     public $tempDashboardData;
 
-    public function mount(){
+    public function mount()
+    {
 
-        $service = new StudentDashboardService();
+        $service = new StudentDashboardService;
 
         $dashboardData = $service->getDashboardData();
 
@@ -32,7 +38,8 @@ class Main extends Component
         $this->averageScores = $dashboardData['average_scores'];
     }
 
-    public function placeholder(){
+    public function placeholder()
+    {
 
         return view('livewire.student.dashboard.main-placeholder');
 

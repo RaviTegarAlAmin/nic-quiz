@@ -134,6 +134,10 @@ class StudentPageRenderTest extends TestCase
         $response->assertDontSee('aria-invalid="true"', false);
     }
 
+    /**
+     * Many items: three active exams (ongoing, on hold, not started), three graded subjects and
+     * one without a grade, five latest attempts out of six.
+     */
     public function test_the_student_dashboard_renders_its_five_parts(): void
     {
         Livewire::withoutLazyLoading();
@@ -141,9 +145,131 @@ class StudentPageRenderTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('student.dashboard'));
 
         $response->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('<title>Dashboard - NIC-Quiz</title>', $html);
+        $this->assertStringContainsString('aria-label="Menu siswa"', $html);
+        $response->assertSee('Halo, Rina');
+        $response->assertSee('2 ujian sedang dibuka, 1 lagi dijadwalkan.');
         $response->assertSee('Bab 3 Gaya dan Gerak');
         $response->assertSee('Persamaan Linear Satu Variabel');
+        $this->assertSame(3, substr_count($html, 'wire:key="ujian-aktif-'));
+        $this->assertSame(3, substr_count($html, 'wire:key="rata-rata-'));
+        $this->assertSame(5, substr_count($html, 'wire:key="nilai-terbaru-'));
+        $response->assertSee('3 dari 3 ujian selesai sudah dinilai, KKM 75');
+        $response->assertSee('Tertinggi 91,0 (IPA). Terendah 68,0 (Bahasa Indonesia).');
+        $response->assertSee('1 mapel di bawah KKM');
+        $response->assertDontSee('Sedang dikerjakan');
+        $this->assertStringNotContainsString('h-64', $html);
         $this->writePage('student-dashboard', $response);
+    }
+
+    /**
+     * Active exams follow the exam list: an unpublished assignment is left out of the list, the
+     * greeting summary and the stat cards, and a submitted attempt shows "Selesai" instead of a
+     * start button. An attempt without finished_at is "Belum selesai", never "Sedang dikerjakan".
+     */
+    public function test_the_student_dashboard_hides_unpublished_exams_and_marks_submitted_ones(): void
+    {
+        Livewire::withoutLazyLoading();
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+        $teaching = Teaching::where('classroom_id', $newStudent->classroom_id)->sole();
+        $submitted = $this->assignExam($teaching, 'Praktik Menggambar Ragam Hias', ExamAssignment::factory()->ongoing());
+        $unpublished = $this->assignExam($teaching, 'Kuis Draf Belum Terbit', ExamAssignment::factory()->ongoing());
+        $unpublished->update(['published' => false]);
+        ExamTakerFactory::new()->for($submitted)->for($newStudent)->create(['finished_at' => now()->subMinutes(5), 'status' => 'finished']);
+        ExamTakerFactory::new()->for($unpublished)->for($newStudent)->create();
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.dashboard'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'wire:key="ujian-aktif-'));
+        $this->assertStringContainsString('wire:key="ujian-aktif-'.$submitted->id.'"', $html);
+        $this->assertStringNotContainsString('wire:key="ujian-aktif-'.$unpublished->id.'"', $html);
+        $response->assertSee('1 ujian sedang dibuka.');
+        $response->assertSee('Selesai<span class="sr-only">: Praktik Menggambar Ragam Hias</span>', false);
+        $this->assertStringNotContainsString(route('student.exams.start', ['assignment' => $submitted->id]), $html);
+        $this->assertStringNotContainsString(route('student.exams.start', ['assignment' => $unpublished->id]), $html);
+        $response->assertSee('Belum selesai');
+        $response->assertDontSee('Sedang dikerjakan');
+    }
+
+    /**
+     * Empty: no exam, no attempt, no grade, while courses exist (the averages query lists every
+     * course with a null average; this divided by zero before).
+     */
+    public function test_the_student_dashboard_renders_for_a_student_with_no_exams_and_no_grades(): void
+    {
+        Livewire::withoutLazyLoading();
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.dashboard'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $response->assertSee('Halo, Bagas');
+        $response->assertSee('Belum ada ujian yang dibuka atau dijadwalkan untukmu.');
+        $response->assertSee('belum ada jadwal');
+        $response->assertSee('tidak ada yang berlangsung');
+        $response->assertSee('belum ada yang selesai');
+        $response->assertSee('Belum ada ujian aktif');
+        $response->assertSee('Belum ada nilai');
+        $response->assertSee('Belum ada ujian yang kamu kerjakan');
+        foreach (['ujian-aktif-', 'rata-rata-', 'nilai-terbaru-'] as $rowKey) {
+            $this->assertStringNotContainsString('wire:key="'.$rowKey, $html);
+        }
+        $this->writePage('student-dashboard-empty', $response);
+    }
+
+    /**
+     * One item: one finished exam, graded under the KKM; no active exam.
+     */
+    public function test_the_student_dashboard_renders_one_graded_exam(): void
+    {
+        Livewire::withoutLazyLoading();
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+        $assignment = $this->assignExam(Teaching::where('classroom_id', $newStudent->classroom_id)->sole(), 'Kuis Seni Rupa Dua Dimensi', ExamAssignment::factory()->finished());
+        $attempt = ExamTakerFactory::new()->finished()->for($assignment)->for($newStudent)->create();
+        Grade::factory()->for($attempt)->create(['exam_score' => 70]);
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.dashboard'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $response->assertSee('Belum ada ujian aktif');
+        $this->assertSame(1, substr_count($html, 'wire:key="rata-rata-'));
+        $this->assertSame(1, substr_count($html, 'wire:key="nilai-terbaru-'));
+        $response->assertSee('Kuis Seni Rupa Dua Dimensi');
+        $response->assertSee('1 dari 1 ujian selesai sudah dinilai, KKM 75');
+        $response->assertSee('Baru satu mata pelajaran yang dinilai.');
+        $response->assertSee('1 mapel di bawah KKM');
+        $response->assertSee('Remedial');
+        $this->writePage('student-dashboard-one', $response);
+    }
+
+    /**
+     * The dashboard is lazy: the first response is the layout with the skeleton placeholder
+     * (spec rule 5), no spinner and no invented numbers.
+     */
+    public function test_the_student_dashboard_placeholder_uses_the_skeleton(): void
+    {
+        $response = $this->actingAs($this->user)->get(route('student.dashboard'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('aria-label="Menu siswa"', $html);
+
+        preg_match('#<main id="konten".*?</main>#s', $html, $main);
+        $this->assertNotEmpty($main);
+        $this->assertStringContainsString('aria-busy="true"', $main[0]);
+        $this->assertStringContainsString('role="status"', $main[0]);
+        $this->assertStringContainsString('Memuat dashboard', $main[0]);
+        $this->assertGreaterThan(20, substr_count($main[0], 'bg-rule-soft motion-safe:animate-pulse'));
+        $this->assertStringNotContainsString('animate-spin', $main[0]);
+        $this->assertStringNotContainsString('bg-gray-300', $main[0]);
+        $this->assertDoesNotMatchRegularExpression('#>\s*\d+([.,]\d+)?\s*<#', $main[0]);
+        $response->assertDontSee('Bab 3 Gaya dan Gerak');
+        $this->writePage('student-dashboard-loading', $response);
     }
 
     public function test_the_student_exam_list_renders(): void
@@ -433,6 +559,25 @@ class StudentPageRenderTest extends TestCase
             ]);
             Grade::factory()->for($attempt)->create(['exam_score' => [91, 68][$index]]);
         }
+    }
+
+    /**
+     * A student alone in a new class 7.1 with one subject and no exam. The dashboard service
+     * needs a teaching in the student's class.
+     */
+    private function createStudentInNewClass(string $name, string $courseName, string $courseCode): Student
+    {
+        $teacher = Teacher::factory()->create(['name' => 'Hendra Gunawan, S.Pd.', 'gender' => 'Laki-Laki']);
+        $classroom = Classroom::factory()->create(['name' => '7.1', 'grade' => '7', 'homeroom_teacher_id' => $teacher->id]);
+        Teaching::factory()
+            ->for(Course::factory()->create(['name' => $courseName, 'code' => $courseCode]))
+            ->for($teacher)
+            ->for($classroom)
+            ->create();
+
+        $user = User::factory()->create(['name' => $name]);
+
+        return Student::factory()->for($user)->for($classroom)->create(['name' => $name, 'gender' => 'Laki-Laki']);
     }
 
     /**
