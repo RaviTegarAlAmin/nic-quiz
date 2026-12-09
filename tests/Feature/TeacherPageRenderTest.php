@@ -115,7 +115,7 @@ class TeacherPageRenderTest extends TestCase
         $response = $this->actingAs($this->teacher->user)->get(route('exams.edit', $this->exam));
 
         $response->assertOk();
-        $response->assertSee('Ubah Data Ujian');
+        $response->assertSee('Sunting ujian');
         $response->assertSee('Ulangan Harian: Persamaan Linear Satu Variabel');
         $html = $response->getContent();
         $this->assertStringContainsString('multiple_choice', $html);

@@ -6,7 +6,7 @@
     Props: as ui.input (label, help, error, invalid, required, optional, hideLabel, preview).
     The slot is the initial text (leave it empty with wire:model or x-model).
     Everything else (id, name, rows, maxlength, wire:model, x-model, disabled, ...) goes on the
-    <textarea>. Default id and error key: as ui.input.
+    <textarea>. Default id and error key: as ui.input. In an Alpine x-for, x-bind:id as in ui.input.
 --}}
 @props([
     'label' => null,
@@ -63,7 +63,7 @@
 @endphp
 
 @if ($hasField)
-    <x-ui.field :for="$textareaId" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
+    <x-ui.field :for="$textareaId" :bind-for="$attributes->get('x-bind:id')" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
         <textarea {{ $textareaAttributes }}>{{ $slot }}</textarea>
     </x-ui.field>
 @else

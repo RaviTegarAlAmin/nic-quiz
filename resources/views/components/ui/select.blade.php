@@ -10,7 +10,7 @@
     - placeholder: a first empty option ("" value), e.g. "Pilih kelas".
     - label, help, error, invalid, required, optional, hideLabel, preview: as ui.input.
     Everything else (id, name, wire:model, x-model, disabled, ...) goes on the <select>.
-    Default id and error key: as ui.input.
+    Default id and error key: as ui.input. In an Alpine x-for, x-bind:id as in ui.input.
 --}}
 @props([
     'options' => [],
@@ -66,7 +66,7 @@
         ]);
 @endphp
 
-<x-ui.field :for="$selectId" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
+<x-ui.field :for="$selectId" :bind-for="$attributes->get('x-bind:id')" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
     <div class="relative min-w-0">
         <select {{ $selectAttributes }}>
             @if (filled($placeholder))

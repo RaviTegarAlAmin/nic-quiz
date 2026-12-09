@@ -17,6 +17,8 @@
     - required: adds "(wajib)" to the label. optional: adds "(opsional)".
     - group: renders a fieldset with a legend instead of a label, described by help and error.
     - hideLabel: keeps the label for screen readers only.
+    - bindFor: Alpine expression for the label's for, when the control sits in an x-for and gets
+      its id from x-bind:id (ui.input, ui.select and ui.textarea pass their x-bind:id here).
 --}}
 @props([
     'for' => null,
@@ -27,6 +29,7 @@
     'optional' => false,
     'group' => false,
     'hideLabel' => false,
+    'bindFor' => null,
 ])
 
 @php
@@ -55,7 +58,7 @@
 @else
     <div {{ $attributes->class('grid min-w-0 content-start gap-1.5') }}>
         @if (filled($label))
-            <label @if ($for) for="{{ $for }}" @endif class="{{ $labelClasses }}">
+            <label @if ($for) for="{{ $for }}" @endif @if (filled($bindFor)) x-bind:for="{{ $bindFor }}" @endif class="{{ $labelClasses }}">
                 {{ $label }}
                 @if ($required)<span class="font-normal text-ink-2">(wajib)</span>@endif
                 @if ($optional)<span class="font-normal text-ink-2">(opsional)</span>@endif

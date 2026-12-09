@@ -25,6 +25,7 @@ document.addEventListener('alpine:init', () => {
         deletedQuestions: [],
         newQuestions: [],
         updatedQuestions: [],
+        pendingDelete: null,
 
         //Autosave Properties
         autoSavePoll: null,
@@ -123,7 +124,56 @@ document.addEventListener('alpine:init', () => {
 
             })
 
+            this.nameQuillControls(quill, questionId)
+
             this.quillEditors[questionId] = quill
+        },
+
+        //Names for Quill's toolbar buttons (it renders them without any) and for the text area
+        nameQuillControls(quill, questionId) {
+            const toolbarLabels = {
+                bold: 'Tebal',
+                italic: 'Miring',
+                underline: 'Garis bawah',
+                strike: 'Coret',
+                'script:sub': 'Subskrip',
+                'script:super': 'Superskrip',
+                'list:ordered': 'Daftar bernomor',
+                'list:bullet': 'Daftar berbutir',
+                link: 'Tautan',
+                formula: 'Rumus',
+                clean: 'Hapus format',
+            }
+
+            const toolbar = quill.getModule('toolbar')?.container
+
+            if (toolbar) {
+                toolbar.setAttribute('role', 'toolbar')
+                toolbar.setAttribute('aria-label', 'Format teks soal')
+
+                toolbar.querySelectorAll('button').forEach((button) => {
+                    const format = [...button.classList].find((name) => name.startsWith('ql-'))?.slice(3)
+                    const label = toolbarLabels[button.value ? `${format}:${button.value}` : format]
+
+                    if (label) {
+                        button.setAttribute('aria-label', label)
+                        button.setAttribute('title', label)
+                    }
+                })
+            }
+
+            quill.root.setAttribute('role', 'textbox')
+            quill.root.setAttribute('aria-multiline', 'true')
+            quill.root.setAttribute('aria-labelledby', `teks-soal-label-${questionId}`)
+        },
+
+        //Option label 1..n shown as A..
+        optionLetter(label) {
+            const number = Number(label)
+
+            return Number.isInteger(number) && number >= 1 && number <= 26
+                ? String.fromCharCode(64 + number)
+                : String(label)
         },
 
         //Question Preview. Need to improve for the rich text
@@ -193,6 +243,32 @@ document.addEventListener('alpine:init', () => {
             this.questions.splice(index, 1)
             delete this.minimizedQuestion[questionId]
             delete this.quillEditors[questionId]
+        },
+
+        //Delete asks first (F-27): the trash button opens the confirm "hapus-soal"
+        requestDeleteQuestion(question, index) {
+            this.pendingDelete = {
+                id: question.id,
+                number: index + 1,
+                preview: this.getRawQuestionPreview(question.question),
+            }
+
+            this.$dispatch('open-modal', 'hapus-soal')
+        },
+
+        confirmDeleteQuestion() {
+            if (!this.pendingDelete) {
+                return
+            }
+
+            const index = this.questions.findIndex((item) => item.id === this.pendingDelete.id)
+
+            if (index !== -1) {
+                this.addDeletedQuestion(this.pendingDelete.id, index)
+            }
+
+            this.pendingDelete = null
+            this.$nextTick(() => this.$refs.addQuestion?.focus())
         },
 
         createEmptyQuestion() {

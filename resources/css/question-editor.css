@@ -1,0 +1,50 @@
+/*
+ * Question editor (exam/edit, T036): Quill's snow theme and KaTeX's styles from the bundle
+ * (F-21, F-23: no jsDelivr), loaded only by the exam edit page, then fitted to B2 "Tinta".
+ */
+@import 'quill/dist/quill.snow.css';
+@import 'katex/dist/katex.min.css';
+
+.question-editor .ql-toolbar.ql-snow {
+    border: var(--line-thin-width, 1.5px) solid var(--ink);
+    border-radius: var(--r) var(--r) 0 0;
+    background: var(--head);
+    font-family: var(--font);
+}
+
+.question-editor .ql-container.ql-snow {
+    border: var(--line-thin-width, 1.5px) solid var(--ink);
+    border-top: 0;
+    border-radius: 0 0 var(--r) var(--r);
+    background: var(--sheet);
+    font-family: var(--font);
+    font-size: 1rem;
+}
+
+.question-editor .ql-editor {
+    min-height: 7rem;
+    color: var(--ink);
+}
+
+.question-editor .ql-editor.ql-blank::before {
+    color: var(--ink-2);
+    font-style: normal;
+}
+
+.question-editor .ql-container.ql-snow:focus-within {
+    outline: 2px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+.question-editor .ql-snow.ql-toolbar button:focus-visible {
+    outline: 2px solid var(--indigo);
+    outline-offset: 1px;
+}
+
+.question-editor .ql-snow .ql-tooltip {
+    z-index: 20;
+    border: var(--line-thin-width, 1.5px) solid var(--ink);
+    border-radius: var(--r);
+    color: var(--ink);
+    box-shadow: none;
+}
