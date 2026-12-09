@@ -2,10 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\Classroom;
+use App\Models\Course;
+use App\Models\Teacher;
+use App\Models\Teaching;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Teaching>
+ * @extends Factory<Teaching>
  */
 class TeachingFactory extends Factory
 {
@@ -17,7 +21,9 @@ class TeachingFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'course_id' => Course::factory(),
+            'teacher_id' => Teacher::factory(),
+            'classroom_id' => Classroom::factory(),
         ];
     }
 }
