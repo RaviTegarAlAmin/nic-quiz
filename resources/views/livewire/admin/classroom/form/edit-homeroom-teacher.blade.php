@@ -1,41 +1,20 @@
-<div class="rounded-xl border border-secondary-200 bg-secondary-50/40 p-4">
-
-    <label class="text-xs font-semibold uppercase tracking-wide text-gray-400">
-        Pilih Wali Kelas
-    </label>
-
-    <select wire:model="selectedTeacherId" class="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm">
-        <option value="">-- Pilih guru --</option>
+<div class="grid gap-3 rounded-ui border-line-thin border-ink bg-sheet p-3.5">
+    <x-ui.select wire:model="selectedTeacherId" id="kelas-{{ $classroomId }}-wali" label="Pilih wali kelas"
+        placeholder="Pilih guru" required>
         @foreach ($teachers as $teacher)
-            <option value="{{ $teacher['id'] }}">
-                {{ $teacher['name'] }}{{ $teacher['nip'] ? ' — NIP ' . $teacher['nip'] : '' }}
+            <option value="{{ $teacher['id'] }}" wire:key="guru-{{ $teacher['id'] }}">
+                {{ $teacher['name'] }}{{ $teacher['nip'] ? ' — NIP '.$teacher['nip'] : '' }}
             </option>
         @endforeach
-    </select>
+    </x-ui.select>
 
-    @error('selectedTeacherId')
-        <p class="mt-1 text-xs text-danger-600">{{ $message }}</p>
-    @enderror
-
-    <div class="mt-4 flex justify-end gap-2">
-        <x-button variant="outline" x-on:click="activeEdit=null" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
+    <div class="flex flex-wrap justify-end gap-2">
+        <x-ui.button size="sm" x-on:click="activeEdit = null" wire:loading.attr="disabled" wire:target="save">
             Batal
-        </x-button>
-
-        <x-button variant="success" wire:click="save" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
-            <span wire:loading.remove wire:target="save">Simpan</span>
-            <span wire:loading wire:target="save">Menyimpan...</span>
-        </x-button>
-
-        <x-button
-        x-show=""
-        variant="danger" wire:click="deleteHomeroomTeacher" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
-            <span wire:loading.remove wire:target="deleteHomeroomTeacher">Hapus</span>
-            <span wire:loading wire:target="deleteHomeroomTeacher">Menyimpan...</span>
-        </x-button>
+        </x-ui.button>
+        <x-ui.button size="sm" variant="primary" icon="save" wire:click="save" wire:target="save"
+            wire:loading.attr="disabled" wire:loading.class="is-loading" loading-text="Menyimpan...">
+            Simpan
+        </x-ui.button>
     </div>
-
 </div>

@@ -1,94 +1,57 @@
-<div class="p-5">
+@php
+    $schedules = $currentClassroomSchedules ?? [];
+    $hasLessons = collect($schedules)->flatten(1)->contains(fn ($period): bool => is_array($period) && ! empty($period['schedule_id']));
+@endphp
 
-    @php
-        $schedules = $currentClassroomSchedules;
-    @endphp
-
-    {{-- Header --}}
+<div class="grid gap-3 py-1">
     <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-            Jadwal
-        </p>
-        <p class="mt-1 text-sm text-gray-500">
-            Jadwal pelajaran mingguan
-        </p>
+        <h3 class="m-0 text-lg font-bold leading-tight [font-stretch:85%]">Jadwal</h3>
+        <p class="m-0 text-meta text-ink-2">Jadwal pelajaran mingguan</p>
     </div>
 
-    {{-- Empty state --}}
-    @if (empty($schedules))
-        <div
-            class="mt-6 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-gray-200 py-10 text-center">
-            <p class="text-sm font-medium text-gray-600">
-                Belum ada jadwal terhubung
-            </p>
-            <p class="text-xs text-gray-400">
-                Jadwal pelajaran belum diatur untuk kelas ini
-            </p>
-        </div>
+    @if (! $hasLessons)
+        <x-ui.empty-state title="Belum ada jadwal" level="4">
+            Jadwal pelajaran belum diatur untuk kelas ini.
+        </x-ui.empty-state>
     @else
-        {{-- Days as columns --}}
-        <div class="mt-4 flex gap-3 overflow-x-auto pb-2">
+        <div role="region" aria-label="Jadwal mingguan kelas {{ $currentClassroomOverview['name'] ?? '' }}" tabindex="0"
+            class="flex min-w-0 gap-2.5 overflow-x-auto rounded-ui pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">
             @foreach ($schedules as $day => $periods)
-                <div wire:key="day-{{ $day }}" class="flex w-20 flex-shrink-0 flex-col gap-1.5">
-
-                    <p class="px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                        {{ $day }}
-                    </p>
+                <section wire:key="day-{{ $day }}" aria-label="{{ $day }}" class="flex w-28 shrink-0 flex-col gap-1.5">
+                    <h4 class="m-0 px-1 text-caption font-semibold text-ink-2">{{ $day }}</h4>
 
                     @if (empty($periods))
-                        <div
-                            class="rounded-lg border border-dashed border-gray-200 px-2 py-3 text-center text-[11px] text-gray-400">
+                        <p class="m-0 rounded-ui border-line-thin border-dashed border-rule px-2 py-3 text-center text-meta text-ink-2">
                             Tidak ada jadwal
-                        </div>
+                        </p>
                     @else
-                        <div class="flex flex-col gap-1.5">
-
+                        <ol class="m-0 flex list-none flex-col gap-1.5 p-0">
                             @foreach ($periods as $periodCode => $period)
                                 @if (empty($period['schedule_id']))
-                                    <div wire:key="period-{{ $periodCode }}"
-                                        class="rounded-lg border border-dashed border-gray-200 px-2 py-2 text-center text-[11px] text-gray-400">
+                                    <li wire:key="period-{{ $day }}-{{ $periodCode }}"
+                                        class="rounded-ui border-line-thin border-dashed border-rule px-2 py-2 text-center text-meta text-ink-2">
                                         Kosong
-                                    </div>
+                                    </li>
                                 @else
-                                    <div wire:key="period-{{ $period['schedule_id'] }}" x-data="{ hovered: false }"
-                                        @mouseenter="hovered = true" @mouseleave="hovered = false"
-                                        class="rounded-lg border border-gray-200 bg-white px-2 py-2 transition-colors hover:border-secondary-200 hover:bg-secondary-50">
-                                        <p class="truncate text-xs font-semibold text-gray-800">
-                                            {{ $period['course_code'] }}
-                                        </p>
-                                        <p class="mt-0.5 truncate text-[11px] text-gray-500">
+                                    @php
+                                        $startsAt = \Carbon\Carbon::parse($period['start_at']);
+                                    @endphp
+                                    <li wire:key="period-{{ $period['schedule_id'] }}"
+                                        class="min-w-0 rounded-ui border-line-thin border-ink bg-sheet px-2 py-1.5">
+                                        <p class="m-0 truncate text-sm font-bold">{{ $period['course_code'] }}</p>
+                                        <p class="m-0 truncate text-meta text-ink-2" title="{{ $period['teacher'] }}">
                                             {{ \App\Support\StringFormatter\NameFormatter::shortenName($period['teacher']) }}
                                         </p>
-
-                                        <div x-show="hovered" x-transition:enter="transition ease-out duration-150"
-                                            x-transition:enter-start="opacity-0 -translate-y-1"
-                                            x-transition:enter-end="opacity-100 translate-y-0"
-                                            x-transition:leave="transition ease-in duration-100"
-                                            x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-                                            class="mt-1.5 flex items-center justify-between border-t border-gray-100 pt-1.5 text-[10px] text-gray-500"
-                                            style="display: none;">
-                                            <span>
-                                                Awal
-                                                <span class="font-semibold text-gray-700">
-                                                    {{ \Carbon\Carbon::parse($period['start_at'])->format('H:i') }}
-                                                </span>
-                                            </span>
-                                            <span>
-                                                Akhir
-                                                <span class="font-semibold text-gray-700">
-                                                    {{ \Carbon\Carbon::parse($period['start_at'])->addMinutes($period['duration'])->format('H:i') }}
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </div>
+                                        <p class="m-0 text-caption tabular-nums text-ink-2">
+                                            {{ $startsAt->format('H:i') }}–{{ $startsAt->copy()->addMinutes($period['duration'])->format('H:i') }}
+                                        </p>
+                                    </li>
                                 @endif
                             @endforeach
-                        </div>
+                        </ol>
                     @endif
-
-                </div>
+                </section>
             @endforeach
         </div>
     @endif
-
 </div>

@@ -1,53 +1,29 @@
-<div class="p-5">
+@php
+    $teachings = $currentClassroomTeachings ?? [];
+@endphp
 
-    @php
-        $teachings = $currentClassroomTeachings
-    @endphp
-
-    {{-- Header --}}
+<div class="grid gap-3 py-1">
     <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-            Pengajaran
-        </p>
-        <p class="mt-1 text-sm text-gray-500">
-            {{ count($teachings ?? []) }} mata pelajaran diampu di kelas ini
-        </p>
+        <h3 class="m-0 text-lg font-bold leading-tight [font-stretch:85%]">Pengajaran</h3>
+        <p class="m-0 text-meta text-ink-2">{{ count($teachings) }} mata pelajaran diampu di kelas ini</p>
     </div>
 
-    {{-- Empty state --}}
     @if (empty($teachings))
-        <div
-            class="mt-6 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-gray-200 py-10 text-center">
-            <p class="text-sm font-medium text-gray-600">
-                Belum ada pengajaran terhubung
-            </p>
-            <p class="text-xs text-gray-400">
-                Mata pelajaran dan guru pengampu belum diatur untuk kelas ini
-            </p>
-        </div>
+        <x-ui.empty-state title="Belum ada pengajaran" level="4">
+            Mata pelajaran dan guru pengampu belum diatur untuk kelas ini.
+        </x-ui.empty-state>
     @else
-        {{-- List --}}
-        <div class="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+        <ul class="m-0 grid list-none grid-cols-1 gap-2.5 p-0 md:grid-cols-2">
             @foreach ($teachings as $teaching)
-                <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-
-                    <span
-                        class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-secondary-200 bg-secondary-50 text-xs font-bold text-secondary-700">
-                        {{ $teaching['course_code'] }}
-                    </span>
-
+                <li wire:key="teaching-{{ $teaching['teaching_id'] ?? $loop->index }}"
+                    class="flex min-w-0 items-center gap-3 rounded-ui border-line-thin border-ink bg-sheet px-3.5 py-3">
+                    <x-ui.tag code>{{ $teaching['course_code'] }}</x-ui.tag>
                     <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-gray-800">
-                            {{ $teaching['course_name'] }}
-                        </p>
-                        <p class="mt-0.5 truncate text-xs text-gray-500">
-                            {{ $teaching['teacher_name'] }}
-                        </p>
+                        <p class="m-0 truncate text-sm font-semibold">{{ $teaching['course_name'] }}</p>
+                        <p class="m-0 truncate text-meta text-ink-2">{{ $teaching['teacher_name'] }}</p>
                     </div>
-
-                </div>
+                </li>
             @endforeach
-        </div>
+        </ul>
     @endif
-
 </div>

@@ -1,51 +1,28 @@
-<div x-data="{ modal: false }">
-    <x-card>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <div class="md:col-span-2 flex">
-                <div><x-label for="name" class="mr-3">Nama</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="name" type="text" id="name" wire:model.blur="name"
-                        placeholder="Tulis nama kelas..." />
-                </div>
+{{--
+    Add a classroom (App\Livewire\Admin\Classroom\AddClassroom), B2 "Tinta". Fields name, capacity
+    and grade; the action addClassroom() runs from a confirm dialog, as the old view asked first.
+--}}
+<div class="min-w-0">
+    <x-ui.card title="Tambah kelas" variant="box" :level="2">
+        <form class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-4" novalidate
+            x-on:submit.prevent="$dispatch('open-modal', 'tambah-kelas')">
+            <div class="min-w-0 md:col-span-2">
+                <x-ui.input id="tambah-kelas-nama" name="name" wire:model.blur="name" label="Nama kelas"
+                    placeholder="Contoh: 9D" autocomplete="off" required />
             </div>
+            <x-ui.input id="tambah-kelas-kapasitas" name="capacity" type="number" wire:model.blur="capacity"
+                label="Kapasitas" min="1" max="36" inputmode="numeric" required />
+            <x-ui.select id="tambah-kelas-tingkat" name="grade" wire:model.blur="grade" label="Tingkat"
+                placeholder="Pilih tingkat" :options="[7 => 'Kelas 7', 8 => 'Kelas 8', 9 => 'Kelas 9']" required />
 
-
-            <div class=" flex">
-                <div><x-label for='capacity' class=" mr-3">Kapasitas</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="capacity" type="text" id="capacity" wire:model.blur="capacity"
-                        placeholder="Masukkan Kapasitas Kelas" />
-                </div>
+            <div class="md:col-span-4">
+                <x-ui.button type="submit" variant="primary" icon="plus">Tambah kelas</x-ui.button>
             </div>
+        </form>
+    </x-ui.card>
 
-
-            <div class="flex">
-                <div><x-label for="grade" class="mr-3">Tingkat</x-label></div>
-                <div class="flex-1">
-                    <select wire:model.blur="grade" id="grade"
-                        class="w-full border border-slate-400 focus:border-primary-100 focus:ring-1 focus:ring-primary-400 shadow-sm hover:shadow-md rounded-sm text-sm font-normal py-1 px-2 focus:outline-none">
-                        <option value="">Piih Tingkat...</option>
-                        @for ($i = 7; $i <= 9; $i++)
-                            <option value="{{ $i }}">{{ $i }}</option>
-                        @endfor
-                    </select>
-                </div>
-                @error('grade')
-                    <div class=" text-danger-500 text-sm">
-                        {{ $message }}
-                    </div>
-                @enderror
-            </div>
-
-            <x-submit-button class=" col-span-4" x-on:click="modal=!modal">Tambah Kelas</x-submit-button>
-
-            <x-modal message="Tambah Kelas Baru?">
-                <x-submit-button class=" bg-success-700 border-2 border-transparent hover:border-success-800 hover:bg-success-700" wire:click="addClassroom"
-                    x-on:click="modal=!modal">Ya</x-submit-button>
-            </x-modal>
-
-        </div>
-    </x-card>
-
-
+    <x-ui.confirm name="tambah-kelas" tone="info" title="Tambah kelas baru?" confirm-label="Ya, tambah"
+        loading-text="Menyimpan..." action="$wire.addClassroom()">
+        Kelas dengan nama dan tingkat ini dibuat dan muncul di daftar kelas.
+    </x-ui.confirm>
 </div>

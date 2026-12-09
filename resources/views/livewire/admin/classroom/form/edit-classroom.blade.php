@@ -1,31 +1,23 @@
-<div class="rounded-xl border border-secondary-200 bg-secondary-50/40 p-4">
+<div class="grid gap-3 rounded-ui border-line-thin border-ink bg-head p-3.5">
+    <h3 class="m-0 text-body font-bold">Ubah data kelas</h3>
 
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <x-form wire:model="name" name="name" label="Nama Kelas" placeholder="Contoh: 9A" />
+        <x-ui.input wire:model="name" id="kelas-{{ $classroomId }}-nama" label="Nama kelas" placeholder="Contoh: 9A" required />
 
-        <select wire:model.blur="grade" id="grade"
-            name="grade"
-            class="w-full border border-secondary-100 focus:border-secondary-400 focus:ring-1 focus:ring-primary-400 shadow-sm hover:shadow-md rounded-sm text-sm font-normal py-1 px-2 focus:outline-none">
-            <option value="">Pilih Tingkat...</option>
-            @for ($i = 7; $i <= 9; $i++)
-                <option value="{{ $i }}">{{ $i }}</option>
-            @endfor
-        </select>
+        <x-ui.select wire:model.blur="grade" id="kelas-{{ $classroomId }}-tingkat" label="Tingkat" placeholder="Pilih tingkat"
+            :options="[7 => '7', 8 => '8', 9 => '9']" required />
 
-        <x-form wire:model="capacity" name="capacity" type="number" label="Kapasitas" placeholder="Contoh: 32" />
+        <x-ui.input wire:model="capacity" id="kelas-{{ $classroomId }}-kapasitas" type="number" min="1" inputmode="numeric"
+            label="Kapasitas" placeholder="Contoh: 32" required />
     </div>
 
-    <div class="mt-4 flex justify-end gap-2">
-        <x-button variant="outline" x-on:click="activeEdit = null" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
+    <div class="flex flex-wrap justify-end gap-2">
+        <x-ui.button size="sm" x-on:click="activeEdit = null" wire:loading.attr="disabled" wire:target="save">
             Batal
-        </x-button>
-
-        <x-button variant="success" wire:click="save" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
-            <span wire:loading.remove wire:target="save">Simpan</span>
-            <span wire:loading wire:target="save">Menyimpan...</span>
-        </x-button>
+        </x-ui.button>
+        <x-ui.button size="sm" variant="primary" icon="save" wire:click="save" wire:target="save"
+            wire:loading.attr="disabled" wire:loading.class="is-loading" loading-text="Menyimpan...">
+            Simpan
+        </x-ui.button>
     </div>
-
 </div>
