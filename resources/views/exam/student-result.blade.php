@@ -16,6 +16,11 @@
 
     Status from the final score, KKM 75 (in text, not colour alone): at or above 75 "Lulus",
     60 to below 75 "Remedial", below 60 "Tidak lulus"; without a grade "Belum dinilai".
+
+    Once graded, a question without a score counts 0: autosave stores only the questions the
+    student changed and CorrectionService scores only the answers that exist, so a question with
+    no answer row never gets a score and adds nothing to the final score. Without a grade, an
+    attempt that was never sent (no finished_at) says so instead of "sedang dinilai".
 --}}
 @php
     $kkm = 75;
@@ -37,8 +42,10 @@
     $answersByQuestion = $questionAnswers->keyBy('question_id');
     $hasAnswer = fn ($answer): bool => $answer !== null && trim((string) $answer->answer) !== '';
 
+    $isGraded = $grade !== null;
+
     $typeLabels = ['multiple_choice' => 'Pilihan ganda', 'essay' => 'Esai'];
-    $countsByType = collect($typeLabels)->map(function (string $label, string $type) use ($questions, $answersByQuestion, $hasAnswer): array {
+    $countsByType = collect($typeLabels)->map(function (string $label, string $type) use ($questions, $answersByQuestion, $hasAnswer, $isGraded): array {
         $ofType = $questions->where('type', $type);
         $answers = $ofType->map(fn ($question) => $answersByQuestion->get($question->id));
         $scored = $answers->filter(fn ($answer): bool => $answer !== null && is_numeric($answer->score));
@@ -47,7 +54,7 @@
             'label' => $label,
             'count' => $ofType->count(),
             'answered' => $answers->filter($hasAnswer)->count(),
-            'allScored' => $ofType->isNotEmpty() && $scored->count() === $ofType->count(),
+            'allScored' => $ofType->isNotEmpty() && ($isGraded || $scored->count() === $ofType->count()),
             'points' => (float) $scored->sum('score'),
             'weight' => (float) $ofType->sum('weight'),
         ];
@@ -115,9 +122,15 @@
                         </div>
                     @endif
                 @else
-                    <x-ui.alert status="info" title="Nilai belum keluar" :live="false" data-status="Belum dinilai">
-                        Jawabanmu sudah terkumpul dan sedang dinilai oleh sistem atau gurumu. Buka lagi halaman ini nanti.
-                    </x-ui.alert>
+                    @if ($examTaker->isFinished())
+                        <x-ui.alert status="info" title="Nilai belum keluar" :live="false" data-status="Belum dinilai">
+                            Jawabanmu sudah terkumpul dan sedang dinilai oleh sistem atau gurumu. Buka lagi halaman ini nanti.
+                        </x-ui.alert>
+                    @else
+                        <x-ui.alert status="warn" title="Jawaban tidak dikirim" :live="false" data-status="Belum dinilai">
+                            Ujian berakhir sebelum jawabanmu dikirim. Jawaban yang sempat tersimpan tetap bisa dinilai. Nilaimu muncul di sini setelah keluar.
+                        </x-ui.alert>
+                    @endif
                     <p class="m-0 mt-3 text-meta text-ink-2">KKM {{ $kkm }}. Nilai {{ $kkm }} ke atas lulus.</p>
                 @endif
             </x-ui.card>
@@ -164,6 +177,7 @@
                             $text = $questionText($question);
                             $isEssay = $question->type === 'essay';
                             $answerScore = $answer !== null && is_numeric($answer->score) ? (float) $answer->score : null;
+                            $notCounted = $isGraded && $answerScore === null;
                         @endphp
                         <li id="soal-{{ $loop->iteration }}" class="grid gap-3 border-t border-rule px-4 py-4 first:border-t-0">
                             <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -178,8 +192,11 @@
                                 </div>
                                 <p class="m-0 text-sm text-ink-2">
                                     Poin
-                                    @if ($answerScore !== null)
-                                        <span class="font-semibold tabular-nums text-ink">{{ $formatNumber($answerScore) }} dari {{ $formatNumber((float) $question->weight) }}</span>
+                                    @if ($answerScore !== null || $notCounted)
+                                        <span class="font-semibold tabular-nums text-ink">{{ $formatNumber($answerScore ?? 0) }} dari {{ $formatNumber((float) $question->weight) }}</span>
+                                        @if ($notCounted && $answered)
+                                            <span class="font-medium text-idle">(tidak dinilai)</span>
+                                        @endif
                                     @else
                                         <span class="font-medium text-idle">belum dinilai</span>
                                     @endif

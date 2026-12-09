@@ -391,7 +391,7 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('3 soal, 3 dijawab');
         $response->assertSee('1 soal, 1 dijawab');
         $response->assertSee('6 dari 6');
-        $response->assertSee('3,2 dari 4');
+        $response->assertSee('2,25 dari 4');
         $this->assertSame(3, substr_count($html, '2 dari 2'));
         $this->assertSame(4, substr_count($html, 'id="soal-'));
         $response->assertSee($essay->question);
@@ -415,6 +415,8 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('data-status="Remedial"', false);
         $response->assertSee('Nilaimu di bawah KKM 75.');
         $response->assertSee('text-warn', false);
+        $response->assertSee('4 dari 6');
+        $response->assertSee('3 dari 4');
         $this->writePage('student-exam-result-remedial', $response);
     }
 
@@ -427,7 +429,49 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('Nilaimu jauh di bawah KKM 75.');
         $response->assertSee('Catatan guru');
         $response->assertSee('Pelajari lagi cara memindahkan suku.');
+        $response->assertSee('2 dari 6');
+        $response->assertSee('2,25 dari 4');
         $this->writePage('student-exam-result-fail', $response);
+    }
+
+    /**
+     * Graded, one multiple-choice question with no answer row (autosave never sent it, so
+     * CorrectionService never scored it): it counts 0 and is marked unanswered, and no
+     * "belum dinilai" sits beside the final score. 70 = (2 + 2 + 0 + essay 3) x 100 / 10.
+     */
+    public function test_the_exam_result_page_counts_a_question_without_an_answer_as_zero_once_graded(): void
+    {
+        $response = $this->resultPage(70, [2, 2, false, 3]);
+
+        $html = $response->getContent();
+        $response->assertSee('70,0');
+        $response->assertSee('data-status="Remedial"', false);
+        $this->assertStringNotContainsString('belum dinilai', $html);
+        $response->assertSee('3 dari 4');
+        $response->assertSee('3 soal, 2 dijawab');
+        $response->assertSee('4 dari 6');
+        $this->assertSame(1, substr_count($html, '0 dari 2'));
+        $this->assertSame(1, substr_count($html, 'Tidak dijawab'));
+        $response->assertSee('Kamu tidak memilih jawaban.');
+        $this->writePage('student-exam-result-missing-answer', $response);
+    }
+
+    /**
+     * An attempt at a finished exam that was never sent (no finished_at) and has no grade: the
+     * page does not claim the answers were collected and are being graded.
+     */
+    public function test_the_exam_result_page_of_an_attempt_never_sent_says_so(): void
+    {
+        $response = $this->resultPage(null, [null, null, false, false], submitted: false);
+
+        $response->assertSee('Jawaban tidak dikirim');
+        $response->assertSee('Ujian berakhir sebelum jawabanmu dikirim.');
+        $response->assertSee('data-status="Belum dinilai"', false);
+        $response->assertDontSee('Jawabanmu sudah terkumpul');
+        $response->assertDontSee('Nilai belum keluar');
+        $response->assertDontSee('Dikirim <time', false);
+        $response->assertSee('2 dari 4');
+        $this->writePage('student-exam-result-not-sent', $response);
     }
 
     /**
@@ -694,7 +738,7 @@ class StudentPageRenderTest extends TestCase
             Answer::factory()->for($gradedAttempt)->for($question)->create([
                 'answer' => $question->type === 'essay' ? 'Nilai x adalah 4 karena kedua ruas dikurangi 3 lalu dibagi 2.' : '1',
                 'marked' => false,
-                'score' => $question->type === 'essay' ? 3.2 : 2,
+                'score' => $question->type === 'essay' ? 2.25 : 2,
             ]);
         }
 
@@ -727,23 +771,49 @@ class StudentPageRenderTest extends TestCase
     }
 
     /**
-     * The result page of a new student's submitted attempt. With a score: every question
-     * answered and scored, the grade at that score (feedback under 60). Without: no grade, no
-     * answer scored, the essay left empty.
+     * The result page of a new student's submitted attempt, its final score as CorrectionService
+     * computes it (points x 100 / total weight 10). With a score: every question answered and
+     * scored (70: 2 + 2 + 0 + essay 3; 42,5: 2 + 0 + 0 + essay 2,25), feedback under 60. Without:
+     * no grade, no answer scored, the essay left empty.
      */
     private function resultPageWithScore(?float $score): TestResponse
+    {
+        $questionScores = match ($score) {
+            70.0 => [2, 2, 0, 3],
+            42.5 => [2, 0, 0, 2.25],
+            default => [null, null, null, null],
+        };
+
+        return $this->resultPage($score, $questionScores);
+    }
+
+    /**
+     * The result page of a new student's attempt at a finished exam with three multiple-choice
+     * questions and the essay last. Per question, in order: a score, null for an answer not
+     * scored yet, or false for no answer row at all (autosave never sent it). A null score
+     * leaves the essay empty. With a final score the attempt has a grade.
+     *
+     * @param  array<int, int|float|false|null>  $questionScores
+     */
+    private function resultPage(?float $score, array $questionScores, bool $submitted = true): TestResponse
     {
         $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
         $teaching = Teaching::where('classroom_id', $newStudent->classroom_id)->sole();
         $assignment = $this->assignExam($teaching, 'Kuis Seni Rupa Dua Dimensi', ExamAssignment::factory()->finished());
-        $attempt = ExamTakerFactory::new()->finished()->for($assignment)->for($newStudent)->create();
+        $attemptFactory = ExamTakerFactory::new()->for($assignment)->for($newStudent);
+        $attempt = ($submitted ? $attemptFactory->finished() : $attemptFactory)->create();
 
-        foreach ($assignment->exam->questions as $question) {
+        foreach ($assignment->exam->questions->values() as $index => $question) {
+            $questionScore = $questionScores[$index];
+            if ($questionScore === false) {
+                continue;
+            }
+
             $isEssay = $question->type === 'essay';
             Answer::factory()->for($attempt)->for($question)->create([
-                'answer' => $isEssay ? ($score === null ? null : 'Garis, bidang dan warna.') : '2',
+                'answer' => $isEssay ? ($questionScore === null ? null : 'Garis, bidang dan warna.') : '2',
                 'marked' => false,
-                'score' => $score === null ? null : ($isEssay ? 1.5 : 0),
+                'score' => $questionScore,
             ]);
         }
 
