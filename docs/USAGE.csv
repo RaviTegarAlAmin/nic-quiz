@@ -24,3 +24,4 @@ date,milestone,task,type,size,result,fix_rounds,minutes,turns,cost_usd,input_tok
 2026-12-08 23:39,m2-ui-foundation,T023,chore,hard,done,0,6.7,10,2.6398,22,3115,406440,36828,claude-opus-5-5=$2.4207 claude-sonnet-5-5=$0.2192,50237,code-engineer:opus peak=119k turns=32; code-reviewer:opus peak=72k turns=16
 2026-12-08 23:44,m2-ui-foundation,close,review,,done,,4.6,17,2.0785,28,5037,555296,40392,claude-opus-5-5=$1.8109 claude-sonnet-5-5=$0.2675,53801,code-reviewer:opus peak=117k turns=29; security-reviewer peak=47k turns=13
 2026-12-09 10:22,c1-dev-container,T030,feat,hard,blocked,,10.3,5,1.8076,10,1351,166933,29870,claude-opus-5-5=$1.6579 claude-sonnet-5-5=$0.1497,43279,code-engineer:opus peak=97k turns=26
+2026-12-09 11:23,c1-dev-container,T030,feat,hard,blocked,,60.0,,0,,,,,,,
