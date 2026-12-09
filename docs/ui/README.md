@@ -41,7 +41,13 @@ html-shot storage/app/ui/pages/<page>.html docs/ui/pages/<page>-390.png 390
 `components/layouts/guest` (no navigation, stylesheet only); toasts in every layout come from
 `components/ui/toast-region` (bad and warn stay until closed, ok and info pause on hover and focus).
 
-`docs/ui/pages/before/` holds the pages as they were before m3 (T014), at both widths. Pages on
+`tests/Feature/TeacherPageRenderTest.php` and `AdminPageRenderTest.php` do the same for every
+teacher and admin route of the spec, each as its own role (a teacher with two subjects in three
+classes, an exam with every question type, assignments in each state and attempts to correct;
+an admin with five classes, students, teachers and a timetable). They write
+`storage/app/ui/pages/before/<page>.html`, shot as `docs/ui/pages/before/<page>-<width>.png`.
+
+`docs/ui/pages/before/` holds the pages as they were before m3 (T014, T032), at both widths. Pages on
 the old `layout.main` scroll inside a full-height box, so their screenshot shows the first
 screen only.
 
