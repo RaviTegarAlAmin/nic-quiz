@@ -26,6 +26,7 @@
     $answeredCount = $questions->filter($isAnswered)->count();
     $unansweredCount = $questionCount - $answeredCount;
     $flaggedCount = $questions->filter($isFlagged)->count();
+    $redirectUrl = route('student.exams.index');
 
     $attemptConfig = \Illuminate\Support\Js::from([
         'questions' => $questions,
@@ -36,10 +37,16 @@
         'startAt' => $startAt?->getTimestampMs(),
         'duration' => $examTaker->examAssignment->duration,
         'serverNow' => $serverNow->getTimestampMs(),
+        // Where the automatic send at zero goes after success (tick() submits with it).
+        'submitRedirectUrl' => $redirectUrl,
     ]);
     // Options are labelled by position (A, B, ...); the answer sent stays the option's label.
     $optionLetter = new \Illuminate\Support\HtmlString('<span x-text="String.fromCharCode(65 + optionIndex)"></span>');
-    $unansweredText = fn (int $count): string => $count === 0 ? 'Semua soal sudah dijawab.' : $count.' soal belum dijawab.';
+
+    // The session ended: a save got 401 or 419 (saveState 'expired') or the send did (sessionExpired).
+    $sessionEnded = "sessionExpired || saveState === 'expired'";
+    // Answers cannot change while the exam is being sent or once it is sent.
+    $answersLocked = "submit_status === 'submitting' || submit_type === 'success'";
 @endphp
 
 <x-layouts.exam :title="$exam->title" :x-data="$isOngoing ? 'examAttempt('.$attemptConfig.')' : null">
@@ -47,6 +54,13 @@
         <h1 class="m-0 min-w-0 flex-1 text-lead font-bold leading-tight [font-stretch:85%] max-sm:basis-full md:truncate md:text-question">{{ $exam->title }}</h1>
 
         @if ($isOngoing)
+            {{-- Whether the answers are on the server; the retry sends the unsaved answers now. --}}
+            <div class="flex min-w-0 flex-wrap items-center gap-2" data-save-status>
+                <x-ui.exam.autosave-badge x-show="! ({{ $sessionEnded }})" x-bind:data-state="saveBadgeState" />
+                <x-ui.button size="sm" icon="refresh-cw" x-show="saveState === 'error' && ! sessionExpired" style="display: none"
+                    x-on:click="retrySave()">Simpan sekarang</x-ui.button>
+            </div>
+
             {{-- Time left stays in view while the rail is scrolled away (below lg); the rail timer is the one announced. --}}
             <x-ui.exam.timer compact :seconds="$remainingSeconds" :total="$durationSeconds" bind="timeleft"
                 aria-hidden="true" data-bar-timer class="lg:hidden" />
@@ -60,6 +74,15 @@
             Ujian sudah dikirim atau sudah berakhir.
         </x-ui.empty-state>
     @else
+        {{-- The session ended (a save or the send got 401 or 419): log in again in a new tab, then this tab saves again. --}}
+        <x-ui.alert title="Sesi masuk sudah berakhir." x-show="{{ $sessionEnded }}" style="display: none" class="mb-5" data-session-expired>
+            Jawaban terbaru belum tersimpan. Masuk lagi di tab baru, lalu kembali ke tab ini dan pilih Simpan sekarang. Jangan tutup tab ini.
+            <x-slot:actions>
+                <x-ui.link-button :href="route('login')" target="_blank" rel="noopener" size="sm" icon-end="external-link">Masuk lagi di tab baru</x-ui.link-button>
+                <x-ui.button size="sm" icon="refresh-cw" x-on:click="retrySave()">Simpan sekarang</x-ui.button>
+            </x-slot:actions>
+        </x-ui.alert>
+
         <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">
             <div class="grid min-w-0 gap-5">
                 @if ($questionCount === 0)
@@ -85,6 +108,7 @@
                                 <template x-for="(option, optionIndex) in currentQuestion.options" :key="`${currentQuestion.id}-${option.id}`">
                                     <x-ui.exam.option :letter="$optionLetter"
                                         x-bind:name="'jawaban-' + currentQuestion.id" x-bind:value="option.label"
+                                        x-bind:disabled="{{ $answersLocked }}"
                                         x-model="currentAnswer.answer"><span x-text="option.option"></span></x-ui.exam.option>
                                 </template>
                             </div>
@@ -92,12 +116,20 @@
 
                         <template x-if="currentQuestion && currentQuestion.type === 'essay'">
                             <div class="grid min-w-0 gap-2.5">
-                                <x-ui.textarea id="jawaban-esai" label="Jawaban esai" rows="6"
-                                    placeholder="Tulis jawabanmu di sini." x-model="currentAnswer.answer" />
+                                <x-ui.textarea id="jawaban-esai" label="Jawaban esai" rows="6" aria-describedby="jawaban-esai-catatan"
+                                    placeholder="Tulis jawabanmu di sini." x-model="currentAnswer.answer"
+                                    x-bind:disabled="{{ $answersLocked }}" />
+                                <p id="jawaban-esai-catatan" class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-meta text-ink-2">
+                                    <span x-text="String(currentAnswer?.answer ?? '').trim().split(/\s+/).filter(Boolean).length + ' kata'"></span>
+                                    <span>Jawaban esai diperiksa guru.</span>
+                                </p>
                             </div>
                         </template>
 
                         <x-slot:footer>
+                            <x-ui.button variant="ghost" icon="x" x-show="currentQuestion?.type !== 'essay' && isAnswered(currentQuestion?.id)"
+                                x-bind:disabled="{{ $answersLocked }}" style="display: none"
+                                x-on:click="currentAnswer.answer = null">Hapus pilihan</x-ui.button>
                             <div class="ml-auto flex gap-2.5 max-sm:ml-0 max-sm:w-full max-sm:[&>*]:flex-1">
                                 <x-ui.button icon="arrow-left" :disabled="true" x-bind:disabled="currentIndex === 0"
                                     x-on:click="prevQuestion()">Kembali</x-ui.button>
@@ -143,17 +175,10 @@
                     </x-ui.exam.question-grid>
                 @endif
 
-                <x-ui.exam.submit-state>
-                    <x-slot:message>
-                        Pastikan semua soal sudah dijawab sebelum mengirim.
-                        <b class="font-bold text-ink" x-text="unansweredCount === 0 ? 'Semua soal sudah dijawab.' : unansweredCount + ' soal belum dijawab.'">{{ $unansweredText($unansweredCount) }}</b>
-                    </x-slot:message>
-                    <x-ui.button variant="primary" size="lg" block icon="send"
-                        x-on:click="submit_form = true; submit_type = 'manual'">Selesai &amp; Kirim</x-ui.button>
-                </x-ui.exam.submit-state>
+                <x-exam-attempt.submit-box :unanswered="$unansweredCount" :redirect-url="$redirectUrl" />
             </aside>
         </div>
 
-        <x-exam-attempt.submit-form />
+        <x-exam-attempt.submit-form :unanswered="$unansweredCount" :redirect-url="$redirectUrl" />
     @endif
 </x-layouts.exam>

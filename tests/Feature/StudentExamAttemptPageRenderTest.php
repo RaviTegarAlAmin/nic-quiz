@@ -16,13 +16,17 @@ use App\Models\User;
 use Database\Factories\ExamTakerFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Js;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\WritesStandalonePages;
 use Tests\TestCase;
 
 /**
  * The exam attempt page (route exam-attempt) on components/layouts/exam: unanswered, answered,
- * flagged and time nearly up. Writes each page for html-shot when a production build exists.
+ * flagged and time nearly up; each answer type, each submit state and a failed save (T020).
+ * Writes each page for html-shot when a production build exists; a state the script reaches
+ * only after a request is written by starting the page's Alpine data in that state.
  */
 class StudentExamAttemptPageRenderTest extends TestCase
 {
@@ -67,18 +71,17 @@ class StudentExamAttemptPageRenderTest extends TestCase
         foreach (['cdn.jsdelivr.net', 'fonts.bunny.net', 'unpkg.com', '<style src='] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $html);
         }
-        // The submit dialog (components/exam-attempt/submit/*) is rebuilt by T020 part B.
-        $pageWithoutSubmitDialog = strstr($html, 'x-if="submit_form"', true);
-        $this->assertNotFalse($pageWithoutSubmitDialog);
-        foreach (['Previous', 'Next', 'Duration', 'Submit', 'Marked Question', 'Question List', 'Dari 4 Soal'] as $english) {
-            $this->assertStringNotContainsString('>'.$english, $pageWithoutSubmitDialog);
-            $this->assertStringNotContainsString('"'.$english.'"', $pageWithoutSubmitDialog);
+        foreach (['Previous', 'Next', 'Duration', 'Submit', 'Marked Question', 'Question List', 'Dari 4 Soal', 'Disubmit'] as $english) {
+            $this->assertStringNotContainsString('>'.$english, $html);
+            $this->assertStringNotContainsString('"'.$english.'"', $html);
+            $this->assertStringNotContainsString(' '.$english, strip_tags($html));
         }
+        $this->assertStringNotContainsString('x-if="submit_form"', $html);
 
         $this->assertStringContainsString('x-data="examAttempt(JSON.parse(', $html);
         // Js::from writes every quote of the config as the JSON escape backslash-u0022.
         $jsonQuote = chr(92).'u0022';
-        foreach (['questions', 'answers', 'exam_taker_id', 'exam_taker_status', 'student_id', 'startAt', 'duration', 'serverNow'] as $configKey) {
+        foreach (['questions', 'answers', 'exam_taker_id', 'exam_taker_status', 'student_id', 'startAt', 'duration', 'serverNow', 'submitRedirectUrl'] as $configKey) {
             $this->assertStringContainsString($jsonQuote.$configKey.$jsonQuote.':', $html);
         }
 
@@ -166,6 +169,195 @@ class StudentExamAttemptPageRenderTest extends TestCase
     }
 
     /**
+     * Multiple choice: real radios in labels (x-ui.exam.option) in a radiogroup named by the
+     * heading and the question, locked while the exam is sent, and a named "Hapus pilihan" button.
+     */
+    public function test_a_multiple_choice_question_uses_real_radios_in_a_named_radiogroup(): void
+    {
+        $attempt = $this->startAttempt(minutesAgo: 30);
+        $this->saveAnswer($attempt, 0, '2');
+
+        $response = $this->attemptPage($attempt);
+
+        $html = $this->decodedHtml($response);
+        $this->assertMatchesRegularExpression('#role="radiogroup" aria-labelledby="soal-judul soal-teks"#', $html);
+        $this->assertMatchesRegularExpression('#<label[^>]*>\s*<input[^>]*type="radio"[^>]*x-bind:name="\'jawaban-\' \+ currentQuestion\.id"[^>]*x-model="currentAnswer\.answer"#s', $html);
+        $this->assertStringContainsString('x-bind:disabled="submit_status === \'submitting\' || submit_type === \'success\'"', $html);
+        $this->assertMatchesRegularExpression('#<button type="button"[^>]*x-on:click="currentAnswer\.answer = null"[^>]*>.*?Hapus pilihan#s', $html);
+        $this->assertMatchesRegularExpression('#<button type="button"[^>]*x-on:click="markQuestion\(\)"[^>]*>.*?Tandai soal#s', $html);
+        $this->assertDoesNotMatchRegularExpression('#<a\s[^>]*>(?:(?!</a>).)*<button#s', $html);
+        $this->writePage('exam-attempt-multiple-choice', $response);
+    }
+
+    /**
+     * Essay: the textarea has a visible label and a word count it is described by; the page is
+     * written with the essay (question 4) open.
+     */
+    public function test_an_essay_question_has_a_labelled_textarea(): void
+    {
+        $attempt = $this->startAttempt(minutesAgo: 30);
+        $this->saveAnswer($attempt, 3, 'Gaya gesek arahnya berlawanan dengan arah gerak benda, sehingga benda melambat.');
+
+        $response = $this->attemptPage($attempt);
+
+        $html = $this->decodedHtml($response);
+        $this->assertMatchesRegularExpression('#<label[^>]*for="jawaban-esai"[^>]*>\s*Jawaban esai#', $html);
+        $this->assertMatchesRegularExpression('#<textarea[^>]*id="jawaban-esai"[^>]*aria-describedby="jawaban-esai-catatan"|<textarea[^>]*aria-describedby="jawaban-esai-catatan"[^>]*id="jawaban-esai"#', $html);
+        $this->assertStringContainsString('x-model="currentAnswer.answer"', $this->element($html, '#<textarea[^>]*>#'));
+        $this->assertStringContainsString('id="jawaban-esai-catatan"', $html);
+        $this->assertStringContainsString("+ ' kata'", $html);
+        $this->writePage('exam-attempt-essay', $this->withAlpineState($response, ['currentIndex' => 3]));
+    }
+
+    /**
+     * The automatic send at zero (tick() calls submit(submitRedirectUrl)) goes to the exam list
+     * after success, so the config the page gives the script holds that URL.
+     */
+    public function test_the_config_gives_the_automatic_send_the_exam_list_to_go_to(): void
+    {
+        $response = $this->attemptPage($this->startAttempt(minutesAgo: 30));
+
+        $this->assertSame(1, preg_match("#x-data=\"examAttempt\\(JSON\\.parse\\('([^']*)'\\)\\)\"#", $this->decodedHtml($response), $match));
+        $config = json_decode(json_decode('"'.$match[1].'"'), true);
+
+        $this->assertSame(route('student.exams.index'), $config['submitRedirectUrl']);
+    }
+
+    /**
+     * Idle and the confirm dialog: "Selesai & Kirim" opens x-ui.confirm (alertdialog, focus
+     * trap, not closable while the send is pending) whose button runs submit() with the exam list.
+     */
+    public function test_the_submit_dialog_is_a_confirm_that_runs_submit(): void
+    {
+        $response = $this->attemptPage($this->startAttempt(minutesAgo: 30));
+
+        $html = $this->decodedHtml($response);
+        $this->assertMatchesRegularExpression('#<div[^>]*data-state="idle"[^>]*x-show="! \[\'times_up\', \'submitting\', \'success\', \'failed\'\]\.includes\(submit_type\)"#', $html);
+        $this->assertStringContainsString('x-on:click="submit_form = true; submit_type = \'manual\'; $dispatch(\'open-modal\', \'kirim-ujian\')"', $html);
+
+        $dialog = $this->element($html, '#<div\s+role="alertdialog"[^>]*>#');
+        $this->assertStringContainsString('aria-modal="true"', $dialog);
+        $this->assertStringContainsString('x-trap.inert.noscroll="open"', $dialog);
+        $this->assertStringContainsString('aria-labelledby="kirim-ujian-judul"', $dialog);
+        $response->assertSee('<h2 id="kirim-ujian-judul" class="m-0 text-xl font-bold leading-tight [font-stretch:85%]">Akhiri ujian sekarang?</h2>', false);
+        $response->assertSee('Jawaban tidak bisa diubah setelah dikirim.');
+        $response->assertSee('Ya, kirim');
+        $response->assertSee('Mengirim jawaban...');
+        $this->assertStringContainsString('submit(\''.str_replace('/', '\\/', route('student.exams.index')).'\')', $html);
+        // Closing without sending resets the state; the time running out while it is open (submit_type leaves 'manual' without the locked confirm click) closes it.
+        $this->assertStringContainsString('x-effect="if (! open && submit_type === \'manual\') { submit_form = false; submit_type = \'\' } if (open && ! closeLocked && submit_type !== \'manual\') close()"', $html);
+        $this->writePage('exam-attempt-submit-confirm', $this->withAlpineState($response, ['submit_form' => true, 'submit_type' => 'manual'], openDialog: 'kirim-ujian'));
+    }
+
+    /**
+     * Each submit state after the dialog: times up, submitting, success (with the redirect
+     * count) and failed (with a retry). Each is in the markup, shown by submit_type, with its
+     * words, and is written in that state.
+     *
+     * @return array<string, array{0: string, 1: string, 2: list<string>}>
+     */
+    public static function submitStates(): array
+    {
+        return [
+            'times up' => ['times_up', 'times-up', ['Waktu habis.', 'Kirim sekarang']],
+            'submitting' => ['submitting', 'submitting', ['Mengirim jawaban...', 'Jangan tutup atau muat ulang halaman ini.']],
+            'success' => ['success', 'success', ['Jawaban terkirim.', '<span x-text="redirect_time">5</span> detik.', 'Ke daftar ujian']],
+            'failed' => ['failed', 'failed', ['Jawaban belum terkirim.', 'Coba kirim lagi']],
+        ];
+    }
+
+    /**
+     * @param  list<string>  $texts
+     */
+    #[DataProvider('submitStates')]
+    public function test_each_submit_state_is_in_the_page_and_shown_by_submit_type(string $submitType, string $state, array $texts): void
+    {
+        $response = $this->attemptPage($this->startAttempt(minutesAgo: 30));
+
+        $html = $this->decodedHtml($response);
+        $box = $this->element($html, '#<div[^>]*data-state="'.$state.'"[^>]*>#');
+        $this->assertStringContainsString('x-show="submit_type === \''.$submitType.'\'"', $box);
+        $this->assertStringContainsString('style="display: none;"', $box);
+        foreach ($texts as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        if (in_array($state, ['times-up', 'failed'], true)) {
+            $this->assertSame(1, preg_match('#data-state="'.$state.'".*?<div\s+role="alert"#s', $html));
+        }
+
+        $state = ['submit_form' => true, 'submit_type' => $submitType] + ($submitType === 'submitting' ? ['submit_status' => 'submitting'] : []);
+        $this->writePage('exam-attempt-submit-'.str_replace('_', '-', $submitType), $this->withAlpineState($response, $state));
+    }
+
+    /**
+     * A failed save: the badge in the bar turns to its error state (words and icon) with a
+     * "Simpan sekarang" button that saves again; a session that ended shows an alert with a
+     * link to log in again in a new tab.
+     */
+    public function test_a_failed_save_shows_the_error_badge_with_a_retry(): void
+    {
+        $response = $this->attemptPage($this->startAttempt(minutesAgo: 30));
+
+        $html = $this->decodedHtml($response);
+        $badge = $this->element($html, '#<span role="status"[^>]*data-state="saved"[^>]*>#');
+        $this->assertStringContainsString('x-bind:data-state="saveBadgeState"', $badge);
+        $this->assertStringContainsString('x-show="! (sessionExpired || saveState === \'expired\')"', $badge);
+        $response->assertSee('Tersimpan otomatis');
+        $response->assertSee('Menyimpan...');
+        $response->assertSee('Gagal menyimpan, dicoba lagi');
+        // Both buttons retry now through retrySave(), which starts the retry delays over.
+        $this->assertSame(2, preg_match_all('#<button type="button"[^>]*x-on:click="retrySave\(\)"[^>]*>.*?Simpan sekarang#s', $html));
+        $this->assertStringNotContainsString('x-on:click="autoSave()"', $html);
+        $this->assertStringContainsString('x-show="saveState === \'error\' && ! sessionExpired"', $html);
+
+        $this->writePage('exam-attempt-save-failed', $this->withAlpineState($response, ['saveState' => 'error']));
+    }
+
+    /**
+     * Session expired: the alert says the latest answers are not on the server and links to the
+     * login page in a new tab, with a save button for when the student is back.
+     */
+    public function test_an_expired_session_asks_to_log_in_again_in_a_new_tab(): void
+    {
+        $response = $this->attemptPage($this->startAttempt(minutesAgo: 30));
+
+        $html = $this->decodedHtml($response);
+        $alert = $this->element($html, '#<div[^>]*data-session-expired[^>]*>#');
+        // A save or the send that got 401 or 419: saveState 'expired' or sessionExpired (the send leaves saveState as it was).
+        $this->assertStringContainsString('x-show="sessionExpired || saveState === \'expired\'"', $alert);
+        $response->assertSee('Sesi masuk sudah berakhir.');
+        $this->assertMatchesRegularExpression('#<a\s+href="'.preg_quote(route('login'), '#').'"[^>]*target="_blank"[^>]*rel="noopener"[^>]*>.*?Masuk lagi di tab baru#s', $html);
+
+        $this->writePage('exam-attempt-session-expired', $this->withAlpineState($response, ['saveState' => 'expired']));
+    }
+
+    /**
+     * The page with its Alpine data started in a given state (merged over examAttempt(...)
+     * before Alpine makes it reactive), and optionally a dialog opened after Alpine starts.
+     * Only for the written screenshot pages; the response itself is not changed.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private function withAlpineState(TestResponse $response, array $state, ?string $openDialog = null): TestResponse
+    {
+        $html = preg_replace(
+            '#x-data="examAttempt\(([^"]*)\)"#',
+            'x-data="Object.assign(examAttempt($1), '.e(Js::from($state)).')"',
+            $response->getContent(),
+            1,
+            $count,
+        );
+        $this->assertSame(1, $count);
+
+        if ($openDialog !== null) {
+            $html = str_replace('</body>', '<script>document.addEventListener(\'alpine:initialized\', () => setTimeout(() => '
+                .'window.dispatchEvent(new CustomEvent(\'open-modal\', { detail: '.Js::from($openDialog).' }))))</script></body>', $html);
+        }
+
+        return TestResponse::fromBaseResponse((clone $response->baseResponse)->setContent($html));
+    }
+
+    /**
      * An attempt that started at `minutesAgo` minutes before now on the 90-minute exam.
      */
     private function startAttempt(int $minutesAgo): ExamTaker
@@ -192,6 +384,15 @@ class StudentExamAttemptPageRenderTest extends TestCase
         $response->assertSee('Ulangan Harian IPA: Bab 3 Gaya dan Gerak');
 
         return $response;
+    }
+
+    /**
+     * The page with entities decoded, so assertions on Alpine expressions read the same whether
+     * Blade escaped a quote in an attribute or not.
+     */
+    private function decodedHtml(TestResponse $response): string
+    {
+        return html_entity_decode($response->getContent(), ENT_QUOTES | ENT_HTML5);
     }
 
     /**
