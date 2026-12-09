@@ -18,6 +18,12 @@
     - bind: an Alpine expression for the remaining seconds (e.g. "timeleft" from
       resources/js/exam-attempt.js). The digits, the bar and the nearly-up state then follow it
       live; the server values are the first paint.
+    - compact: a small chip (timer icon and digits) for a sticky bar, e.g. the exam layout's top
+      bar below lg. It has no head, bar, times or status line; nearly up it turns red (border,
+      fill and digits). It is a role="timer" <span> named by `title`; when a full timer on the
+      same page is the one announced, pass aria-hidden="true".
+
+        <x-ui.exam.timer compact :seconds="$remaining" bind="timeleft" aria-hidden="true" class="lg:hidden" />
 
     The nearly-up look hangs on data-low / data-out on the root, so it is the same server-rendered
     and live. The digits are role="timer" (not announced every second); the nearly-up line is a
@@ -33,6 +39,7 @@
     'title' => 'Sisa waktu',
     'level' => 2,
     'bind' => null,
+    'compact' => false,
 ])
 
 @php
@@ -54,15 +61,26 @@
     $totalLabel = $total !== null ? (($total % 60 === 0) ? intdiv($total, 60).' menit' : $formatClock($total)) : null;
 
     $liveAttributes = [];
+    $clockExpression = null;
     if (filled($bind)) {
         $remaining = 'Math.max(0, Math.floor(Number('.$bind.') || 0))';
         $liveAttributes = [
             'x-bind:data-low' => "({$remaining}) <= {$warnAt} ? '' : null",
             'x-bind:data-out' => "({$remaining}) === 0 ? '' : null",
         ];
+        $clockExpression = "(s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'))({$remaining})";
     }
 @endphp
 
+@if ($compact)
+<span {{ $attributes->merge(['role' => 'timer', 'aria-label' => $title, 'data-low' => $isLow ? '' : null, 'data-out' => $isOut ? '' : null] + $liveAttributes)->class([
+    'group/timer inline-flex items-center gap-1.5 whitespace-nowrap rounded-ui border-line-thin border-ink bg-head px-2.5 py-1 text-base font-bold tabular-nums text-ink [font-stretch:85%]',
+    'data-[low]:border-bad data-[low]:bg-bad-bg data-[low]:text-bad',
+]) }}>
+    <x-ui.icon name="timer" size="sm" />
+    <span @if ($clockExpression) x-text="{{ $clockExpression }}" @endif>{{ $formatClock($seconds) }}</span>
+</span>
+@else
 <section {{ $attributes->merge(['aria-labelledby' => $headingId, 'data-low' => $isLow ? '' : null, 'data-out' => $isOut ? '' : null] + $liveAttributes)->class([
     'group/timer min-w-0 overflow-hidden rounded-ui border-line-thin border-ink bg-sheet text-ink',
 ]) }}>
@@ -75,7 +93,7 @@
 
     <div class="grid gap-2 px-4 pb-4 pt-3.5">
         <span role="timer"
-            @if (filled($bind)) x-text="(s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'))({{ $remaining }})" @endif
+            @if ($clockExpression) x-text="{{ $clockExpression }}" @endif
             class="text-clock font-bold leading-none tracking-[-0.01em] tabular-nums [font-stretch:80%] group-data-[low]/timer:text-bad">{{ $formatClock($seconds) }}</span>
 
         @if ($usedPercent !== null)
@@ -104,3 +122,4 @@
         @endif
     </div>
 </section>
+@endif

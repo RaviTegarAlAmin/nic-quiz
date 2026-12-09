@@ -96,6 +96,21 @@ class UiDisplayComponentsTest extends TestCase
         $this->assertStringNotContainsString('--kkm', $withoutKkm);
     }
 
+    public function test_a_bound_progress_follows_its_alpine_value_from_the_server_first_paint(): void
+    {
+        $html = Blade::render('<x-ui.progress size="sm" :value="2" :max="4" label="Soal terjawab" bind="answeredCount" />');
+
+        $this->assertStringContainsString('aria-valuenow="2"', $html);
+        $this->assertStringContainsString('aria-valuetext="2 dari 4"', $html);
+        $this->assertStringContainsString('style="width: 50%"', $html);
+        $this->assertStringContainsString('x-bind:aria-valuenow="Math.min(4, Math.max(0, Number(answeredCount) || 0))"', $html);
+        $this->assertStringContainsString('+ &#039; dari 4&#039;"', $html);
+        $this->assertStringContainsString('x-bind:style="&#039;width: &#039; + (Math.round(Math.min(4, Math.max(0, Number(answeredCount) || 0)) / 4 * 10000) / 100) + &#039;%&#039;"', $html);
+
+        $static = Blade::render('<x-ui.progress :value="2" :max="4" label="Soal terjawab" />');
+        $this->assertStringNotContainsString('x-bind:', $static);
+    }
+
     public function test_progress_without_a_label_fails_loudly(): void
     {
         $this->expectException(ViewException::class);

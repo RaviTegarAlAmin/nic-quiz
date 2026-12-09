@@ -167,8 +167,9 @@ function registerExamAttempt() {
             this.$nextTick(() => document.getElementById('soal')?.focus())
         },
 
-        // An answer counts when it holds something other than whitespace (the m2 rule of
-        // components/ui/exam/question-grid), so an essay of only spaces is unanswered (F-9).
+        // An answer counts when it holds something other than blank characters, so an essay of
+        // only spaces is unanswered (F-9). Same explicit list as App\Support\Exam\AnswerText
+        // (tab, LF, VT, FF, CR, space, U+00A0, U+200B, U+FEFF); change both together.
         isAnswered(questionId) {
             const answer = this.answers[questionId]?.answer
 
@@ -176,7 +177,7 @@ function registerExamAttempt() {
                 return false
             }
 
-            return String(answer).replace(/[\s\u00A0\u200B]+/g, '') !== ''
+            return String(answer).replace(/[\t\n\v\f\r \u00A0\u200B\uFEFF]+/g, '') !== ''
         },
 
         isFlagged(questionId) {

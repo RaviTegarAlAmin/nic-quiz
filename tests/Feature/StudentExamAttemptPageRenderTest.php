@@ -42,6 +42,9 @@ class StudentExamAttemptPageRenderTest extends TestCase
     {
         parent::setUp();
 
+        // start_at is stored to the second; a frozen whole second keeps the remaining time exact.
+        $this->freezeSecond();
+
         $this->setUpStandalonePages();
 
         $this->createStudentWithOngoingExam();

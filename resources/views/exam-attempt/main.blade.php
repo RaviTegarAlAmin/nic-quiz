@@ -5,7 +5,8 @@
     this view are listed in T019's report.
 
     Time: the countdown starts from the server's time at render (serverNow), not the device clock
-    (F-6). Counts: an answer counts when it holds more than whitespace, here and in the script (F-9).
+    (F-6). Counts: an answer counts when it holds more than blank characters, one explicit list in
+    App\Support\Exam\AnswerText and in the script (F-9).
 --}}
 @php
     $isOngoing = $examTaker->status == 'ongoing';
@@ -19,10 +20,7 @@
     $elapsedSeconds = $startAt ? intdiv(max(0, $serverNow->getTimestampMs() - $startAt->getTimestampMs()), 1000) : $durationSeconds;
     $remainingSeconds = max(0, $durationSeconds - $elapsedSeconds);
 
-    $hasAnswer = fn (mixed $answer): bool => is_string($answer)
-        ? trim(preg_replace('/[\s\x{00A0}\x{200B}]+/u', ' ', $answer)) !== ''
-        : filled($answer);
-    $isAnswered = fn (array $question): bool => $hasAnswer($answersByQuestion->get($question['id'])?->answer);
+    $isAnswered = fn (array $question): bool => \App\Support\Exam\AnswerText::hasContent($answersByQuestion->get($question['id'])?->answer);
     $isFlagged = fn (array $question): bool => (bool) $answersByQuestion->get($question['id'])?->marked;
 
     $answeredCount = $questions->filter($isAnswered)->count();
@@ -39,8 +37,6 @@
         'duration' => $examTaker->examAssignment->duration,
         'serverNow' => $serverNow->getTimestampMs(),
     ]);
-    $clockExpression = '(s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, \'0\')).join(\':\'))(Math.max(0, Math.floor(Number(timeleft) || 0)))';
-    $formatClock = fn (int $value): string => sprintf('%02d:%02d:%02d', intdiv($value, 3600), intdiv($value % 3600, 60), $value % 60);
     // Options are labelled by position (A, B, ...); the answer sent stays the option's label.
     $optionLetter = new \Illuminate\Support\HtmlString('<span x-text="String.fromCharCode(65 + optionIndex)"></span>');
     $unansweredText = fn (int $count): string => $count === 0 ? 'Semua soal sudah dijawab.' : $count.' soal belum dijawab.';
@@ -52,12 +48,8 @@
 
         @if ($isOngoing)
             {{-- Time left stays in view while the rail is scrolled away (below lg); the rail timer is the one announced. --}}
-            <span aria-hidden="true" data-bar-timer @if ($remainingSeconds <= 300) data-low @endif
-                x-bind:data-low="timeleft <= 300 ? '' : null"
-                class="group/bar-timer inline-flex items-center gap-1.5 whitespace-nowrap rounded-ui border-line-thin border-ink bg-head px-2.5 py-1 text-base font-bold tabular-nums [font-stretch:85%] data-[low]:border-bad data-[low]:bg-bad-bg data-[low]:text-bad lg:hidden">
-                <x-ui.icon name="timer" size="sm" />
-                <span x-text="{{ $clockExpression }}">{{ $formatClock($remainingSeconds) }}</span>
-            </span>
+            <x-ui.exam.timer compact :seconds="$remainingSeconds" :total="$durationSeconds" bind="timeleft"
+                aria-hidden="true" data-bar-timer class="lg:hidden" />
         @endif
 
         <x-ui.link-button :href="route('student.exams.index')" variant="ghost" size="sm" icon="arrow-left" class="ml-auto">Daftar ujian</x-ui.link-button>
@@ -116,8 +108,11 @@
                         </x-slot:footer>
                     </x-ui.exam.question-card>
 
-                    <p class="m-0 px-0.5 text-small text-ink-2"
-                        x-text="answeredCount + ' dari ' + questions.length + ' soal terjawab'">{{ $answeredCount }} dari {{ $questionCount }} soal terjawab</p>
+                    <div class="flex items-center gap-3 px-0.5 text-small text-ink-2">
+                        <p class="m-0 shrink-0"
+                            x-text="answeredCount + ' dari ' + questions.length + ' soal terjawab'">{{ $answeredCount }} dari {{ $questionCount }} soal terjawab</p>
+                        <x-ui.progress size="sm" label="Soal terjawab" :value="$answeredCount" :max="$questionCount" bind="answeredCount" class="flex-1" />
+                    </div>
                 @endif
             </div>
 

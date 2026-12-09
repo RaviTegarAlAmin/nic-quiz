@@ -147,6 +147,13 @@
                     <p class="{{ $labelClass }}">Habis</p>
                     <x-ui.exam.timer :seconds="0" :total="5400" started="09.22" ends="10.52" title="Sisa waktu" :level="4" />
                 </div>
+                <div class="grid content-start gap-1.5 sm:col-span-2">
+                    <p class="{{ $labelClass }}">Ringkas, untuk bilah atas (biasa, hampir habis)</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <x-ui.exam.timer compact :seconds="4360" :total="5400" />
+                        <x-ui.exam.timer compact :seconds="240" :total="5400" />
+                    </div>
+                </div>
             </div>
         </x-ui.card>
 

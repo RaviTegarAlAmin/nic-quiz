@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Support\Exam\AnswerText;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class UiExamComponentsTest extends TestCase
@@ -215,6 +217,41 @@ class UiExamComponentsTest extends TestCase
 
         $this->assertDoesNotMatchRegularExpression('#\sdata-(low|out)=#', $withoutTotal);
         $this->assertStringContainsString('x-bind:data-out=', $withoutTotal);
+    }
+
+    public function test_a_compact_timer_is_a_chip_with_the_same_clock_and_nearly_up_state(): void
+    {
+        $running = Blade::render('<x-ui.exam.timer compact :seconds="4360" :total="5400" />');
+        $nearlyUp = Blade::render('<x-ui.exam.timer compact :seconds="240" :total="5400" bind="timeleft" aria-hidden="true" data-bar-timer />');
+
+        $this->assertMatchesRegularExpression('#^<span[^>]*role="timer"[^>]*aria-label="Sisa waktu"#', trim($running));
+        $this->assertStringContainsString('>01:12:40</span>', $running);
+        $this->assertStringNotContainsString('<section', $running);
+        $this->assertStringNotContainsString('Waktu hampir habis', $running);
+        $this->assertDoesNotMatchRegularExpression('#\sdata-(low|out)=#', $running);
+
+        $this->assertMatchesRegularExpression('#^<span[^>]*\sdata-low=""#', trim($nearlyUp));
+        $this->assertStringContainsString('aria-hidden="true"', $nearlyUp);
+        $this->assertStringContainsString('data-bar-timer', $nearlyUp);
+        $this->assertStringContainsString('x-bind:data-low="(Math.max(0, Math.floor(Number(timeleft) || 0))) &lt;= 300', $nearlyUp);
+        $this->assertStringContainsString('x-text="(s =&gt; [Math.floor(s / 3600)', $nearlyUp);
+        $this->assertStringContainsString('>00:04:00</span>', $nearlyUp);
+    }
+
+    public function test_blank_answer_characters_are_one_explicit_list_in_php_and_the_script(): void
+    {
+        $this->assertFalse(AnswerText::hasContent("\t\n\v\f\r \u{00A0}\u{200B}\u{FEFF}"));
+        $this->assertFalse(AnswerText::hasContent(''));
+        $this->assertFalse(AnswerText::hasContent(null));
+        $this->assertTrue(AnswerText::hasContent("\u{3000}"), 'Characters outside the list count, in PHP and in the script alike.');
+        $this->assertTrue(AnswerText::hasContent(' B '));
+        $this->assertTrue(AnswerText::hasContent(0));
+
+        $this->assertStringContainsString(
+            "String(answer).replace(/[\\t\\n\\v\\f\\r \\u00A0\\u200B\\uFEFF]+/g, '') !== ''",
+            File::get(resource_path('js/exam-attempt.js')),
+            'resources/js/exam-attempt.js isAnswered uses the same list as App\Support\Exam\AnswerText.',
+        );
     }
 
     public function test_the_autosave_badge_is_a_status_with_words_for_every_state(): void

@@ -9,8 +9,8 @@
         ['number' => 27, 'answer' => $answerText, 'flagged' => false, 'current' => false]
     - number: the question number.
     - answer: the saved answer (option letter, or essay text). The question counts as answered
-      when it holds something other than whitespace, so an essay is answered as soon as it has
-      text. Pass 'answered' => true|false instead to decide it yourself.
+      when it holds something other than blank characters (App\Support\Exam\AnswerText), so an
+      essay is answered as soon as it has text. Pass 'answered' => true|false instead to decide it yourself.
     - flagged, current: marked "Tandai soal" / the question on screen.
     - target: the card's id when it is not "<prefix><number>".
     - attributes: extra attributes for this link (e.g. ['x-on:click' => 'currentIndex = 26']).
@@ -46,16 +46,8 @@
 ])
 
 @php
-    $hasAnswer = function (mixed $answer): bool {
-        if (is_string($answer)) {
-            return trim(preg_replace('/[\s\x{00A0}\x{200B}]+/u', ' ', $answer)) !== '';
-        }
-
-        return filled($answer);
-    };
-
-    $questions = collect($items)->map(function (array $item) use ($hasAnswer, $prefix): array {
-        $isAnswered = (bool) ($item['answered'] ?? $hasAnswer($item['answer'] ?? null));
+    $questions = collect($items)->map(function (array $item) use ($prefix): array {
+        $isAnswered = (bool) ($item['answered'] ?? \App\Support\Exam\AnswerText::hasContent($item['answer'] ?? null));
         $isFlagged = (bool) ($item['flagged'] ?? false);
         $isCurrent = (bool) ($item['current'] ?? false);
         $label = collect([
