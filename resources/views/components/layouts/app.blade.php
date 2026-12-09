@@ -27,7 +27,6 @@
     </div>
 
     @livewireScripts
-    <script src="https://unpkg.com/lucide@latest"></script>
 
 </body>
 

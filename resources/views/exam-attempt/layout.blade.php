@@ -35,8 +35,6 @@
     <div class="flex-1 flex flex-col max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6 md:-mt-14">
         @yield('content')
     </div>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
 </body>
 
 </html>

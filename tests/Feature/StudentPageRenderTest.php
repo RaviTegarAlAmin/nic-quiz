@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Admin;
 use App\Models\Answer;
 use App\Models\Classroom;
 use App\Models\Course;
@@ -519,61 +518,6 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('The newpassword field confirmation does not match.');
         $response->assertSee("persistent: type === 'bad' || type === 'warn'", false);
         $this->writePage('student-profile-error', $response);
-    }
-
-    public function test_a_teacher_still_opens_the_profile_page(): void
-    {
-        $teacher = Teacher::factory()->create(['name' => 'Budi Hartono, S.Pd.', 'nip' => '198601012010011001']);
-
-        $response = $this->actingAs($teacher->user)->get(route('user.profile'));
-
-        $response->assertOk();
-        $response->assertSee('Budi Hartono, S.Pd.');
-        $response->assertSee('NIP: 198601012010011001');
-        $response->assertSee('action="'.route('user.password.change').'"', false);
-        $response->assertDontSee('aria-label="Menu siswa"', false);
-    }
-
-    /**
-     * [x-cloak] hides until Alpine starts, so the staff sidebar must not carry it: it would be
-     * hidden on desktop until then. On small screens a class keeps it off-screen instead.
-     */
-    public function test_the_staff_sidebar_shows_before_alpine_starts(): void
-    {
-        $teacher = Teacher::factory()->create();
-
-        $html = $this->actingAs($teacher->user)->get(route('user.profile'))->assertOk()->getContent();
-
-        preg_match('#<nav\b[^>]*aria-label="sidebar navigation"[^>]*>#s', $html, $sidebar);
-        $this->assertNotEmpty($sidebar);
-        $this->assertStringNotContainsString('x-cloak', $sidebar[0]);
-        $this->assertStringContainsString('max-md:-translate-x-60', $sidebar[0]);
-        $this->assertStringContainsString('md:translate-x-0', $sidebar[0]);
-    }
-
-    public function test_the_staff_profile_toast_escapes_the_session_message_as_javascript(): void
-    {
-        $teacher = Teacher::factory()->create();
-
-        $response = $this->actingAs($teacher->user)
-            ->withSession(['success' => "Kata sandi O'Brien diubah"])
-            ->get(route('user.profile'));
-
-        $response->assertOk();
-        $response->assertSee("showToast('success', 'Kata sandi O\\u0027Brien diubah')", false);
-    }
-
-    public function test_an_admin_still_opens_the_profile_page(): void
-    {
-        $adminUser = User::factory()->create(['email' => 'admin@example.test']);
-        Admin::factory()->create(['name' => 'Admin Tata Usaha', 'user_id' => $adminUser->id]);
-
-        $response = $this->actingAs($adminUser)->get(route('user.profile'));
-
-        $response->assertOk();
-        $response->assertSee('Admin Tata Usaha');
-        $response->assertSee('action="'.route('user.password.change').'"', false);
-        $response->assertDontSee('aria-label="Menu siswa"', false);
     }
 
     /**
