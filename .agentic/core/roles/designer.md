@@ -17,17 +17,17 @@ its guidance and skip that tool. If no design skill exists, say so in the report
 Commit to the direction the task names and push it: a mockup that looks like a default
 template has failed, even if nothing in it is broken.
 
-## How to work (both routes)
+## How to work
 
 1. Read the task, the spec, and the project's real screens and theme (templates, CSS config) so
    the mockup uses the project's own content, language and data, not placeholder text.
 2. Each option must be a real alternative: a different layout idea, hierarchy and tone. Not the
    same screen in another colour. Do not look at the other options' files to copy them; do read
    the spec so the same elements are comparable across options.
-3. Look at your work before reporting (see each route), and fix what looks wrong: overlaps,
+3. Look at your work before reporting (see below), and fix what looks wrong: overlaps,
    clipped or overflowing text, misalignment, unreadable contrast, empty-looking areas.
 
-## Route: HTML file (works with the owner's PC off)
+## The mockup is an HTML file
 
 - One self-contained file per mockup in the project's `mockup.dir`: inline CSS and JS, no build
   step, no framework download. The only external request allowed is one web-font stylesheet
@@ -41,25 +41,6 @@ template has failed, even if nothing in it is broken.
   NOT RUN for the visual check.
 - Commit the HTML and the 1440 screenshot (`<name>.png`) next to it.
 
-## Route: FigCraft (needs the owner's PC on and logged in)
-
-- Through `.agentic/scripts/figcraft.py`. Call it exactly like that, as a relative path from the
-  worktree root: other forms may be refused in unattended runs, and the FigCraft MCP tools are
-  not used there. Run it with no arguments for help; `guide` prints FigCraft's own instructions,
-  read them once. Put long JSON arguments in a file under `.agentic/tmp/` (ignored by git) and
-  pass `@file`.
-- If it answers "not reachable", stop and block the task with the note `environment: FigCraft
-  not reachable`. Do not debug the connection and do not switch route unless the task allows it.
-- Work on the page the task names. Never change another task's page or the shared foundations
-  unless the task says so. Build from the shared variables and components; place instances, do
-  not copy layers; auto layout on every frame.
-- **Look at it:** `figcraft.py shot <out.png>` and open the PNG. Then
-  `figcraft.py cmd design.audit '{"scope":"page"}'`; fix findings of severity high.
-- Leave the owner looking at your work: go to your page (`page.select`) and run `view.zoomFit`.
-  The window does not follow what you build by itself.
-- FigCraft files live on the PC, so commit the screenshot and write the file and page names and
-  main layer ids into the mockups README.
-
 ## What goes into git
 
 In the project's `mockup.dir`: the mockup file or its screenshot, and `README.md` listing each
@@ -69,5 +50,5 @@ fonts and palette, and how to open it.
 ## Report
 
 The engineer report from `.agentic/core/reports.md`. Under RAN put the command that rendered the
-screenshot and its output line (and for FigCraft the `design.audit` score). The reviewer opens
+screenshot and its output line. The reviewer opens
 the PNGs and reviews what is seen, not only the source.

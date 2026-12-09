@@ -64,8 +64,7 @@ replaced by a fresh one at any time.
    add to it), and commit.
 9. **Mockup tasks** (the task line contains `mockup`): brief the engineer with
    `.agentic/core/roles/designer.md` as well, and tell it to use the design skills named there.
-   Verification is the rendered screenshot (`html-shot`, or `figcraft.py shot` plus the
-   `design.audit` result). The reviewer is given the PNG paths and the mockups README and
+   Verification is the rendered screenshot (`html-shot`). The reviewer is given the PNG paths and the mockups README and
    reviews by opening the images: does it do what the task asks, is anything broken, clipped or
    unreadable, does it carry its named direction, is it a real alternative to the other options.
    If the block reason is the environment (a tool or machine that is not reachable), start the

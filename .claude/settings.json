@@ -38,6 +38,7 @@
     },
     "includeCoAuthoredBy": false,
     "enabledMcpjsonServers": [
-        "laravel-boost"
+        "laravel-boost",
+        "context7"
     ]
 }

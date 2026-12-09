@@ -17,6 +17,6 @@ For an existing project, read the repo first and propose the answers instead of 
 | Is "NOT RUN, command given" acceptable for some kinds of change | `DECISIONS.md` |
 | Deploy target (none, or which), and who deploys | `deploy_target` |
 | Is the UI baseline settled (design language, components, slicing) | `ui_baseline` |
-| Mockup tool: figcraft or HTML file | `mockup.tool` |
+| Where mockups go (HTML files) | `mockup.dir` |
 | Extra approval gates for this project | `gates.extra_patterns` |
 | Unattended limits: tasks per run, time per task, commands allowed | `unattended.*` |
