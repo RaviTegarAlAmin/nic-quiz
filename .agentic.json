@@ -58,7 +58,8 @@
       "mcp__laravel-boost__search-docs",
       "mcp__laravel-boost__application-info",
       "mcp__laravel-boost__list-routes",
-      "mcp__laravel-boost__list-artisan-commands"
+      "mcp__laravel-boost__list-artisan-commands",
+      "mcp__context7"
     ]
   },
   "gates": {

@@ -191,7 +191,14 @@ def add_usage(a, b):
 
 
 def task_state(tasks_path, slug, task_id):
-    return next(x for x in next(m for m in parse_tasks(tasks_path) if m["slug"] == slug)["tasks"] if x["id"] == task_id)
+    for m in parse_tasks(tasks_path):
+        for x in m["tasks"]:
+            if m["slug"] == slug and x["id"] == task_id:
+                return x
+    # A session rewrote the line out of format (seen: the blocked note put before the type).
+    # Read the state mark alone, so the run goes on instead of crashing.
+    m = re.search(r"^- \[([ ~x!])\] %s\b(.*)$" % re.escape(task_id), tasks_path.read_text(), re.M)
+    return {"id": task_id, "st": m.group(1) if m else " ", "rest": m.group(2) if m else "", "after": []}
 
 
 def usage_row(ms, task, result, rounds, data):
