@@ -98,7 +98,12 @@ class StudentPageRenderTest extends TestCase
         $this->writePage('login-admin', $response);
     }
 
-    public function test_a_failed_login_shows_the_error_at_the_field(): void
+    /**
+     * The error is one form-level alert, never at a field: the controller puts an unknown
+     * account under "username" and a wrong password under "password", which would tell which
+     * accounts exist.
+     */
+    public function test_a_failed_login_shows_one_form_level_error_and_none_at_the_fields(): void
     {
         $this->from(route('login'))
             ->post(route('login.store'), ['username' => '2324081', 'password' => 'salah'])
@@ -107,9 +112,26 @@ class StudentPageRenderTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Username atau password salah');
-        $response->assertSee('aria-invalid="true"', false);
+        $response->assertSee('role="alert"', false);
+        $this->assertSame(1, substr_count($response->getContent(), 'Username atau password salah'));
+        $response->assertDontSee('f-password-error', false);
+        $response->assertDontSee('aria-invalid="true"', false);
         $this->writePage('login-error', $response);
+    }
+
+    public function test_a_failed_admin_login_for_an_unknown_account_shows_no_field_error(): void
+    {
+        $this->from(route('login.admin'))
+            ->post(route('login.admin.store'), ['username' => 'tidak@ada.test', 'password' => 'salah'])
+            ->assertRedirect(route('login.admin'));
+
+        $response = $this->get(route('login.admin'));
+
+        $response->assertOk();
+        $response->assertSee('role="alert"', false);
+        $response->assertSee('Username atau password salah');
+        $response->assertDontSee('f-username-error', false);
+        $response->assertDontSee('aria-invalid="true"', false);
     }
 
     public function test_the_student_dashboard_renders_its_five_parts(): void
@@ -191,6 +213,9 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('action="'.route('user.password.change').'"', false);
         $response->assertSee('name="oldpassword"', false);
         $response->assertSee('name="newpassword_confirmation"', false);
+        $response->assertSee('6 sampai 16 karakter.');
+        $response->assertSee('maxlength="16"', false);
+        $response->assertDontSee('maxlength="24"', false);
         $response->assertDontSee('cdn.jsdelivr.net');
         $this->writePage('student-profile', $response);
     }
@@ -229,6 +254,35 @@ class StudentPageRenderTest extends TestCase
         $response->assertSee('NIP: 198601012010011001');
         $response->assertSee('action="'.route('user.password.change').'"', false);
         $response->assertDontSee('aria-label="Menu siswa"', false);
+    }
+
+    /**
+     * [x-cloak] hides until Alpine starts, so the staff sidebar must not carry it: it would be
+     * hidden on desktop until then. On small screens a class keeps it off-screen instead.
+     */
+    public function test_the_staff_sidebar_shows_before_alpine_starts(): void
+    {
+        $teacher = Teacher::factory()->create();
+
+        $html = $this->actingAs($teacher->user)->get(route('user.profile'))->assertOk()->getContent();
+
+        preg_match('#<nav\b[^>]*aria-label="sidebar navigation"[^>]*>#s', $html, $sidebar);
+        $this->assertNotEmpty($sidebar);
+        $this->assertStringNotContainsString('x-cloak', $sidebar[0]);
+        $this->assertStringContainsString('max-md:-translate-x-60', $sidebar[0]);
+        $this->assertStringContainsString('md:translate-x-0', $sidebar[0]);
+    }
+
+    public function test_the_staff_profile_toast_escapes_the_session_message_as_javascript(): void
+    {
+        $teacher = Teacher::factory()->create();
+
+        $response = $this->actingAs($teacher->user)
+            ->withSession(['success' => "Kata sandi O'Brien diubah"])
+            ->get(route('user.profile'));
+
+        $response->assertOk();
+        $response->assertSee("showToast('success', 'Kata sandi O\\u0027Brien diubah')", false);
     }
 
     public function test_an_admin_still_opens_the_profile_page(): void

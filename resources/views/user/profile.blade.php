@@ -59,11 +59,11 @@
                             x-bind:type="showPasswords ? 'text' : 'password'" autocomplete="current-password" required />
                     @endif
                     <x-ui.input type="password" name="newpassword" id="newpassword" label="Kata sandi baru"
-                        help="6 sampai 24 karakter." x-bind:type="showPasswords ? 'text' : 'password'"
-                        x-model="newPassword" autocomplete="new-password" minlength="6" maxlength="24" required />
+                        help="6 sampai 16 karakter." x-bind:type="showPasswords ? 'text' : 'password'"
+                        x-model="newPassword" autocomplete="new-password" minlength="6" maxlength="16" required />
                     <x-ui.input type="password" name="newpassword_confirmation" id="newpassword_confirmation"
                         label="Ulangi kata sandi baru" x-bind:type="showPasswords ? 'text' : 'password'"
-                        x-model="confirmPassword" autocomplete="new-password" maxlength="24" required
+                        x-model="confirmPassword" autocomplete="new-password" maxlength="16" required
                         x-bind:aria-invalid="(confirmPassword.length > 0 && newPassword !== confirmPassword).toString()" />
                     <p x-show="confirmPassword.length > 0 && newPassword !== confirmPassword" x-cloak role="status"
                         class="-mt-2 m-0 flex items-center gap-1.5 text-meta font-semibold text-bad">

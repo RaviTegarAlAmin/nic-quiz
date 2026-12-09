@@ -19,10 +19,10 @@
     }">
         <x-toast />
         @if (session('success'))
-            <div x-init="showToast('success', '{{ session('success') }}')"></div>
+            <div x-init="showToast('success', @js(session('success')))"></div>
         @endif
         @if (session('error'))
-            <div x-init="showToast('failed', '{{ session('error') }}')"></div>
+            <div x-init="showToast('failed', @js(session('error')))"></div>
         @endif
         <!-- Header -->
         <x-header

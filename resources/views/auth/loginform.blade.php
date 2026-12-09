@@ -13,13 +13,14 @@
         <form action="{{ route('login.store') }}" method="POST" class="grid gap-4" novalidate>
             @csrf
 
-            @if (session('error'))
-                <x-ui.alert>{{ session('error') }}</x-ui.alert>
+            {{-- One message for the whole form: a field error would tell which accounts exist. --}}
+            @if (session('error') || $errors->any())
+                <x-ui.alert>{{ session('error') ?: $errors->first() }}</x-ui.alert>
             @endif
 
-            <x-ui.input name="username" label="NIS atau NIP" help="Siswa memakai NIS, guru memakai NIP."
+            <x-ui.input name="username" label="NIS atau NIP" help="Siswa memakai NIS, guru memakai NIP." :error="[]"
                 value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" />
-            <x-ui.input type="password" name="password" label="Kata sandi" autocomplete="current-password" />
+            <x-ui.input type="password" name="password" label="Kata sandi" :error="[]" autocomplete="current-password" />
 
             <x-ui.button type="submit" variant="primary" size="lg" block>Masuk</x-ui.button>
         </form>
