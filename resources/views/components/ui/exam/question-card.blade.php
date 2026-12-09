@@ -21,6 +21,10 @@
       ("#soal-12") whatever the type. The card takes focus when a grid number is followed
       (tabindex="-1") and shows an indigo outline while it is the URL target.
     - level: heading level 2 to 4 (default 2).
+    - liveNumber, liveType: Alpine expressions, for one card that shows whichever question is
+      current (resources/js/exam-attempt.js: "currentIndex + 1", "currentQuestion?.type"). The
+      number in the heading, the type tag, data-question, data-type and the radiogroup follow
+      them; number and type stay the first paint. Give such a card a fixed `id`.
 
     Slots: `question` (the text; may be HTML from the question editor), default (options, or the
     essay textarea and its notes), `actions` (head, right: flag button, autosave badge),
@@ -32,6 +36,8 @@
     'total' => null,
     'type' => 'multiple_choice',
     'level' => 2,
+    'liveNumber' => null,
+    'liveType' => null,
 ])
 
 @php
@@ -41,6 +47,15 @@
     $headingTag = 'h'.min(4, max(2, (int) $level));
     $isEssay = $type === 'essay';
     $typeLabel = $isEssay ? 'Esai' : 'Pilihan ganda';
+
+    $liveAttributes = [];
+    $liveIsEssay = filled($liveType) ? "(({$liveType}) === 'essay')" : null;
+    if (filled($liveNumber)) {
+        $liveAttributes['x-bind:data-question'] = $liveNumber;
+    }
+    if ($liveIsEssay) {
+        $liveAttributes['x-bind:data-type'] = "{$liveIsEssay} ? 'essay' : 'multiple_choice'";
+    }
 @endphp
 
 <article {{ $attributes->merge([
@@ -49,17 +64,21 @@
     'aria-labelledby' => $headingId,
     'data-question' => $number,
     'data-type' => $isEssay ? 'essay' : 'multiple_choice',
-])->class([
+] + $liveAttributes)->class([
     'min-w-0 scroll-mt-20 overflow-hidden rounded-ui border-line border-ink bg-sheet text-ink shadow-offset',
     'target:outline target:outline-[3px] target:outline-offset-[3px] target:outline-indigo',
 ]) }}>
     <div class="flex flex-wrap items-center gap-3 border-b-line-thin border-ink px-3.5 py-3 sm:px-[18px]">
         <{{ $headingTag }} id="{{ $headingId }}" class="m-0 text-lg font-bold leading-tight [font-stretch:85%]">
-            Pertanyaan {{ $number }}@if ($total)
+            Pertanyaan @if (filled($liveNumber))<span x-text="{{ $liveNumber }}">{{ $number }}</span>@else{{ $number }}@endif @if ($total)
                 <span class="font-medium text-ink-2">dari {{ $total }}</span>
             @endif
         </{{ $headingTag }}>
-        <x-ui.tag>{{ $typeLabel }}</x-ui.tag>
+        @if ($liveIsEssay)
+            <x-ui.tag><span x-text="{{ $liveIsEssay }} ? 'Esai' : 'Pilihan ganda'">{{ $typeLabel }}</span></x-ui.tag>
+        @else
+            <x-ui.tag>{{ $typeLabel }}</x-ui.tag>
+        @endif
         @isset($actions)
             <div class="ml-auto flex flex-wrap items-center gap-2">{{ $actions }}</div>
         @endisset
@@ -72,7 +91,12 @@
             'text-lead' => $isEssay,
         ])>{{ $question }}</div>
 
-        @if ($isEssay)
+        @if ($liveIsEssay)
+            <div @unless ($isEssay) role="radiogroup" aria-labelledby="{{ $headingId }} {{ $questionId }}" @endunless
+                x-bind:role="{{ $liveIsEssay }} ? null : 'radiogroup'"
+                x-bind:aria-labelledby="{{ $liveIsEssay }} ? null : '{{ $headingId }} {{ $questionId }}'"
+                class="grid min-w-0 gap-2.5">{{ $slot }}</div>
+        @elseif ($isEssay)
             <div class="grid min-w-0 gap-2.5">{{ $slot }}</div>
         @else
             <div role="radiogroup" aria-labelledby="{{ $headingId }} {{ $questionId }}" class="grid min-w-0 gap-2.5">{{ $slot }}</div>

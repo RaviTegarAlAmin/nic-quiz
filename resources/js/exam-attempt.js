@@ -7,6 +7,7 @@ function registerExamAttempt() {
         student_id = null,
         duration = 0,
         startAt = null,
+        serverNow = null,
     } = {}) => ({
         questions,
         answers,
@@ -18,6 +19,8 @@ function registerExamAttempt() {
         // Timer state
         duration: Number(duration) || 0,
         startAt,
+        // Server clock minus device clock in ms, so the countdown does not follow a wrong device clock (F-6).
+        clockOffset: Number.isFinite(Number(serverNow)) && serverNow !== null ? Number(serverNow) - Date.now() : 0,
         timeleft: 0,
         timerPoll: null,
 
@@ -155,6 +158,43 @@ function registerExamAttempt() {
             }
         },
 
+        goToQuestion(index) {
+            if (index < 0 || index >= this.questions.length) {
+                return
+            }
+
+            this.currentIndex = index
+            this.$nextTick(() => document.getElementById('soal')?.focus())
+        },
+
+        // An answer counts when it holds something other than whitespace (the m2 rule of
+        // components/ui/exam/question-grid), so an essay of only spaces is unanswered (F-9).
+        isAnswered(questionId) {
+            const answer = this.answers[questionId]?.answer
+
+            if (answer === null || answer === undefined) {
+                return false
+            }
+
+            return String(answer).replace(/[\s ​]+/g, '') !== ''
+        },
+
+        isFlagged(questionId) {
+            return this.answers[questionId]?.marked === true
+        },
+
+        get answeredCount() {
+            return this.questions.filter((question) => this.isAnswered(question.id)).length
+        },
+
+        get unansweredCount() {
+            return this.questions.length - this.answeredCount
+        },
+
+        get flaggedCount() {
+            return this.questions.filter((question) => this.isFlagged(question.id)).length
+        },
+
         markQuestion() {
             if (!this.currentAnswer) {
                 return
@@ -184,7 +224,7 @@ function registerExamAttempt() {
                 return 0
             }
 
-            const elapsedSeconds = Math.floor((Date.now() - startAtSeconds) / 1000)
+            const elapsedSeconds = Math.floor((Date.now() + this.clockOffset - startAtSeconds) / 1000)
             const remainingSeconds = (this.duration * 60) - elapsedSeconds
 
             return Math.max(remainingSeconds, 0)

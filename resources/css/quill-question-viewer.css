@@ -24,6 +24,15 @@
      overflow-y: visible !important;
  }
 
+ /* The question reads in the page font and size (components/ui/exam/question-card), not Quill's 13px Helvetica. */
+ .student-question-viewer.ql-container,
+ .student-question-viewer .ql-editor {
+     font-family: inherit;
+     font-size: inherit;
+     line-height: inherit;
+     color: inherit;
+ }
+
  .student-question-viewer .ql-editor.ql-blank::before {
      left: 0;
      right: 0;
