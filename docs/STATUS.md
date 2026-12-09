@@ -47,11 +47,13 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - T015: toast pause (P22), confirm focus return (P23) and the `layout/main` sidebar change were checked by reading and markup tests only, not in a browser. `php artisan test --compact` printed 97 warnings while `vendor/bin/phpunit` was clean; cause not found.
 
 ## Last unattended run
-2026-12-09 15:03, branch `agent/m3-student-pages`
-- T014 chore: done (10.0 min, $3.7394)
-- T015 feat: done (12.9 min, $5.4238)
-- T016 feat: done (14.7 min, $7.6256)
-- T017 feat: done (20.4 min, $4.7918)
-- T018 feat: done (20.1 min, $6.122)
-- total: $27.70
-- left in this milestone: 14 open, 0 blocked
+2026-12-09 16:39, branch `agent/m3-student-pages`
+- T019 feat: blocked (10.6 min, $3.9009)
+- T032 chore: done (10.4 min, $3.4093)
+- T033 feat: done (15.0 min, $7.0893)
+- T034 feat: done (8.3 min, $4.9492)
+- T035 feat: done (14.6 min, $8.2)
+- T036 feat: done (15.4 min, $5.5966)
+- total: $33.15
+- left in this milestone: 8 open, 1 blocked
+- blocked: T019 (see docs/TASKS.md and 'Needs me' above)
