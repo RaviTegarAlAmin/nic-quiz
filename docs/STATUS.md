@@ -8,7 +8,7 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
 - The task runner was started on m3 on 2026-12-09: `.agentic/scripts/run.sh status`.
-- m3: T014 done (student page render harness, `tests/Feature/StudentPageRenderTest.php`, before screenshots in `docs/ui/pages/before/`). Next task: T015. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`, no such column), for T018 B.
+- m3: T014 and T015 done (T015: guest layout and login pages, student profile, toast region P22, confirm P23, x-cloak fix, welcome page and `layout/secondary` deleted; staff profile kept as `user/profile-staff.blade.php` until T033). Next task: T016. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`, no such column), for T018 B.
 
 ## Next
 1. m3 is approved (owner, 2026-12-09) and covers every role: student T014 to T021 and T031, teacher and admin T032 to T041 (page tables, rules 9 and 10 and the parts are in `docs/specs/m3-student-pages.md`). The first run was started on 2026-12-09 with the default cap of 5 tasks. Rule 8 (remove the unused Livewire attempt page, T031) still needs the owner's yes or no before T031 is reached.
@@ -27,11 +27,13 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - Proposals waiting in `docs/TASKS.md` (P20 to P25 here, P26 to P31 on the documents branch); P25 was tested and is wrong.
 - `npm audit`: lodash-es (high), katex, quill; not from m2.
 - Other clones of this repo must be re-cloned or reset: history was rewritten on 2026-12-08.
+- Back end, for s1: profile allows passwords up to 24 (`UserController.php:25`) but login accepts 16 (`AuthController.php:32`); login reports unknown account and wrong password under different keys and timing; a failed login drops the typed username (no `withInput()`).
 
 ## Not verified yet
 - Dev stack: editing a Blade file and seeing it change, the queue doing a job, a second checkout beside the first, tests on MySQL.
 - m2 components in a real browser: focus traps, Escape, toasts, 390 width by eye.
 - `erd.html` clicked through.
+- T015: toast pause (P22), confirm focus return (P23) and the `layout/main` sidebar change were checked by reading and markup tests only, not in a browser. `php artisan test --compact` printed 97 warnings while `vendor/bin/phpunit` was clean; cause not found.
 
 ## Last unattended run
 2026-12-08 23:44, branch `agent/m2-ui-foundation`
