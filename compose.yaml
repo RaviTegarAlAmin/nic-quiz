@@ -3,6 +3,10 @@
 # Every setting is here; no .env file is read or created. All values are for development only:
 # the database is disposable and APP_KEY is the test-only key from phpunit.xml.
 
+# Fixed project name, so a plain `docker compose` in this folder always means the same stack.
+# A second checkout overrides it with -p (docs/dev-container.md).
+name: nicquiz
+
 x-app-image: &app-image
   build:
     context: .
@@ -106,6 +110,10 @@ services:
       MYSQL_USER: nicquiz
       MYSQL_PASSWORD: nicquiz-dev
       MYSQL_ROOT_PASSWORD: nicquiz-dev-root
+    ports:
+      # For database tools such as DBeaver. Reachable from the server itself only (use an SSH
+      # tunnel); set DB_BIND_ADDRESS to a LAN or Tailscale address to open it. Docker bypasses ufw.
+      - "${DB_BIND_ADDRESS:-127.0.0.1}:${DB_FORWARD_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     configs:

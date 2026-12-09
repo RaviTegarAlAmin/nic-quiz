@@ -49,6 +49,30 @@ look the login ids up:
 docker compose exec mysql mysql -unicquiz -pnicquiz-dev nicquiz -e "select nis, name from students limit 5; select nip, name from teachers limit 5; select email from users where id in (select user_id from admins);"
 ```
 
+## Connect a database tool (DBeaver)
+
+MySQL is published on the server's own `127.0.0.1:3306`, so nothing on the network can reach
+it directly. In DBeaver, switch on the SSH tunnel with your usual login to this server, then:
+
+| Setting  | Value         |
+|----------|---------------|
+| Host     | `localhost`   |
+| Port     | `3306`        |
+| Database | `nicquiz`     |
+| Username | `nicquiz`     |
+| Password | `nicquiz-dev` |
+
+Set the driver property `allowPublicKeyRetrieval` to `true`.
+
+To connect without a tunnel, publish the port on one address of the server (LAN or Tailscale):
+
+```sh
+DB_BIND_ADDRESS=<server address> docker compose up -d mysql
+```
+
+Anyone who can reach that address can then log in with the password above; Docker bypasses ufw.
+`DB_FORWARD_PORT` changes the port on the server (default 3306).
+
 ## Stop
 
 ```sh
@@ -93,14 +117,16 @@ from scratch.
 
 ## A second checkout beside the first
 
-Each checkout needs its own project name and ports. In the other checkout:
+`compose.yaml` fixes the project name to `nicquiz`, so a plain `docker compose` in any checkout
+means the same stack. A second checkout therefore needs its own project name and ports. In the
+other checkout:
 
 ```sh
-APP_PORT=8081 VITE_PORT=5174 docker compose -p nicquiz-other up -d
+APP_PORT=8081 VITE_PORT=5174 DB_FORWARD_PORT=3307 docker compose -p nicquiz-other up -d
 ```
 
 Use the same `-p` (and the same ports) for every later command of that checkout, for example
-`APP_PORT=8081 VITE_PORT=5174 docker compose -p nicquiz-other down`. Each project has its own
+`APP_PORT=8081 VITE_PORT=5174 DB_FORWARD_PORT=3307 docker compose -p nicquiz-other down`. Each project has its own
 database.
 
 ## Without an OpenAI key
