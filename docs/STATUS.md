@@ -8,6 +8,7 @@ Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the wh
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
 - The task runner was started on m3 on 2026-12-09: `.agentic/scripts/run.sh status`.
+- m3: T014 done (student page render harness, `tests/Feature/StudentPageRenderTest.php`, before screenshots in `docs/ui/pages/before/`). Next task: T015. Found: the classroom view crashes when a teaching has a schedule (`$schedule['code']`, no such column), for T018 B.
 
 ## Next
 1. m3 is approved (owner, 2026-12-09) and covers every role: student T014 to T021 and T031, teacher and admin T032 to T041 (page tables, rules 9 and 10 and the parts are in `docs/specs/m3-student-pages.md`). The first run was started on 2026-12-09 with the default cap of 5 tasks. Rule 8 (remove the unused Livewire attempt page, T031) still needs the owner's yes or no before T031 is reached.
