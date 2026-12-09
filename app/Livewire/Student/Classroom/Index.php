@@ -2,17 +2,18 @@
 
 namespace App\Livewire\Student\Classroom;
 
-
 use App\Models\Classroom;
 use App\Models\Student;
 use App\Models\Teaching;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Lazy;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Lazy]
+#[Layout('components.layouts.student')]
+#[Title('Kelas')]
 class Index extends Component
 {
     public $teachings;
@@ -20,8 +21,6 @@ class Index extends Component
     public $students;
 
     public $classroom;
-
-    #[Layout('layout.main')]
 
     public function mount()
     {
@@ -35,15 +34,15 @@ class Index extends Component
                 ->select('teachings.*')
                 ->get();
 
-        $students = Student::where('classroom_id', $classroomId)->orderBy('name')->get(['id','name','nis', 'gender']);
+        $students = Student::where('classroom_id', $classroomId)->orderBy('name')->get(['id', 'name', 'nis', 'gender']);
 
-        $classroom = Classroom::where('id',$classroomId)->with('homeroomTeacher')->first();
+        $classroom = Classroom::where('id', $classroomId)->with('homeroomTeacher')->first();
 
         $this->teachings = $teachings->toArray();
         $this->students = $students->toArray();
         $this->classroom = $classroom->toArray();
 
-        //Caching later
+        // Caching later
 
         /*         $this->classroomData =
                     Cache::rememberForever(
@@ -73,10 +72,12 @@ class Index extends Component
 
     }
 
-    public function placeholder(){
+    public function placeholder()
+    {
 
         return view('livewire.student.classroom.index-placeholder');
     }
+
     public function render()
     {
 

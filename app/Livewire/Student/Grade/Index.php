@@ -4,35 +4,39 @@ namespace App\Livewire\Student\Grade;
 
 use App\Models\ExamTaker;
 use App\Models\Student;
-use App\Models\Course;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layout.main')]
+#[Layout('components.layouts.student')]
+#[Title('Nilai')]
 class Index extends Component
 {
     public Student $student;
+
     public $examAttempts;
+
     public $examsData;
 
     public $currentExamsData;
 
-
-    //Utility
+    // Utility
     public $order = 'desc';
+
     public string $query = '';
+
     public string $searchDescription = '';
+
     public string $sortCategory = 'finished_at';
 
-
-
-    //Utility Function
+    // Utility Function
     public function search()
     {
 
         if ($this->query === '') {
             $this->currentExamsData = $this->examsData;
             $this->searchDescription = '';
+
             return;
         } else {
             $this->searchByExamName();
@@ -76,14 +80,13 @@ class Index extends Component
 
         if ($this->sortCategory === 'score') {
 
-            $sortScore = $this->order == 'asc' ? "sortBy" : "sortByDesc";
+            $sortScore = $this->order == 'asc' ? 'sortBy' : 'sortByDesc';
 
             $mapped = collect($this->currentExamsData)->$sortScore('score')->values()->toArray();
 
             $this->currentExamsData = $mapped;
 
         }
-
 
     }
 
@@ -113,27 +116,26 @@ class Index extends Component
 
     }
 
-
-    //Mapping ExamsData
+    // Mapping ExamsData
 
     protected function mapExamsData($examAttempts): mixed
     {
-
 
         return $examAttempts->map(function ($attempt) {
 
             return [
                 'id' => $attempt->examAssignment->exam->id,
+                'assignment_id' => $attempt->exam_assignment_id,
                 'name' => $attempt->examAssignment->exam->title,
                 'finished_at' => $attempt->finished_at,
                 'course' => $attempt->examAssignment->exam->course->name,
-                'score' => $attempt->grade->exam_score
+                'score' => $attempt->grade->exam_score,
             ];
         })->toArray();
 
     }
 
-    //Search Query
+    // Search Query
 
     protected function searchByExamName()
     {
@@ -144,7 +146,6 @@ class Index extends Component
 
         $this->sortBy();
     }
-
 
     public function render()
     {

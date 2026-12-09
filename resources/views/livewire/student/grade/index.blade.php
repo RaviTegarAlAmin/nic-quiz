@@ -1,132 +1,135 @@
-<div>
-    <x-header>
-        Data Nilai {{ $student->name }}
-    </x-header>
+{{--
+    Student grades (route student.grades.index), B2 "Tinta" on components/layouts/student.
 
+    Data from App\Livewire\Student\Grade\Index: $student, $examsData (every graded attempt of the
+    student: id, assignment_id, name, finished_at, course, score) and $currentExamsData (the rows
+    after search and sort). Nothing here runs a query of its own.
 
-    {{-- Utility --}}
-    <div x-data="{ order: $wire.entangle('order') }"
-        class="grid md:grid-cols-9 grid-cols-4 mx-auto py-5 px-2 pb-2 gap-3 border bg-white border-gray-100 rounded-md border-t-2 border-t-secondary-400 shadow-md shadow-gray-200 mb-6">
+    The class's names stay as they were: wire:model "query" with search(), wire:model
+    "sortCategory" with sortBy(), and "order" entangled for the direction toggle (sent with the
+    next sort). The summary counts all graded exams; the table shows the current rows.
+    Status follows the score badge: KKM 75, below 60 "Tidak lulus". "Lihat hasil" opens the
+    exam's result page (student.exams.result) by the attempt's assignment.
+--}}
+@php
+    $kkm = 75;
+    $floor = 60;
 
-        {{-- Search Bar --}}
-        <div class="md:col-span-5 col-span-4">
-            <form wire:submit="search" class="relative w-full">
-                <div class="relative">
-                    <x-form wire:model="query" label="Cari Ujian" name="query" type="text" placeholder="Cari Ujian">
-                    </x-form>
+    $allScores = collect($examsData)->pluck('score')->filter(fn ($score): bool => is_numeric($score));
+    $belowKkm = $allScores->filter(fn ($score): bool => $score < $kkm)->count();
+    $formatScore = fn ($score): string => number_format((float) $score, 1, ',', '.');
 
-                    <button type="submit" class="absolute right-3 bottom-3 p-0 rounded transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round"
-                            class="lucide lucide-search-icon lucide-search text-gray-300 hover:text-gray-400 cursor-pointer">
-                            <path d="m21 21-4.34-4.34" />
-                            <circle cx="11" cy="11" r="8" />
-                        </svg>
-                    </button>
-                </div>
-            </form>
+    $summary = match (true) {
+        count($examsData) === 0 => 'Belum ada ujian yang dinilai.',
+        $allScores->isEmpty() => count($examsData).' ujian sudah dinilai.',
+        default => count($examsData).' ujian sudah dinilai, rata-rata '.$formatScore($allScores->avg()).'.'
+            .($belowKkm > 0 ? ' '.$belowKkm.' di bawah KKM '.$kkm.'.' : ' Semua mencapai KKM '.$kkm.'.'),
+    };
 
-        </div>
+    // The rows stay filtered until the next search, whatever the field holds now, so the title
+    // and count follow the term stored by search() at the end of $searchDescription.
+    $isSearching = filled($searchDescription);
+    $searchedTerm = $isSearching && preg_match('/"(.*)"$/s', $searchDescription, $termMatch) ? $termMatch[1] : '';
+    $rows = collect($currentExamsData ?? []);
+@endphp
 
-        {{-- Sort By --}}
-        <div class="md:col-span-4 col-span-4">
-            <form wire:submit="sortBy" class="flex gap-3">
-                <x-floating-select wire:model="sortCategory" label="Urutkan Berdasarkan" name="field" class="flex-1">
-                    <option value="finished_at">Waktu Selesai</option>
-                    <option value="course">Pelajaran</option>
-                    <option value="name">Nama Ujian</option>
-                    <option value="score">Nilai</option>
-                </x-floating-select>
-
-                {{-- Sort Direction Toggle --}}
-                <button type="button" @click="order = (order === 'asc' ? 'desc' : 'asc')"
-                    class="w-12 flex items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" class="transition-transform"
-                        :class="{ 'rotate-180': order === 'desc' }">
-                        <path d="m5 12 7-7 7 7" />
-                        <path d="M12 19V5" />
-                    </svg>
-                </button>
-
-                {{-- Submit Button --}}
-                <button type="submit"
-                    class="w-16 flex items-center justify-center font-semibold rounded-lg px-3 py-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary-400 text-white border border-secondary-600 hover:bg-secondary-500 focus:ring-secondary-400 shadow-sm hover:shadow">
-                    Sort
-                </button>
-            </form>
-        </div>
-
-        @if ($searchDescription && $currentExamsData)
-            <p class=" md:col-span-5 col-span-4 text-sm text-gray-400 -mt-2">
-                {{ $searchDescription  }}
-            </p>
-        @else
-            <p class=" md:col-span-5 col-span-4 text-sm  opacity-0 -mt-2">
-                {{ 'Tidak ada data' }}
-            </p>
-        @endif
-
-
+<div class="grid min-w-0 grid-cols-1 gap-[18px]">
+    <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Nilai ujian</h1>
+        <p class="m-0 text-ink-2">{{ $summary }}</p>
     </div>
 
-
-
-
-
-    {{-- Data Cards --}}
-
-    @if ($currentExamsData)
-
-        @foreach ($currentExamsData as $exam)
-            <div class="w-full hover:shadow-md transition-shadow duration-200 bg-white mx-auto py-1 px-2 gap-3 border border-gray-200 rounded-md shadow-sm shadow-gray-200 mb-3"
-                wire:key="{{ $exam['id'] }}">
-                <div class="flex items-center gap-4">
-
-                    {{-- Content --}}
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <div class="md:w-32 w-16">
-                                <x-tag class="text-xs">
-                                    {{ $exam['course'] ?? 'N/A' }}
-                                </x-tag>
-                            </div>
-
-                            <div>
-                                <h3 class="font-semibold text-base text-gray-800 truncate">
-                                    {{ $exam['name'] ? substr($exam['name'], 0, 50) : 'N/A' }}
-                                </h3>
-                                <p class="text-xs text-gray-500 mt-1">
-                                    {{ $exam['finished_at'] ? \Carbon\Carbon::parse($exam['finished_at'])->format('d M Y, H:i') : 'N/A' }}
-                                </p>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {{-- Score Badge & Button --}}
-                    <div class="flex-shrink-0 flex flex-col items-center gap-2 -mt-2">
-                        <div
-                            class="w-12 h-12 flex items-center justify-center rounded-lg shadow-sm {{ $exam['score'] >= 75 ? 'bg-gradient-to-br from-success-500 to-success-600' : 'bg-gradient-to-br from-danger-500 to-danger-600' }}">
-                            <span class="text-l font-bold text-white">
-                                {{ round($exam['score'], 0) ?? '-' }}
-                            </span>
-                        </div>
-
-                         <button wire:click="viewDetail({{ $exam['id'] }})"
-                            class="text-xs text-secondary-400 hover:text-secondary-500 font-medium hover:underline transition">
-                            Lihat Detail
-                        </button>
-                    </div>
-                </div>
-            </div>
-        @endforeach
+    @if (count($examsData) === 0)
+        <x-ui.empty-state title="Belum ada nilai" :level="2">
+            Nilai ujianmu muncul di sini setelah gurumu selesai menilai.
+            <x-slot:icon>
+                <x-ui.icon name="file-chart-column" size="lg" />
+            </x-slot:icon>
+        </x-ui.empty-state>
     @else
-        <x-response.no-data>
+        <x-ui.card id="cari-nilai" variant="box">
+            <div x-data="{ order: $wire.entangle('order') }" class="grid min-w-0 grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <form wire:submit="search" role="search" aria-label="Cari ujian" class="flex min-w-0 items-end gap-2">
+                    <div class="min-w-0 flex-1">
+                        <x-ui.input wire:model="query" id="cari-ujian" type="search" label="Cari ujian" placeholder="Nama ujian" />
+                    </div>
+                    <x-ui.button type="submit" icon="search" class="h-10" wire:target="search" wire:loading.attr="disabled" wire:loading.class="is-loading">Cari</x-ui.button>
+                </form>
 
-        </x-response.no-data>
+                <form wire:submit="sortBy" class="flex min-w-0 flex-wrap items-end gap-2">
+                    <div class="w-full min-w-0 sm:w-auto sm:flex-1">
+                        <x-ui.select wire:model="sortCategory" id="urutkan-nilai" label="Urutkan berdasarkan" :options="[
+                            'finished_at' => 'Waktu selesai',
+                            'course' => 'Mata pelajaran',
+                            'name' => 'Nama ujian',
+                            'score' => 'Nilai',
+                        ]" />
+                    </div>
+                    <x-ui.button class="h-10" x-on:click="order = order === 'asc' ? 'desc' : 'asc'">
+                        <x-ui.icon name="chevron-down" size="sm" class="transition-transform motion-reduce:transition-none" x-bind:class="order === 'asc' && 'rotate-180'" />
+                        <span class="sr-only">Arah urutan: </span><span x-text="order === 'asc' ? 'Naik' : 'Turun'">{{ $order === 'asc' ? 'Naik' : 'Turun' }}</span>
+                    </x-ui.button>
+                    <x-ui.button type="submit" variant="primary" class="h-10" wire:target="sortBy" wire:loading.attr="disabled" wire:loading.class="is-loading">Urutkan</x-ui.button>
+                </form>
+            </div>
+        </x-ui.card>
 
+        <x-ui.card id="daftar-nilai" :title="$isSearching ? 'Hasil pencarian' : 'Semua nilai'" :level="2" flush>
+            <x-slot:actions>
+                <p class="m-0 text-meta text-ink-2" role="status">{{ $rows->count() }} ujian{{ $isSearching ? ' cocok dengan "'.$searchedTerm.'"' : '' }}</p>
+            </x-slot:actions>
+
+            <x-ui.table caption="Nilai ujian {{ $student->name }}" min-width="720px" :framed="false"
+                wire:target="search,sortBy" wire:loading.class="is-loading" wire:loading.attr="aria-busy">
+                <x-slot:head>
+                    <th scope="col">Nama ujian</th>
+                    <th scope="col" class="text-right">Nilai</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Mata pelajaran</th>
+                    <th scope="col">Waktu selesai</th>
+                    <th scope="col"><span class="sr-only">Hasil</span></th>
+                </x-slot:head>
+
+                @foreach ($rows as $exam)
+                    @php
+                        $title = filled($exam['name'] ?? null) ? $exam['name'] : 'Ujian tanpa judul';
+                        $finishedAt = filled($exam['finished_at'] ?? null) ? \Illuminate\Support\Carbon::parse($exam['finished_at'])->locale('id') : null;
+                        $hasScore = is_numeric($exam['score'] ?? null);
+                        [$statusLevel, $statusText] = match (true) {
+                            ! $hasScore => ['none', 'Menunggu'],
+                            $exam['score'] >= $kkm => ['ok', 'Lulus'],
+                            $exam['score'] >= $floor => ['warn', 'Remedial'],
+                            default => ['bad', 'Tidak lulus'],
+                        };
+                    @endphp
+                    <tr wire:key="nilai-{{ $exam['assignment_id'] ?? $exam['id'] }}">
+                        <th scope="row" class="min-w-[10rem] max-w-[20rem] [overflow-wrap:anywhere]">{{ $title }}</th>
+                        <td class="text-right">
+                            <x-ui.score-badge :score="$hasScore ? $exam['score'] : null" :kkm="$kkm" :floor="$floor" />
+                        </td>
+                        <td class="whitespace-nowrap"><x-ui.tag :status="$statusLevel">{{ $statusText }}</x-ui.tag></td>
+                        <td>{{ filled($exam['course'] ?? null) ? $exam['course'] : '-' }}</td>
+                        <td class="whitespace-nowrap tabular-nums">
+                            @if ($finishedAt)
+                                <time datetime="{{ $finishedAt->toIso8601String() }}">{{ $finishedAt->translatedFormat('j M Y, H.i') }}</time>
+                            @else
+                                <span class="text-ink-2">-</span>
+                            @endif
+                        </td>
+                        <td class="text-right">
+                            @if (filled($exam['assignment_id'] ?? null))
+                                <x-ui.link-button :href="route('student.exams.result', ['assignment' => $exam['assignment_id']])" size="sm" icon-end="arrow-right">
+                                    Lihat hasil<span class="sr-only"> ujian {{ $title }}</span>
+                                </x-ui.link-button>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+
+                <x-slot:empty>
+                    Tidak ada ujian yang cocok dengan "{{ $searchedTerm }}". Coba kata lain, atau kosongkan kolom pencarian lalu tekan Cari.
+                </x-slot:empty>
+            </x-ui.table>
+        </x-ui.card>
     @endif
-
 </div>
