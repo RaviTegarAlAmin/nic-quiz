@@ -90,8 +90,10 @@ document.addEventListener('alpine:init', () => {
                 return
             }
 
+            //bounds: the link and formula tooltips stay inside the question card (it clips overflow)
             const quill = new window.Quill(element, {
                 theme: 'snow',
+                bounds: element.closest('[data-question-card]') ?? element,
                 modules: {
                     toolbar: [
                         ['bold', 'italic', 'underline', 'strike'],
@@ -268,7 +270,14 @@ document.addEventListener('alpine:init', () => {
             }
 
             this.pendingDelete = null
-            this.$nextTick(() => this.$refs.addQuestion?.focus())
+            this.focusAddQuestionAfterDialogCloses()
+        },
+
+        //The confirm closes the dialog after this action; its focus trap then lifts inert and
+        //returns focus in a timer of its own. The outer timer runs after that close, so the inner
+        //one is queued after the trap's and the focus lands on "Tambah Pertanyaan" last.
+        focusAddQuestionAfterDialogCloses() {
+            setTimeout(() => setTimeout(() => this.$refs.addQuestion?.focus()))
         },
 
         createEmptyQuestion() {
@@ -323,6 +332,11 @@ document.addEventListener('alpine:init', () => {
 
                 delete this.quillEditors[temp_id]
                 delete this.minimizedQuestion[temp_id]
+
+                //A delete confirm open on this question must still find it under its new id
+                if (this.pendingDelete?.id === temp_id) {
+                    this.pendingDelete.id = normalizedQuestion.id
+                }
 
                 this.dirtyQuestions = this.dirtyQuestions.filter((id) => id !== temp_id)
                 this.deletedQuestions = this.deletedQuestions.filter((id) => id !== temp_id)

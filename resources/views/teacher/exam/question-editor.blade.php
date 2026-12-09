@@ -46,7 +46,7 @@
     <ol class="m-0 grid list-none gap-[18px] p-0" x-show="questions.length > 0">
         <template x-for="(question, index) in questions" :key="question.id">
             <li class="min-w-0">
-                <x-ui.card>
+                <x-ui.card data-question-card>
                     <x-slot:head>
                         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                             <h3 class="m-0 text-lg font-bold leading-tight [font-stretch:85%]" x-text="'Soal ' + (index + 1)"></h3>

@@ -13,6 +13,8 @@
 }
 
 .question-editor .ql-container.ql-snow {
+    /* quill.snow.css sets .ql-container { height: 100% }, which overran the fields below */
+    height: auto;
     border: var(--line-thin-width, 1.5px) solid var(--ink);
     border-top: 0;
     border-radius: 0 0 var(--r) var(--r);
