@@ -3,7 +3,7 @@
 One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session held in agentic-coding-master)
 
 ## Now
-- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). T027 done (docs/product/ARD.md, nine records ARD-1 to ARD-9, all proposed; two review rounds; detail moved out for the TRD). T028 done (TRD, README, roadmap). T029 done (ARD-9 rewritten for containers: Docker, FrankenPHP, Redis accepted; TRD R-40 to R-52, GOALS o1 and PRD Q-7 aligned; two fix rounds). All d1 tasks done; milestone close review is next.
+- d1-product-docs: T024 done (audit in docs/product/audit/: auth 35, data 16, backend 55, frontend 33 findings; two review rounds, sample holds). T025 done (docs/product/PRD.md, 43 jobs, 11 open questions, two review rounds). T026 done (docs/product/ERD.md, erd.html with Today and Target views, erd-today.png, erd-target.png; two review rounds). T027 done (docs/product/ARD.md, nine records ARD-1 to ARD-9, all proposed; two review rounds; detail moved out for the TRD). T028 done (TRD, README, roadmap). T029 done (ARD-9 rewritten for containers: Docker, FrankenPHP, Redis accepted; TRD R-40 to R-52, GOALS o1 and PRD Q-7 aligned; two fix rounds). All d1 tasks done; milestone closed and reviewed 2026-12-09 (status: done, next batch P26 to P31 under Proposed).
 - Design direction chosen: **B2 Tinta** (`docs/mockups/option-b2-tinta.html`).
 - m1-mockup-options is squash-merged into local `main`. `main` is ahead of origin and not pushed.
 - `m2-ui-foundation` is **approved** and running unattended; `m3-student-pages` is proposed:
@@ -24,6 +24,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - FigCraft is not reachable. Not needed: the HTML mockup is the reference.
 
 ## Needs me
+- d1 milestone close (opus reviews: security pass, code fix). Before merging d1: (1) runner commit a25db00 overwrote `_ide_helper_models.php` with a stub (DECISIONS 2026-12-08); restored from main in the close commit, check `git diff main...HEAD --stat` lists no such file. (2) Confirm the GitHub repo is private: the docs summarise a takeover path (default password, guessable NIS, no login throttle, classmates' NIS shown). (3) TRD is about 7 pages against a limit of 5, ERD slightly over; PRD S-12 and other new gaps have no audit id or severity; no `courses.pass_mark` in ERD or GOALS g1 though R-28 needs it; ARD Q-D1 reads as if composer.json already says ^8.4 (it says ^8.3). These are P26 to P29. (4) Audit gap: hard-coded Excel sheet-protection password at `app/Exports/admin/student/StudentsExport.php:235` and `teacher/TeachersExport.php:202` (P30). (5) npm audit: lodash-es high, katex and quill low, not from d1 (P24).
 - T029 ARD-9 containers: answer the new open questions Q-D7 to Q-D10 (server size, other sites and an existing reverse proxy, domain and DNS, image registry) plus Q-D1 to Q-D4 and Q-D6; approve removing `predis/predis` and `laravel/sail` (unused; config selects phpredis). o1 grew from size S to M. ARD.md is now about 630 lines.
 - T028 TRD and roadmap: closed by the planner (attempt cherry-picked, ERD.md label changed to must to match TRD.md section 3). Needs approval: TRD R-13 adds an HTML cleaner library (mews/purifier). Open: m3 spec calls the Livewire attempt page live (PRD Q-7); pass mark per subject is missing from the ERD (Q-8).
 - T027 ARD: all nine records are proposed. Answer the open questions Q-D1 to Q-D6 in ARD-9 (production DB, backups, deploy target: a push to main deploys over SSH, runs migrate --force, no tests, no backup; .agentic.json says none). ARD-4 would add app/Actions/ (new base folder, needs approval). ARD-4/7 rebuild of the controller exam page overturns DECISIONS.md:24 if PRD Q-7 is answered as recommended.
@@ -61,6 +62,7 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - T025 docs: done (8.9 min, $3.6826)
 - T026 docs: done (15.9 min, $5.1951)
 - T027 docs: done (12.7 min, $4.7467)
-- T028 docs: blocked (16.7 min, $5.8434)
-- total: $34.60
-- left in this milestone: 0 open, 1 blocked
+- T028 docs: blocked then closed by the planner (16.7 min, $5.8434)
+- T029 docs: done
+- total through T028: $34.60
+- left in this milestone: 0 open (milestone closed 2026-12-09)

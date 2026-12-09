@@ -30,7 +30,7 @@ Spec: `docs/specs/m2-ui-foundation.md`. Mockup: `docs/mockups/option-b2-tinta.ht
 - [x] T022 | fix | hard | Review fixes before merge (P12, P13, P14, P15, P17): countdown runs from the server's remaining seconds; confirm dialog cannot be closed while its action is pending; submit-state uses $slot->hasActualContent(); input, textarea and select focus indicator at least 3:1; dropdown is not clipped inside a card or a table | done when: each fix has a test or a gallery state that shows it, the contrast ratio of the new focus indicator is in the report, npm run build, php artisan view:cache, php artisan test and `vendor/bin/pint --test --diff=main` pass, html-shot at 1440 and 390 has no warning | after: T013
 - [x] T023 | chore | hard | Tests for the T012 components (P19): question grid answered rule (essay with text counts) and #soal-N links, pagination folding, confirm aria and pending state, modal and side-panel markup, toast-legacy, exam option, timer, autosave badge, submit states | done when: every component under components/ui/exam and every T012 overlay and structure component is rendered by at least one test, spec statement 6 is covered by a test, php artisan test and `vendor/bin/pint --test --diff=main` pass | after: T022
 
-## Milestone: d1-product-docs | status: approved
+## Milestone: d1-product-docs | status: done
 Spec: `docs/specs/d1-product-docs.md`. Documents only, no application code.
 
 - [x] T024 | docs | hard | Audit of the repo as it is (parallel parts A, B, C in the spec, then frontend.md): docs/product/audit/auth.md, data.md, backend.md, frontend.md | done when: the four files exist, every finding has file:line and a severity, auth.md has the table of every route and Livewire action with its guard, the reviewer's sample of twenty findings per file holds
@@ -92,4 +92,14 @@ Recommended order: P21, P22, P23, P24, P25 (then P16, P18, P20 above)
 - P23 | fix | boilerplate | Confirm dialog: refocus the confirm button when a failed request unlocks it, and catch the rejected promise | why: ui/confirm.blade.php:69,72 focus drops to body; :54 uncaught rejection
 - P24 | chore | boilerplate | npm audit fix for lodash-es (high); decision line for katex and quill (fixes are breaking) | why: security review, package-lock.json, not from m2
 - P25 | fix | boilerplate | gate.py: strip only -m/-F message text, still check git add arguments | why: security review, .agentic/scripts/gate.py:53-63,101 lets `git add -f .env` pass (toolkit, low)
+
+### After d1-product-docs (proposed 2026-12-09)
+Recommended order: P26, P27, P28, P29, P30, P31, then o1, s1, e1 from `docs/GOALS.md` (roadmap in `docs/product/TRD.md` section 3), then P16, P24, P25
+- P26 | docs | boilerplate | Add `courses.pass_mark` (depends on PRD Q-8) to ERD 3.3, erd.html Target view, ERD section 4 g1 list, TRD row 6 and GOALS g1; close the open point at TRD.md:154 | why: R-28 needs it, so g1's "done when" cannot be met (code review 3)
+- P27 | docs | boilerplate | Add PRD S-12 as A-36 in audit/auth.md with a severity, give the other new PRD gaps (S-4, S-11, T-14, T-15, H-2, AD-11) a severity, update the README count | why: spec rule 4 (code review 4)
+- P28 | docs | boilerplate | Cut TRD to 5 pages (point R-45, R-50, R-51 checks at ARD-9, shrink section 4) and trim ERD 3.2 | why: spec length limits; TRD about 4100 words (code review 2)
+- P29 | docs | boilerplate | Small doc fixes: ARD.md:603-604 say composer.json:12 ^8.3 must be raised to ^8.4 (owner approval); erd.html grades box and relation mention the refusing key; auth.md line refs A-12 (ExamAttempt.php:151,153), A-2 (AddStudent.php:77), A-17 (QuestionEditorController.php:113-114) | why: code review 5, 6; security review 3
+- P30 | docs | boilerplate | Audit finding (minor) for the hard-coded Excel sheet-protection password, and a TRD requirement to move it to config or drop it | why: StudentsExport.php:235, TeachersExport.php:202 (security review 2)
+- P31 | chore | boilerplate | Toolkit: the runner's usage-log commit must not stage `_ide_helper*.php` | why: a25db00 committed the stub; DECISIONS 2026-12-08 (code review 1)
+- Still open from earlier batches: P16 (hard, fits s1), P18, P20 to P25.
 
