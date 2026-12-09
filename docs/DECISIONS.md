@@ -47,4 +47,5 @@ One line per decision, newest first: `YYYY-MM-DD | decision | why`
 2026-12-08 | Kickoff is provisional: stack recorded, tests and deploy target not decided; the CLAUDE.md rule that agents do not run tests, builds or migrations stays in force | the first milestone is design only; the code questions wait for the first code milestone
 2026-12-08 | First milestone is m1-mockup-options: minimal foundations and three student-dashboard directions in FigCraft file "Nic-Quiz New Mockup" | the owner wants several options to choose from before any view is rebuilt
 2026-12-08 | Agentic toolkit 0.1.0-dev added (see AGENTS.md) | trial of agentic-coding-master on this repo
+2026-12-10 | ui/card defaults to the thin box style (frame only on login cards and the question editor); teacher detail pages share one 960px width; side panel is 340px | matches the mockup's content cards and drawer (T041)
 2026-12-09 | Login pages use a new guest layout (components/layouts/guest); the profile page picks the student view or the old staff view by role until T033 | rule 2 names no layout for login and keeps staff pages unchanged until their task
