@@ -9,6 +9,11 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
 
 ## Context guard
 
+- **Stay until every agent has reported.** Start agents in the foreground (never
+  `run_in_background`). Your session is the whole task run: if you end your turn while an agent
+  is still working, it is killed and the task is lost. "I'll wait for its report" is not a
+  final answer; the final answer comes after step 11.
+
 Long contexts cost more on every turn and make agents careless. State lives in the worktree
 (the diff, `wip` commits, short reports), never in an agent's memory, so any agent can be
 replaced by a fresh one at any time.
