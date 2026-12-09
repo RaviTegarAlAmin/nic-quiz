@@ -272,15 +272,86 @@ class StudentPageRenderTest extends TestCase
         $this->writePage('student-dashboard-loading', $response);
     }
 
-    public function test_the_student_exam_list_renders(): void
+    /**
+     * Many items, one exam in every assignment state: ongoing with an attempt started
+     * ("Lanjutkan" behind a confirm), on hold, not started and three finished with a result.
+     */
+    public function test_the_student_exam_list_renders_every_exam_state(): void
     {
         $response = $this->actingAs($this->user)->get(route('student.exams.index'));
 
         $response->assertOk();
-        foreach (['Bab 3 Gaya dan Gerak', 'Teks Prosedur', 'Simple Past Tense', 'Persamaan Linear Satu Variabel'] as $title) {
-            $response->assertSee($title);
-        }
+        $html = $response->getContent();
+        $this->assertStringContainsString('<title>Ujian - NIC-Quiz</title>', $html);
+        $this->assertStringContainsString('aria-label="Menu siswa"', $html);
+        $this->assertStringNotContainsString('layout.main', $html);
+        $response->assertSee('Ujian kelas 8.2');
+        $response->assertSee('6 ujian, 2 sedang dibuka.');
+        $response->assertSeeInOrder(['Sedang dibuka (2)', 'Akan datang (1)', 'Sudah berakhir (3)']);
+
+        $ongoing = $this->assignments['ongoing'];
+        $this->assertStringContainsString('data-status="ongoing"', $html);
+        $response->assertSee('Lanjutkan<span class="sr-only"> ujian '.e($ongoing->exam->title).'</span>', false);
+        $response->assertSee('action="'.route('student.exams.start', ['assignment' => $ongoing]).'"', false);
+        $response->assertSee('role="alertdialog"', false);
+        $response->assertSee('Lanjutkan ujian ini?');
+        $response->assertSee('form="mulai-ujian-'.$ongoing->id.'"', false);
+
+        $response->assertSee('Ditunda<span class="sr-only">: '.e($this->assignments['on_hold']->exam->title).'</span>', false);
+        $response->assertSee('Dihentikan sementara oleh guru');
+        $this->assertStringNotContainsString(route('student.exams.start', ['assignment' => $this->assignments['on_hold']]), $html);
+
+        $response->assertSee('Belum dibuka');
+        $this->assertStringNotContainsString(route('student.exams.start', ['assignment' => $this->assignments['not_started']]), $html);
+
+        $this->assertSame(3, substr_count($html, 'Lihat hasil<span class="sr-only">'));
+        $response->assertSee('href="'.route('student.exams.result', ['assignment' => $this->assignments['finished']]).'"', false);
+        $response->assertSee('4 soal');
+        $response->assertSee('90 menit');
         $this->writePage('student-exams', $response);
+    }
+
+    /**
+     * The states the main student does not have: an ongoing exam with no attempt ("Mulai"), an
+     * ongoing exam already submitted, and a finished exam the student never took (no link to a
+     * result that would 404).
+     */
+    public function test_the_student_exam_list_marks_new_submitted_and_missed_exams(): void
+    {
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+        $teaching = Teaching::where('classroom_id', $newStudent->classroom_id)->sole();
+        $fresh = $this->assignExam($teaching, 'Kuis Seni Rupa Dua Dimensi', ExamAssignment::factory()->ongoing());
+        $submitted = $this->assignExam($teaching, 'Praktik Menggambar Ragam Hias', ExamAssignment::factory()->ongoing());
+        $missed = $this->assignExam($teaching, 'Ulangan Harian: Seni Musik', ExamAssignment::factory()->finished());
+        ExamTakerFactory::new()->finished()->for($submitted)->for($newStudent)->create();
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.exams.index'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $response->assertSee('Mulai<span class="sr-only"> ujian Kuis Seni Rupa Dua Dimensi</span>', false);
+        $response->assertSee('Mulai ujian sekarang?');
+        $response->assertSee('Waktu 90 menit mulai berjalan');
+        $response->assertSee('Sudah dikirim<span class="sr-only">: Praktik Menggambar Ragam Hias</span>', false);
+        $this->assertStringNotContainsString(route('student.exams.start', ['assignment' => $submitted]), $html);
+        $this->assertStringContainsString(route('student.exams.start', ['assignment' => $fresh]), $html);
+        $response->assertSee('Tidak dikerjakan');
+        $this->assertStringNotContainsString(route('student.exams.result', ['assignment' => $missed]), $html);
+        $this->writePage('student-exams-one-each', $response);
+    }
+
+    public function test_the_student_exam_list_renders_with_no_exams(): void
+    {
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.exams.index'));
+
+        $response->assertOk();
+        $response->assertSee('Belum ada ujian untuk kelasmu.');
+        $response->assertSee('Belum ada ujian');
+        $response->assertDontSee('Sedang dibuka (');
+        $response->assertDontSee('role="alertdialog"', false);
+        $this->writePage('student-exams-empty', $response);
     }
 
     public function test_the_exam_attempt_page_renders_an_ongoing_attempt(): void
@@ -293,14 +364,89 @@ class StudentPageRenderTest extends TestCase
         $this->writePage('exam-attempt', $response);
     }
 
-    public function test_the_exam_result_page_renders_a_graded_attempt(): void
+    /**
+     * Pass: 82,5 with every answer scored. Only real data (F-13): the question counts, the points
+     * per type and per question come from the attempt's answers and the questions' weights; none
+     * of the old view's invented numbers, questions or reference answer are left.
+     */
+    public function test_the_exam_result_page_shows_a_pass_with_real_data_only(): void
     {
-        $response = $this->actingAs($this->user)->get(route('student.exams.result', $this->assignments['finished']));
+        $finished = $this->assignments['finished'];
+        $essay = $finished->exam->questions->firstWhere('type', 'essay');
+        $essay->update(['ref_answer' => 'Kunci rahasia guru: x sama dengan empat']);
+
+        $response = $this->actingAs($this->user)->get(route('student.exams.result', $finished));
 
         $response->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('<title>Hasil Ulangan Harian: Persamaan Linear Satu Variabel - NIC-Quiz</title>', $html);
+        $this->assertStringContainsString('aria-label="Menu siswa"', $html);
         $response->assertSee('Persamaan Linear Satu Variabel');
         $response->assertSee('Rina Aulia Putri');
+        $response->assertSee('Kelas 8.2');
+        $response->assertSee('82,5');
+        $response->assertSee('data-status="Lulus"', false);
+        $response->assertSee('Nilaimu mencapai KKM 75.');
+        $response->assertSee('4 dari 4');
+        $response->assertSee('3 soal, 3 dijawab');
+        $response->assertSee('1 soal, 1 dijawab');
+        $response->assertSee('6 dari 6');
+        $response->assertSee('3,2 dari 4');
+        $this->assertSame(3, substr_count($html, '2 dari 2'));
+        $this->assertSame(4, substr_count($html, 'id="soal-'));
+        $response->assertSee($essay->question);
+        $response->assertSee('Nilai x adalah 4 karena kedua ruas dikurangi 3 lalu dibagi 2.');
+
+        $response->assertDontSee('Kunci rahasia guru');
+        $response->assertDontSee('Jawaban Acuan');
+        $response->assertDontSee('Kemiripan');
+        foreach (['Apa ibu kota Indonesia?', 'Jakarta', 'globalisasi', '45 / 50', '5 / 5', '8 / 10'] as $invented) {
+            $response->assertDontSee($invented);
+        }
+        $this->assertStringNotContainsString('>16<', preg_replace('/\s+/', '', $html));
         $this->writePage('student-exam-result', $response);
+    }
+
+    public function test_the_exam_result_page_shows_a_remedial_score_in_text(): void
+    {
+        $response = $this->resultPageWithScore(70);
+
+        $response->assertSee('70,0');
+        $response->assertSee('data-status="Remedial"', false);
+        $response->assertSee('Nilaimu di bawah KKM 75.');
+        $response->assertSee('text-warn', false);
+        $this->writePage('student-exam-result-remedial', $response);
+    }
+
+    public function test_the_exam_result_page_shows_a_fail_in_text(): void
+    {
+        $response = $this->resultPageWithScore(42.5);
+
+        $response->assertSee('42,5');
+        $response->assertSee('data-status="Tidak lulus"', false);
+        $response->assertSee('Nilaimu jauh di bawah KKM 75.');
+        $response->assertSee('Catatan guru');
+        $response->assertSee('Pelajari lagi cara memindahkan suku.');
+        $this->writePage('student-exam-result-fail', $response);
+    }
+
+    /**
+     * Ungraded: a submitted attempt with no grade and no scores yet. No score, no status word but
+     * "Belum dinilai", and the answers the student gave.
+     */
+    public function test_the_exam_result_page_shows_an_ungraded_attempt(): void
+    {
+        $response = $this->resultPageWithScore(null);
+
+        $response->assertSee('Nilai belum keluar');
+        $response->assertSee('data-status="Belum dinilai"', false);
+        $response->assertDontSee('data-status="Lulus"', false);
+        $response->assertDontSee('Nilaimu mencapai');
+        $this->assertSame(6, substr_count($response->getContent(), 'belum dinilai'));
+        $response->assertSee('Tidak dijawab');
+        $response->assertSee('Kamu tidak menjawab soal ini.');
+        $response->assertSee('3 dari 4');
+        $this->writePage('student-exam-result-ungraded', $response);
     }
 
     public function test_the_student_grades_page_renders(): void
@@ -548,7 +694,7 @@ class StudentPageRenderTest extends TestCase
             Answer::factory()->for($gradedAttempt)->for($question)->create([
                 'answer' => $question->type === 'essay' ? 'Nilai x adalah 4 karena kedua ruas dikurangi 3 lalu dibagi 2.' : '1',
                 'marked' => false,
-                'score' => $question->type === 'essay' ? 8 : 10,
+                'score' => $question->type === 'essay' ? 3.2 : 2,
             ]);
         }
 
@@ -581,8 +727,44 @@ class StudentPageRenderTest extends TestCase
     }
 
     /**
-     * An exam with three multiple-choice questions and one essay, assigned and published to the
-     * teaching's class.
+     * The result page of a new student's submitted attempt. With a score: every question
+     * answered and scored, the grade at that score (feedback under 60). Without: no grade, no
+     * answer scored, the essay left empty.
+     */
+    private function resultPageWithScore(?float $score): TestResponse
+    {
+        $newStudent = $this->createStudentInNewClass('Bagas Wicaksono', 'Seni Budaya', 'SBK');
+        $teaching = Teaching::where('classroom_id', $newStudent->classroom_id)->sole();
+        $assignment = $this->assignExam($teaching, 'Kuis Seni Rupa Dua Dimensi', ExamAssignment::factory()->finished());
+        $attempt = ExamTakerFactory::new()->finished()->for($assignment)->for($newStudent)->create();
+
+        foreach ($assignment->exam->questions as $question) {
+            $isEssay = $question->type === 'essay';
+            Answer::factory()->for($attempt)->for($question)->create([
+                'answer' => $isEssay ? ($score === null ? null : 'Garis, bidang dan warna.') : '2',
+                'marked' => false,
+                'score' => $score === null ? null : ($isEssay ? 1.5 : 0),
+            ]);
+        }
+
+        if ($score !== null) {
+            Grade::factory()->for($attempt)->create([
+                'exam_score' => $score,
+                'feedback' => $score < 60 ? 'Pelajari lagi cara memindahkan suku.' : null,
+            ]);
+        }
+
+        $response = $this->actingAs($newStudent->user)->get(route('student.exams.result', $assignment));
+        $response->assertOk();
+        $response->assertSee('Kuis Seni Rupa Dua Dimensi');
+        $response->assertSee('Bagas Wicaksono');
+
+        return $response;
+    }
+
+    /**
+     * An exam with three multiple-choice questions (weight 2) and one essay (weight 4), assigned
+     * and published to the teaching's class.
      */
     private function assignExam(Teaching $teaching, string $title, ExamAssignmentFactory $assignmentFactory): ExamAssignment
     {
@@ -591,8 +773,8 @@ class StudentPageRenderTest extends TestCase
             'teacher_id' => $teaching->teacher_id,
             'course_id' => $teaching->course_id,
         ]);
-        Question::factory()->count(3)->multipleChoice()->for($exam)->create(['teacher_id' => $teaching->teacher_id]);
-        Question::factory()->essay()->for($exam)->create(['teacher_id' => $teaching->teacher_id]);
+        Question::factory()->count(3)->multipleChoice()->for($exam)->create(['teacher_id' => $teaching->teacher_id, 'weight' => 2]);
+        Question::factory()->essay()->for($exam)->create(['teacher_id' => $teaching->teacher_id, 'weight' => 4]);
 
         return $assignmentFactory->published()->for($exam)->for($teaching)->create(['duration' => 90]);
     }
