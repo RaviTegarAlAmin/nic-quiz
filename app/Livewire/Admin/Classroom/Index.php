@@ -13,20 +13,12 @@ class Index extends Component
 {
     public bool $classroomSelected = false;
 
-    public bool $toast = false;
-
     public bool $modalForm = false;
 
     #[On('classroom-selected')]
     public function onClassroomSelected()
     {
         $this->classroomSelected = true;
-    }
-
-    #[On('show-toast')]
-    public function showToast()
-    {
-        $this->toast = true;
     }
 
     #[On('show-modal')]

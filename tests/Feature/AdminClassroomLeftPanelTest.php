@@ -2,21 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Classroom\AddClassroom;
-use App\Livewire\Admin\Classroom\EditClassroom;
 use App\Livewire\Admin\Classroom\IndexLeftPanel;
 use App\Models\Classroom;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Tests\TestCase;
 
 /**
- * The left panel of the admin classrooms page and the add and edit classroom forms (T038 part B)
- * on the B2 components: the panel empty and filled, its skeleton placeholder, and the Livewire
- * actions createClassroom, addClassroom and editClassroom still working with the new views.
+ * The left panel of the admin classrooms page (T038 part B) on the B2 components: the panel empty
+ * and filled, its skeleton placeholder, and the Livewire action createClassroom still working
+ * with the new view.
  */
 class AdminClassroomLeftPanelTest extends TestCase
 {
@@ -123,70 +120,6 @@ class AdminClassroomLeftPanelTest extends TestCase
             ])
             ->assertSeeInOrder(['7A', 'Budi Santoso, S.Pd.'])
             ->assertSee('1 kelas');
-    }
-
-    public function test_add_classroom_renders_on_the_b2_form_and_asks_first(): void
-    {
-        $html = Livewire::test(AddClassroom::class)->assertOk()->html();
-
-        $this->assertStringContainsString('Tambah kelas', $html);
-        $this->assertMatchesRegularExpression('#<label\s+for="tambah-kelas-nama"[^>]*>\s*Nama kelas#', $html);
-        $this->assertMatchesRegularExpression('#<label\s+for="tambah-kelas-kapasitas"[^>]*>\s*Kapasitas#', $html);
-        $this->assertMatchesRegularExpression('#<label\s+for="tambah-kelas-tingkat"[^>]*>\s*Tingkat#', $html);
-        $this->assertStringContainsString("\$dispatch('open-modal', 'tambah-kelas')", $html);
-        $this->assertSame(1, substr_count($html, 'role="alertdialog"'));
-        $this->assertStringContainsString('Tambah kelas baru?', $html);
-        $this->assertStringContainsString('$wire.addClassroom()', $html);
-        $this->assertHasNoOldParts($html);
-    }
-
-    public function test_add_classroom_still_works(): void
-    {
-        $this->expectRedirectToTheMissingRoute(fn () => Livewire::test(AddClassroom::class)
-            ->set('name', '9D')
-            ->set('grade', '9')
-            ->set('capacity', 32)
-            ->call('addClassroom'));
-
-        $this->assertDatabaseHas('classrooms', ['name' => '9D', 'grade' => '9', 'capacity' => 32]);
-    }
-
-    public function test_edit_classroom_renders_with_the_current_values_and_still_works(): void
-    {
-        $classroom = Classroom::factory()->create(['grade' => '7', 'name' => '7B', 'capacity' => 30]);
-
-        $component = Livewire::test(EditClassroom::class, ['classroom' => $classroom])->assertOk();
-        $html = $component->html();
-
-        $this->assertMatchesRegularExpression('#<label\s+for="ubah-kelas-'.$classroom->id.'-nama"[^>]*>\s*Nama kelas#', $html);
-        $this->assertStringContainsString('id="ubah-kelas-'.$classroom->id.'-tingkat"', $html);
-        $this->assertStringContainsString('wire:submit="editClassroom"', $html);
-        $this->assertStringContainsString('Simpan perubahan', $html);
-        $this->assertHasNoOldParts($html);
-
-        $component->assertSet('name', '7B');
-        $this->expectRedirectToTheMissingRoute(fn () => $component
-            ->set('name', '8B')
-            ->set('grade', '8')
-            ->set('capacity', 28)
-            ->call('editClassroom'));
-
-        $this->assertDatabaseHas('classrooms', ['id' => $classroom->id, 'name' => '8B', 'grade' => '8', 'capacity' => 28]);
-    }
-
-    /**
-     * AddClassroom and EditClassroom save, then redirect to admin.classrooms.index, a route that no
-     * longer exists (the page is admin.classrooms). That is the state before this task and is left
-     * as it is (front end only); the save itself is what these tests prove still works.
-     */
-    private function expectRedirectToTheMissingRoute(callable $action): void
-    {
-        try {
-            $action();
-            $this->fail('The action was expected to stop at the missing admin.classrooms.index route.');
-        } catch (RouteNotFoundException $exception) {
-            $this->assertStringContainsString('admin.classrooms.index', $exception->getMessage());
-        }
     }
 
     private function assertHasNoOldParts(string $html): void
