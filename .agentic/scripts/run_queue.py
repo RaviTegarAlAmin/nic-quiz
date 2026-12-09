@@ -33,6 +33,7 @@ DEFAULT_ALLOW = [
     "Bash(.agentic/scripts/*)", "Bash(./.agentic/scripts/*)",
     "Bash(python3 .agentic/scripts/*)", "Bash(bash .agentic/scripts/*)", "Bash(html-shot *)",
 ]
+KEEP_LOGS = 30  # session streams kept under <worktrees>/<repo>/logs
 USAGE_COLS = ["date", "milestone", "task", "type", "size", "result", "fix_rounds", "minutes", "turns",
               "cost_usd", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "models",
               "orch_peak_ctx", "agents"]
@@ -137,7 +138,9 @@ def parse_stream(out):
     return data
 
 
-def claude(prompt, wt, cfg, env, timeout_min):
+def claude(prompt, wt, cfg, env, timeout_min, log=None):
+    """One headless session. `log`: file that gets the session's raw event stream (outside git),
+    so a session that went wrong can be read afterwards."""
     un = cfg.get("unattended") or {}
     cmd = [os.environ.get("AGENTIC_CLAUDE_BIN", "claude"), "-p", prompt,
            "--model", un.get("orchestrator_model", "sonnet"),
@@ -154,13 +157,48 @@ def claude(prompt, wt, cfg, env, timeout_min):
     except subprocess.TimeoutExpired as e:
         out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
         err = "runner: timed out after %d min" % timeout_min
+    if log:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a") as f:
+            f.write(out + ("" if out.endswith("\n") else "\n") + json.dumps({"type": "runner", "note": err}) + "\n")
+        for old in sorted(log.parent.glob("*.jsonl"), key=lambda q: q.stat().st_mtime)[:-KEEP_LOGS]:
+            old.unlink()
     data = parse_stream(out)
+    data["timed_out"] = err.startswith("runner: timed out")
     if "result" not in data or err.startswith("runner:"):
         data.update(is_error=True, result=(data.get("result", "") + " " + (err if err.startswith("runner:")
                                            else "runner: no result event (%s)" % err)).strip())
     # wall-clock time: the session's own duration_ms leaves out the time its agents took
     data["wall_minutes"] = round((datetime.datetime.now() - t0).total_seconds() / 60, 1)
     return data, out
+
+
+def add_usage(a, b):
+    """Usage of two sessions on the same task, as one."""
+    d = dict(b)
+    d["result"] = (str(a.get("result") or "") + "\n" + str(b.get("result") or "")).strip()
+    for k in ("num_turns", "total_cost_usd", "wall_minutes"):
+        d[k] = round((a.get(k) or 0) + (b.get(k) or 0), 4)
+    d["usage"] = {k: ((a.get("usage") or {}).get(k) or 0) + ((b.get("usage") or {}).get(k) or 0)
+                  for k in set(a.get("usage") or {}) | set(b.get("usage") or {})}
+    mu = {k: dict(v or {}) for k, v in (a.get("modelUsage") or {}).items()}
+    for k, v in (b.get("modelUsage") or {}).items():
+        mu.setdefault(k, {})["costUSD"] = (mu.get(k, {}).get("costUSD") or 0) + ((v or {}).get("costUSD") or 0)
+    d["modelUsage"] = mu
+    d["orch_peak_ctx"] = max(a.get("orch_peak_ctx") or 0, b.get("orch_peak_ctx") or 0) or ""
+    d["agents"] = "; ".join(x for x in (a.get("agents"), b.get("agents")) if x)
+    return d
+
+
+def task_state(tasks_path, slug, task_id):
+    for m in parse_tasks(tasks_path):
+        for x in m["tasks"]:
+            if m["slug"] == slug and x["id"] == task_id:
+                return x
+    # A session rewrote the line out of format (seen: the blocked note put before the type).
+    # Read the state mark alone, so the run goes on instead of crashing.
+    m = re.search(r"^- \[([ ~x!])\] %s\b(.*)$" % re.escape(task_id), tasks_path.read_text(), re.M)
+    return {"id": task_id, "st": m.group(1) if m else " ", "rest": m.group(2) if m else "", "after": []}
 
 
 def usage_row(ms, task, result, rounds, data):
@@ -233,6 +271,9 @@ def main():
     env = dict(os.environ, AGENTIC_UNATTENDED="1")
     for k in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"):
         env.pop(k, None)
+    # `claude -p` stops waiting for a background agent after 10 idle minutes and drops its result
+    # (Claude Code docs, headless: "Background tasks at exit"). The task time limit below is the cap.
+    env.setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     extra = [p for p in cfg.get("tools_path") or [] if os.path.isdir(p)]
     env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
 
@@ -286,12 +327,27 @@ def main():
         prompt = ("Unattended run; the owner is not here. Read .agentic/core/orchestrator.md and follow it exactly "
                   "for task %s of milestone %s. Engineer model for this task: %s. Do only this task."
                   % (t["id"], slug, model_for(t, cfg)))
-        data, _raw = claude(prompt, wt, cfg, env, timeout_min)
+        log = root / "logs" / ("%s-%s-%s.jsonl" % (datetime.datetime.now().strftime("%Y%m%d-%H%M"), slug, t["id"]))
+        data, _raw = claude(prompt, wt, cfg, env, timeout_min, log)
+        after = task_state(tasks_path, slug, t["id"])
+        if after["st"] not in "x!" and not data.get("timed_out"):
+            # The session ended by itself with the task still open (seen when it stops waiting for
+            # an agent). One more session, once, continues from what is in the worktree.
+            print("   %s: session ended with the task open; one continuation" % t["id"], flush=True)
+            tail = str(data.get("result") or "")[-300:].replace("\n", " ")
+            again = ("Unattended run; the owner is not here. An earlier session on task %s of milestone %s ended "
+                     "before the task was closed. Its last words: \"%s\". Whatever it built is in this worktree, "
+                     "committed or not (git status, git diff, git log). Do not start over and do not discard it. "
+                     "Read .agentic/core/orchestrator.md and carry the task on from where it stands: if the build is "
+                     "not finished, a fresh engineer finishes it from the diff; then verify, review, fix and close "
+                     "as the procedure says. Engineer model for this task: %s. Do only this task. This is the only "
+                     "continuation: if you cannot close the task, block it with the reason."
+                     % (t["id"], slug, tail, model_for(t, cfg)))
+            data = add_usage(data, claude(again, wt, cfg, env, timeout_min, log)[0])
+            after = task_state(tasks_path, slug, t["id"])
         text = str(data.get("result") or "")
         m = RESULT_RE.search(text)
         rounds = m.group(2) if m else ""
-        after = next(x for x in next(mm for mm in parse_tasks(tasks_path) if mm["slug"] == slug)["tasks"]
-                     if x["id"] == t["id"])
         if after["st"] == "x":
             result = "done"
         elif after["st"] == "!":
@@ -312,7 +368,7 @@ def main():
                     sh(["git", "commit", "-q", "-m", "wip(%s): unfinished attempt" % t["id"]], wt)
                 sh(["git", "branch", "-f", "agent/%s--%s-attempt" % (slug, t["id"])], wt)
                 sh(["git", "reset", "-q", "--hard", start], wt)
-            set_state(tasks_path, t["id"], "!", "session ended without closing the task: " + text[-120:].replace("\n", " ").replace("|", "/"))
+            set_state(tasks_path, t["id"], "!", "session ended without closing the task (log: %s): " % log.name + text[-120:].replace("\n", " ").replace("|", "/"))
         row = usage_row(slug, t, result, rounds, data)
         log_usage(wt, row)
         commit_all(wt, "chore(agentic): %s %s, usage logged" % (t["id"], result))
@@ -332,16 +388,13 @@ def main():
     if summary and not left and not blocked:
         print("== milestone close: review of the whole branch and next-batch proposal", flush=True)
         data, _raw = claude("Unattended run; the owner is not here. Read .agentic/core/orchestrator.md and follow its "
-                            "section 'Milestone close' for milestone %s." % slug, wt, cfg, env, timeout_min)
+                            "section 'Milestone close' for milestone %s." % slug, wt, cfg, env, timeout_min,
+                            root / "logs" / ("%s-%s-close.jsonl" % (datetime.datetime.now().strftime("%Y%m%d-%H%M"), slug)))
         row = usage_row(slug, {"id": "close", "type": "review", "size": ""},
                         "error" if data.get("is_error") else "done", "", data)
         log_usage(wt, row)
         total += row["cost_usd"]
         summary.append("- milestone close: %s ($%s)" % (row["result"], row["cost_usd"]))
-
-    fig = wt / ".agentic" / "scripts" / "figcraft.py"
-    if fig.exists():  # close the FigCraft connection (and its console window on the PC), if one is open
-        subprocess.run([str(fig), "stop"], cwd=wt, capture_output=True, env=env)
 
     if summary:
         branch = "agent/" + slug

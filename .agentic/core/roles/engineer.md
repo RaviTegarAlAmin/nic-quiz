@@ -8,6 +8,9 @@ Applies to `code-engineer` (any stack, monolith), `frontend-engineer` and `backe
 - Read the task, its spec, and for UI work the mockup in `mockup.dir`.
 - Read the code around the change and one or two sibling files; copy their structure and naming.
 - Check for something to reuse before adding something new.
+- Unsure how a library works in the version the project uses: look it up (the `context7` tools,
+  or the project's own docs tool) before writing against it. Do not send project code or names
+  of people or customers in the question.
 - Work only in the task's worktree. Never edit the main checkout.
 
 ## While writing

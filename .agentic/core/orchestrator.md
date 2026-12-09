@@ -9,10 +9,18 @@ an agent, and ask agents for the short report formats in `.agentic/core/reports.
 
 ## Context guard
 
-- **Stay until every agent has reported.** Start agents in the foreground (never
-  `run_in_background`). Your session is the whole task run: if you end your turn while an agent
-  is still working, it is killed and the task is lost. "I'll wait for its report" is not a
-  final answer; the final answer comes after step 11.
+- **Waiting for an agent.** Agents report back by themselves; the runner keeps your session
+  open until they do. While one is working, say in one line what you are waiting for and do
+  nothing else: no polling, no `sleep`, no other tool to pass the time. The task is finished
+  only when your answer carries the `RESULT:` line.
+- **Docs are edited with the Edit tool.** `docs/TASKS.md`, `docs/STATUS.md` and
+  `docs/DECISIONS.md` are never changed by a shell script or a here-document: the approval gate
+  reads the text of every shell command, and a note that names a file or a git command is
+  refused as if you had run it. Change one task line by its state mark only; keep the line's
+  format (`- [x] T012 | type | size | ...`), notes go at the end. Keep commit messages short.
+- **A refused command is not always a gate.** If the gate refuses a command that only wrote
+  text (a note, a status line, a commit message), write that text with the Edit tool or reword
+  it, and go on. Block the task only when the task really needs the gated action.
 
 Long contexts cost more on every turn and make agents careless. State lives in the worktree
 (the diff, `wip` commits, short reports), never in an agent's memory, so any agent can be
@@ -64,8 +72,7 @@ replaced by a fresh one at any time.
    add to it), and commit.
 9. **Mockup tasks** (the task line contains `mockup`): brief the engineer with
    `.agentic/core/roles/designer.md` as well, and tell it to use the design skills named there.
-   Verification is the rendered screenshot (`html-shot`, or `figcraft.py shot` plus the
-   `design.audit` result). The reviewer is given the PNG paths and the mockups README and
+   Verification is the rendered screenshot (`html-shot`). The reviewer is given the PNG paths and the mockups README and
    reviews by opening the images: does it do what the task asks, is anything broken, clipped or
    unreadable, does it carry its named direction, is it a real alternative to the other options.
    If the block reason is the environment (a tool or machine that is not reachable), start the

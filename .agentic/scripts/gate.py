@@ -132,8 +132,10 @@ def main():
         return 0
     if os.environ.get("AGENTIC_UNATTENDED") == "1":
         decision = "deny"
-        text = ("Approval gate: %s. The owner is not here, so this is not allowed. Do not work around it. "
-                "Record it under 'Needs me' in docs/STATUS.md, block the task, and continue." % reason)
+        text = ("Approval gate: %s. The owner is not here, so this is not allowed. If the task needs this action: "
+                "do not work around it, record it under 'Needs me' in docs/STATUS.md, block the task, and continue. "
+                "If your command only named it inside text it was writing (a note, a status line, a commit "
+                "message): write that text with the Edit tool instead and go on; that is not a workaround." % reason)
     else:
         decision = "ask"
         text = "Approval gate: %s. The owner must approve this." % reason
