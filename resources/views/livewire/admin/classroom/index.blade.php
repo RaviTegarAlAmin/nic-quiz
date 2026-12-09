@@ -8,7 +8,7 @@
     (the right panel's root is the scroller, so its wrapper is a flex column with min-h-0).
     Below md they stack in the page's own scroll, and choosing a class scrolls to its detail.
 --}}
-<div class="flex min-w-0 flex-col gap-4 md:h-[calc(100dvh-108px)] lg:h-[calc(100dvh-3rem)]"
+<div class="flex min-w-0 flex-col gap-4 md:h-[calc(100dvh-96px)] lg:h-[calc(100dvh-40px)]"
     x-on:classroom-selected.window="if (window.matchMedia('(max-width: 767px)').matches) $nextTick(() => $refs.classroomDetail.scrollIntoView({ block: 'start' }))">
 
     <div class="grid min-w-0 flex-shrink-0 gap-1">

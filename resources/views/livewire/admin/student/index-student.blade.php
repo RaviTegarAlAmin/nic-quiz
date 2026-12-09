@@ -57,8 +57,9 @@
     <section aria-labelledby="ringkasan-siswa-judul" class="min-w-0">
         <h2 id="ringkasan-siswa-judul" class="sr-only">Ringkasan siswa</h2>
         <div @class([
-            'grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink max-sm:[&>:last-child:nth-child(odd)]:col-span-2',
-            'sm:grid-cols-3' => $currentClassroom,
+            'grid gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink',
+            'grid-cols-2 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2' => $currentClassroom,
+            'grid-cols-1' => ! $currentClassroom,
         ])>
             <x-ui.stat :value="$formatNumber($schoolStudentCount)" label="Siswa" :hint="'di '.$classroomRows->count().' kelas'" />
             @if ($currentClassroom)

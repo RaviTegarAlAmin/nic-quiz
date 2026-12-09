@@ -12,7 +12,8 @@
 
     <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         @for ($stat = 0; $stat < 3; $stat++)
-            <div class="flex min-w-0 items-center gap-3.5 bg-sheet px-4 py-4">
+            {{-- Same cell as x-ui.stat: the number above the label below sm, beside it from sm. --}}
+            <div class="grid min-w-0 content-start gap-y-1.5 bg-sheet p-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3.5 sm:gap-y-0 sm:px-[18px] sm:py-3.5">
                 <x-ui.skeleton variant="block" class="h-10 w-8" />
                 <x-ui.skeleton :lines="2" class="w-40 max-w-full" />
             </div>
