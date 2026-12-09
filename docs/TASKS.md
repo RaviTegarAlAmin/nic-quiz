@@ -42,7 +42,7 @@ Spec: `docs/specs/d1-product-docs.md`. Documents only, no application code.
 ## Milestone: c1-dev-container | status: approved
 Spec: `docs/specs/c1-dev-container.md`.
 
-- [ ] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run
+- [!] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run | blocked: session ended without closing the task: The engineer is working on T030. I'll wait for its report.
 
 ## Milestone: m3-student-pages | status: proposed
 Spec: `docs/specs/m3-student-pages.md`. Starts after m2 is merged. Parts are written into the spec when m2 lands.
