@@ -2,6 +2,7 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | Rule 8 of the m3 spec: yes, T031 removes the unused Livewire attempt page (route exams.attempt, its class and views) | owner; it is dead code and the page where a student can open another student's attempt
 2026-12-09 | m3-student-pages approved and its first run started before the runner fixes listed in the toolkit status | owner said to start
 2026-12-09 | Teacher and admin pages are part of m3 (T032 to T041); m5 and m6 are dropped; the slug stays m3-student-pages; teacher and admin share one new layout, components/layouts/staff; pages with no mockup of their own are built from the components in the shell of their role | owner: the mockup on every page of every role in one milestone. Known cost: one long branch (19 tasks) before anything merges
 2026-12-09 | m3 may change the exam page's JavaScript and pass existing values from a controller to its view; it fixes the audit's front-end defects (F-3 to F-15, F-19, F-31, P21 to P23) with each page; server rules stay for later milestones | owner: mockup and UI/UX bugs first; a rebuilt page that still loses answers would be worse than the old one
