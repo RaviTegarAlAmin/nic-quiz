@@ -2,6 +2,8 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | m3 may change the exam page's JavaScript and pass existing values from a controller to its view; it fixes the audit's front-end defects (F-3 to F-15, F-19, F-31, P21 to P23) with each page; server rules stay for later milestones | owner: mockup and UI/UX bugs first; a rebuilt page that still loses answers would be worse than the old one
+2026-12-09 | The student result page prints neither the reference answer nor the correct option until the owner answers Q-F2 | showing them is a product decision, not a view detail
 2026-12-09 | T030 closed by the planner: two runs failed for toolkit reasons (session ended while the engineer worked; 60 minute limit during a 25 minute seeding); the engineer's files were taken from the attempt branch and the planner ran the checks (login page, Vite assets, login as student, teacher and admin, Redis sessions, tests in the container, clean git status) | the work was complete; a third run would have hit the same limit
 2026-12-09 | ClassroomSeeder and ClassroomFactory set grade and capacity | the seeder failed on MySQL without them
 2026-12-09 | Order: the B2 mockup is implemented on every page (student, then teacher, then admin: m3, m5, m6) before any back-end milestone (s1, e1, g1, r1); this overrides the order recommended in docs/product/TRD.md section 3 | owner. Known cost: the critical access findings (auth A-11, A-12, A-14 to A-17, P16) stay open meanwhile; acceptable because the app is not in service

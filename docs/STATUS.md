@@ -3,17 +3,17 @@
 Updated 2026-12-09 by the planner (handoff). Read `docs/DECISIONS.md` for the why.
 
 ## Now
-- `main` is 5 commits ahead of `origin/main` and **not pushed on purpose**: a push to `main` deploys to production (`.github/workflows/ci.yml`).
+- `main` is several commits ahead of `origin/main` and **not pushed on purpose**: a push to `main` deploys to production (`.github/workflows/ci.yml`).
 - m2-ui-foundation is merged (B2 Tinta tokens, font, student layout, 36 components, tests). The gallery has no route; it is rendered by `tests/Feature/UiGalleryTest.php` and shown in `docs/ui/gallery.png`.
 - The development stack runs from this checkout: `docker compose -p nicquiz ps`. App on port 8080, Vite on 5173 (LAN `10.0.0.235`, Tailscale `100.118.1.75`). Guide and logins: `docs/dev-container.md`. Seeding a fresh database takes about 25 minutes.
 - Product documents (audit, PRD, ERD with `erd.html`, ARD, TRD) are on branch `agent/d1-product-docs` (pushed, not merged), worktree `/home/reidgear/projects/.worktrees/nic-quiz/d1-product-docs/docs/product/`. The owner is reading them.
 - Nothing is running in the task runner.
 
 ## Next
-1. Owner finishes reading `docs/product/` and answers its open questions (PRD Q-1 to Q-11, ERD Q-E1 to Q-E3, ARD Q-D1 to Q-D10).
-2. Correct `docs/specs/m3-student-pages.md`: the exam page to rebuild is the controller page with Alpine.js (`exam-attempt`), not the Livewire one; add its parallel parts; then propose m3 for approval.
-3. Order decided by the owner: the mockup on every page first (m3 student, m5 teacher, m6 admin), back end after (s1 auth, e1 exam rules, g1 scoring queue, r1 roles). The TRD roadmap order is parked.
-4. Merge `agent/d1-product-docs` into `main` when the owner says so; delete branch `agent/c1-dev-container` and its worktree (its work is in `main`).
+1. Owner reads `docs/specs/m3-student-pages.md` (rewritten: controller exam page with Alpine.js, UI and UX defects fixed with each page, front end only) and approves m3 (T014 to T021, T031), saying yes or no to rule 8 (remove the unused Livewire attempt page).
+2. Before m3 runs: the toolkit fixes in `agentic-coding-master/docs/STATUS.md` "Next" (the runner must survive a session that ends early; m3 has nine tasks, more than the default cap of 5 per run).
+3. Then m5 teacher pages and m6 admin pages on the same components; back end after (s1, e1, g1, r1). The TRD roadmap order is parked.
+4. Owner keeps reading `docs/product/` on branch `agent/d1-product-docs` and answers its open questions; merge that branch when the owner says so. Delete branch `agent/c1-dev-container` and its worktree (its work is in `main`).
 
 ## Blocked
 - Nothing.
