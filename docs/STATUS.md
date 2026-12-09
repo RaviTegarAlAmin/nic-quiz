@@ -48,9 +48,8 @@ One screen. Rewritten, not appended. Last updated: 2026-12-08 (planning session 
 - Engineer handoff (T011 ran parallel parts A, B, C fine; no handoff was needed). Alpine bindings on ui components must be written `x-bind:attr` (Blade reads `:attr` as PHP); not yet in docs/ui/README.md.
 
 ## Last unattended run
-2026-12-08 23:44, branch `agent/m2-ui-foundation`
-- T022 fix: done (13.5 min, $4.2652)
-- T023 chore: done (6.7 min, $2.6398)
-- milestone close: done ($2.0785)
-- total: $8.98
-- left in this milestone: 0 open, 0 blocked
+2026-12-09 10:22, branch `agent/c1-dev-container`
+- T030 feat: blocked (10.3 min, $1.8076)
+- total: $1.81
+- left in this milestone: 0 open, 1 blocked
+- blocked: T030 (see docs/TASKS.md and 'Needs me' above)
