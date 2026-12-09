@@ -332,6 +332,23 @@ class StudentExamAttemptPageRenderTest extends TestCase
     }
 
     /**
+     * The unused Livewire attempt page (route exams.attempt, removed in T031) is gone: its URL
+     * answers 404 to a signed-in student, while the same attempt still opens on the live page.
+     */
+    public function test_the_removed_livewire_attempt_url_returns_not_found(): void
+    {
+        $attempt = $this->startAttempt(minutesAgo: 10);
+
+        $this->assertFalse(app('router')->has('exams.attempt'));
+
+        $this->actingAs($this->student->user)
+            ->get('/student/exams/attempt/'.$attempt->id)
+            ->assertNotFound();
+
+        $this->attemptPage($attempt);
+    }
+
+    /**
      * The page with its Alpine data started in a given state (merged over examAttempt(...)
      * before Alpine makes it reactive), and optionally a dialog opened after Alpine starts.
      * Only for the written screenshot pages; the response itself is not changed.
