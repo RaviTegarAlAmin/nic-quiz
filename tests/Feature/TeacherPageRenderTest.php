@@ -64,7 +64,8 @@ class TeacherPageRenderTest extends TestCase
         $response->assertOk();
         $response->assertSee('Budi Santoso, S.Pd.');
         $response->assertSeeInOrder(['Mapel', 'Matematika', ',', 'IPA']);
-        $response->assertSee('Ujian Berlangsung');
+        $response->assertSee('Kelas yang Anda ajar');
+        $response->assertSee('Ujian di kelas Anda');
         $this->writePage('before/teacher-dashboard', $response);
     }
 
@@ -169,7 +170,7 @@ class TeacherPageRenderTest extends TestCase
         $response = $this->actingAs($this->teacher->user)->get(route('teacher.classrooms'));
 
         $response->assertOk();
-        $response->assertSee('Info Pengajaran');
+        $response->assertSee('Pilih satu pengajaran');
         $response->assertSeeInOrder(['8.2', 'Matematika']);
         $response->assertSee('IPA');
         $this->writePage('before/teacher-classrooms', $response);

@@ -1,131 +1,143 @@
-<div>
-    {{-- Teaching Card List --}}
-    <div class=" md:flex md:justify-between md:gap-3 gap-5 w-full mx-auto px-0">
-        <div
-            class=" grid grid-flow-col grid-rows-2 gap-3 overflow-x-auto md:w-2/3 w-full py-4 border  border-secondary-400 px-4 rounded-md border-b-4 border-r-8 bg-gray-100/80 ">
-            @foreach ($teachings as $teaching)
-                <x-card @class([
-                    ' w-64 cursor-pointer hover:shadow-xl border-2 border-l-4 border-gray-100 border-r-gray-200 hover:border-secondary-400 hover:rotate-1 transition-all ease-in-out',
-                    'bg-secondary-400' =>
-                        $currentTeaching != null && $currentTeaching->id == $teaching->id,
-                ]) wire:key="teaching-{{ $teaching->id }}"
-                    wire:click="changeCurrentTeaching({{ $teaching->id }})">
-                    <div class=" flex justify-between mb-4">
-                        <x-class-status-tag class=" !text-secondary-400">
-                            {{ $teaching->classroom->name }}
-                        </x-class-status-tag>
-                        <x-tag>
-                            {{ $teaching->course->name }}
-                        </x-tag>
-                    </div>
-                    <p class=" font-semibold">
-                        {{ 'Jadwal : ' }}
-                    </p>
-                    <p class=" font-semibold">
-                        {{ 'Kode : ' }}
-                    </p>
-                </x-card>
-            @endforeach
-        </div>
+{{--
+    Teacher classrooms (App\Livewire\Classroom\Teacher\ClassroomIndex), B2 "Tinta" on
+    components/layouts/staff (set by classroom/teacher/classroom.blade.php).
 
-        {{-- Classroom Info --}}
-        <x-card class=" md:w-1/3 w-full border border-b-4 border-secondary-400 border-r-8">
-            <h2 class=" font-bold text-secondary-400 mb-4">Info Pengajaran</h2>
-            <hr class=" border border-secondary-300 w-full mx-auto">
-            @if ($currentClassroom != null)
-                <div class=" font-semibold" wire:loading.remove>
-                    <div></div>
-                    <p class=" m-2">Total Murid {{ $currentClassroom->students()->count() }}</p>
-                    <p class=" m-2"> Total Ujian: {{ $examAssignments->count() }} </p>
-                </div>
-                <div class="flex items-center justify-center h-32" wire:loading>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"
-                        class="size-7 fill-primary motion-safe:animate-spin dark:fill-primary-dark">
-                        <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-                            opacity=".25" />
-                        <path
-                            d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z" />
-                    </svg>
-                </div>
+    Data from the class: $teachings of the teacher (with classroom and course); after
+    changeCurrentTeaching(id): $currentTeaching, $currentClassroom, $currentStudents of that class
+    (ordered by name) and $examAssignments of that teaching. Nothing here runs a query of its own.
+
+    The old cards had "Jadwal :" and "Kode :" with nothing behind them: the schedule is not
+    loaded, so it is left out; the code shown is the subject code the course already has.
+--}}
+@php
+    $currentTeachingId = $currentTeaching?->id;
+    $students = collect($currentStudents ?? []);
+    $assignmentCount = collect($examAssignments ?? [])->count();
+    $femaleCount = $students->where('gender', 'Perempuan')->count();
+    $maleCount = $students->where('gender', 'Laki-Laki')->count();
+    $currentLabel = $currentClassroom ? 'Kelas '.$currentClassroom->name.' · '.($currentTeaching?->course?->name ?? 'Mata pelajaran tanpa nama') : null;
+@endphp
+
+<div class="grid min-w-0 grid-cols-1 gap-[18px]">
+    <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Kelas</h1>
+        <p class="m-0 text-ink-2">
+            @if ($teachings->isEmpty())
+                Belum ada pengajaran.
             @else
-                <div class=" py-14 text-center text-gray-400 text-lg">
-                    Pilih pengajaran untuk melihat info
-                </div>
+                {{ $teachings->count() }} pengajaran · pilih satu untuk melihat siswanya.
             @endif
-
-        </x-card>
+        </p>
     </div>
 
-    {{-- Exam Taker Data Table For Teacher Grade --}}
-
-    @if ($currentClassroom)
-        <div class=" flex justify-between align-middle">
-            <x-tag class="w-32 mt-5">Daftar Murid</x-tag>
-        </div>
-        <div class="md:overflow-x-visible overflow-x-auto">
-            <div wire:loading
-                class=" w-full min-h-28 bg-gray-100 animate-pulse border border-slate-100 drop-shadow-md rounded-md mt-5 flex justify-center items-center">
-                <p class=" text-center font-bold text-secondary-400 opacity-50 align-middle">Memuat Tabel...</p>
-            </div>
-            <table
-                class="table w-full border-separate border-spacing-0 drop-shadow-lg text-center rounded-lg overflow-hidden mt-10 border-r-8 border-r-secondary-500/60"
-                wire:loading.remove>
-                <thead class="bg-secondary-400 text-white px-4 py-6 font-semibold text-center">
-                    <tr>
-                        <th class="py-6">
-                            Nama
-                        </th>
-                        <th>
-                            NIS
-                        </th>
-                        <th>
-                            Gender
-                        </th>
-                        <th>
-                            TTL
-                        </th>
-                        <th>
-                            Alamat
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($currentStudents as $student)
-                        <tr class="odd:bg-white even:bg-slate-100 hover:bg-slate-200">
-
-                            {{-- Generic Text Data --}}
-
-                            <td class=" border px-4 py-2 whitespace-nowrap text-left flex justify-between">
-                                <p  class=" hover:underline hover:text-secondary-400">
-                                    {{ $student->name  }}
-                                </p>
-
-                            </td>
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ $student->nis }}
-                            </td>
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ $student->gender == 'Laki-Laki' ? 'L' : 'P' }}
-                            </td>
-                            <td class=" border px-4 py-2 whitespace-nowrap">
-                                {{ $student->born_date }}
-                            </td>
-
-                            <td class=" border px-4 py-2 whitespace-nowrap text-left">
-                                {{ $student->address }}
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-
-        </div>
+    @if ($teachings->isEmpty())
+        <x-ui.empty-state title="Belum ada kelas yang Anda ajar" :level="2">
+            Kelas dan mata pelajaran Anda muncul di sini setelah admin sekolah mengatur pengajaran Anda.
+            <x-slot:icon>
+                <x-ui.icon name="school" size="lg" />
+            </x-slot:icon>
+        </x-ui.empty-state>
     @else
-        {{-- No Current Classroom --}}
-        <div
-            class=" border-4 border-slate-100 border-dashed text-center text-slate-300 py-5 hover:border-slate-400/75 hover:text-slate-400/75 mt-8 cursor-pointer">
-            Pilih Pengajaran
+        <section aria-labelledby="pengajaran-judul" class="grid min-w-0 gap-3">
+            <h2 id="pengajaran-judul" class="sr-only">Pengajaran</h2>
+            <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($teachings as $teaching)
+                    @php
+                        $isCurrent = $currentTeachingId === $teaching->id;
+                        $courseCode = $teaching->course?->code;
+                    @endphp
+                    <li wire:key="pengajaran-{{ $teaching->id }}" class="min-w-0">
+                        <button type="button" wire:click="changeCurrentTeaching({{ $teaching->id }})"
+                            aria-pressed="{{ $isCurrent ? 'true' : 'false' }}"
+                            aria-controls="kelas-terpilih"
+                            @class([
+                                'grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-ui border-ink px-4 py-3.5 text-left text-ink transition-[background-color,box-shadow]',
+                                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo',
+                                'border-line bg-tint shadow-offset' => $isCurrent,
+                                'border-line-thin bg-sheet hover:bg-head' => ! $isCurrent,
+                            ])>
+                            @if (filled($courseCode))
+                                <x-ui.tag code aria-hidden="true">{{ $courseCode }}</x-ui.tag>
+                            @else
+                                <span aria-hidden="true"></span>
+                            @endif
+                            <span class="grid min-w-0">
+                                <span class="text-lead font-bold leading-tight [font-stretch:85%] [overflow-wrap:anywhere]">Kelas {{ $teaching->classroom?->name ?? '-' }}</span>
+                                <span class="text-meta text-ink-2 [overflow-wrap:anywhere]">{{ $teaching->course?->name ?? 'Mata pelajaran tanpa nama' }}</span>
+                            </span>
+                            <span aria-hidden="true" @class([
+                                'grid size-7 place-items-center rounded-full border-line-thin',
+                                'border-ink bg-ink text-sheet' => $isCurrent,
+                                'border-rule text-transparent' => ! $isCurrent,
+                            ])>
+                                <x-ui.icon name="check" size="sm" />
+                            </span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <div id="kelas-terpilih" class="grid min-w-0 gap-[18px]"
+            wire:loading.attr="aria-busy" wire:target="changeCurrentTeaching">
+            @if ($currentClassroom)
+                <h2 class="m-0 text-2xl font-bold leading-tight [font-stretch:85%] [overflow-wrap:anywhere]">{{ $currentLabel }}</h2>
+
+                <div class="grid grid-cols-1 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-2"
+                    wire:loading.class="opacity-50" wire:target="changeCurrentTeaching">
+                    <x-ui.stat :value="$students->count()" label="Siswa" :hint="$maleCount.' laki-laki · '.$femaleCount.' perempuan'" />
+                    <x-ui.stat :value="$assignmentCount" label="Ujian" hint="ditugaskan di pengajaran ini" />
+                </div>
+
+                <x-ui.card id="daftar-siswa" :title="'Daftar siswa ('.$students->count().')'" :level="3" flush>
+                    <x-ui.table :caption="'Daftar siswa kelas '.$currentClassroom->name" min-width="760px" :framed="false"
+                        wire:loading.class="is-loading" wire:target="changeCurrentTeaching">
+                        <x-slot:head>
+                            <th scope="col" class="w-12 text-right">No</th>
+                            <th scope="col">Nama</th>
+                            <th scope="col">NIS</th>
+                            <th scope="col"><abbr title="Laki-laki atau perempuan" class="no-underline">L/P</abbr></th>
+                            <th scope="col">Tanggal lahir</th>
+                            <th scope="col">Alamat</th>
+                        </x-slot:head>
+                        @foreach ($students as $student)
+                            @php
+                                $bornDate = filled($student->born_date) ? \Illuminate\Support\Carbon::parse($student->born_date)->locale('id')->translatedFormat('j F Y') : null;
+                            @endphp
+                            <tr wire:key="siswa-{{ $student->id }}">
+                                <td class="text-right tabular-nums text-ink-2">{{ $loop->iteration }}</td>
+                                <th scope="row" class="[overflow-wrap:anywhere]">{{ filled($student->name) ? $student->name : 'Nama belum diisi' }}</th>
+                                <td class="whitespace-nowrap tabular-nums text-meta text-ink-2">{{ filled($student->nis) ? $student->nis : '-' }}</td>
+                                <td>
+                                    @if ($student->gender === 'Laki-Laki')
+                                        <span aria-hidden="true">L</span><span class="sr-only">Laki-laki</span>
+                                    @elseif ($student->gender === 'Perempuan')
+                                        <span aria-hidden="true">P</span><span class="sr-only">Perempuan</span>
+                                    @else
+                                        <span aria-hidden="true">-</span><span class="sr-only">Belum diisi</span>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap">{{ $bornDate ?? '-' }}</td>
+                                <td class="min-w-[220px] text-ink-2 [overflow-wrap:anywhere]">{{ filled($student->address) ? $student->address : '-' }}</td>
+                            </tr>
+                        @endforeach
+                        <x-slot:empty>Belum ada siswa di kelas ini.</x-slot:empty>
+                    </x-ui.table>
+                </x-ui.card>
+            @else
+                <div wire:loading.remove wire:target="changeCurrentTeaching">
+                    <x-ui.empty-state title="Pilih satu pengajaran" :level="2">
+                        Jumlah siswa, ujian yang ditugaskan dan daftar siswa kelasnya muncul di sini.
+                        <x-slot:icon>
+                            <x-ui.icon name="users" size="lg" />
+                        </x-slot:icon>
+                    </x-ui.empty-state>
+                </div>
+                <div wire:loading wire:target="changeCurrentTeaching" class="grid gap-3">
+                    <x-ui.skeleton variant="block" class="h-24" label="Memuat data kelas" />
+                    <x-ui.skeleton variant="block" class="h-48" />
+                </div>
+            @endif
         </div>
     @endif
 </div>
