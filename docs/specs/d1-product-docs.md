@@ -97,6 +97,37 @@ The roadmap places m3-student-pages, the auth and authorization work (with P16),
 schema change, essay-scoring queue, m4 to m6. T028 also writes `docs/product/README.md` and
 adds the roadmap's milestones to `docs/GOALS.md` as `planned`.
 
+## ARD-9, second round (T029)
+Owner's decisions on 2026-12-09, to be recorded as **accepted**, not re-argued:
+- The project runs in Docker so it can move to any server: one `Dockerfile` and one
+  `compose.yaml` in the repo; database, Redis and the rest run as containers.
+- The app container is FrankenPHP (it serves HTTP and runs PHP; Laravel Octane stays possible
+  later and is not turned on now).
+- Redis is used (cache, sessions, queue). This overturns the recommended answer of Q-D5:
+  `predis/predis` stays or is replaced by phpredis, say which and why.
+- The live exam page is the controller page with Alpine.js (PRD Q-7 answered as recommended);
+  update the places in the ARD that still call it open.
+
+ARD-9 must then cover, each as **recommended** with reason and cost, or **open** with a
+recommended answer:
+- services: app, queue worker, scheduler (same image), MySQL 8, Redis; volumes; health checks;
+  what is baked into the image (Composer without dev, built assets) and what comes from the
+  environment; how secrets reach the containers; `storage/` and uploads.
+- HTTPS: FrankenPHP's own certificates when the server hosts only this app, or the server's
+  existing reverse proxy in front of the container when it hosts other sites. The owner's
+  question "does nginx need to be inside Docker?" is answered in plain words.
+- sessions during a deploy and during an exam (Redis keeps them when the app container is
+  replaced); `php artisan down` and the exam window.
+- deploy: build the image in CI, run the tests against MySQL in CI, back up before `migrate`,
+  roll back by image tag. Compare with the SSH `git pull` deploy of today.
+- backups of the MySQL volume and a restore test.
+- local and test use: the same compose file with an override for development; tests on real
+  MySQL (several audit findings depend on MySQL behaviour).
+- Octane: what would have to be true in the code before it is turned on (state kept between
+  requests), as a later option only.
+- what is unknown from the repo (server size, other sites on the server, domain) stays **open**.
+No Dockerfile or compose file is written in this task; that is milestone o1.
+
 ## Out of scope
 Any change to application code, migrations, tests or configuration. Rewriting the root README.
 
