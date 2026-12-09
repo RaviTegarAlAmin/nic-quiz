@@ -39,6 +39,11 @@ Spec: `docs/specs/d1-product-docs.md`. Documents only, no application code.
 - [ ] T027 | docs | hard | ARD: docs/product/ARD.md - one record per decision listed in the spec, each with options, recommendation and consequences | done when: all nine decisions have a record with status proposed, each cites the audit findings it answers | after: T025, T026
 - [ ] T028 | docs | hard | TRD and roadmap: docs/product/TRD.md, docs/product/README.md, roadmap milestones added to docs/GOALS.md as planned | done when: every requirement names its source and its check, the roadmap places m3, auth with P16, the role and schema change, the scoring queue and m4 to m6, no document contradicts another | after: T027
 
+## Milestone: c1-dev-container | status: approved
+Spec: `docs/specs/c1-dev-container.md`.
+
+- [ ] T030 | feat | hard | Development containers: Dockerfile (dev target, FrankenPHP), compose.yaml (app, vite, queue, scheduler, mysql, redis), first-start preparation, docs/dev-container.md | done when: every check in the spec's "Checks" section is in the report with its output, and `docker compose -p nicquiz-c1 down -v` has run
+
 ## Milestone: m3-student-pages | status: proposed
 Spec: `docs/specs/m3-student-pages.md`. Starts after m2 is merged. Parts are written into the spec when m2 lands.
 

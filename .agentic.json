@@ -16,10 +16,10 @@
     "integration": false,
     "regression": false
   },
-  "deploy_target": "none",
+  "deploy_target": "ssh-github-actions (a push to main deploys; see .github/workflows/ci.yml)",
   "commands": {
     "install": "composer install --no-interaction --prefer-dist && npm ci",
-    "lint": "php artisan view:cache",
+    "lint": "vendor/bin/pint --test --diff=main && php artisan view:cache",
     "build": "npm run build",
     "test": "php artisan test",
     "run": ""
@@ -52,7 +52,13 @@
       "Bash(npx *)",
       "Bash(node *)",
       "Bash(php *)",
-      "Bash(vendor/bin/*)"
+      "Bash(vendor/bin/*)",
+      "Bash(docker *)",
+      "Bash(curl *)",
+      "mcp__laravel-boost__search-docs",
+      "mcp__laravel-boost__application-info",
+      "mcp__laravel-boost__list-routes",
+      "mcp__laravel-boost__list-artisan-commands"
     ]
   },
   "gates": {

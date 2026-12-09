@@ -2,6 +2,9 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-09 | Docker is installed on the development server; the app runs there in containers (FrankenPHP, MySQL 8, Redis) for the owner to look at; its ports are open on that server | owner: the app is not in service, treat the server as dev; overrides the toolkit rule that nothing listens on a port
+2026-12-09 | Unattended agents may use Boost's read-only tools (docs search, app info, routes, artisan list) and `docker`/`curl`; lint is Pint on the diff plus view:cache | owner approved; the Laravel conventions were not enforced before
+2026-12-09 | A push to main deploys to production (ci.yml): recorded as deploy_target; local commits on main are not pushed without the owner's word | found in the d1 audit
 2026-12-08 | T022: dropdown uses x-anchor.fixed without x-teleport (teleport would break the dialog focus trap and outside-click); modal close lock is named closeLocked | clipping fixed without new dependencies
 2026-12-08 | m2 gets a short fix run (T022, T023) before it is merged; P16 (admin classroom authorization) goes to the auth milestone | owner
 2026-12-08 | npm dependency @fontsource-variable/instrument-sans is confirmed | owner

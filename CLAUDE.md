@@ -4,6 +4,8 @@
 - Do not run migrations, seeders or any other database-changing command.
 - Do not run database queries yourself, including Boost's `database-query`, `database-schema` and `tinker` MCP tools, unless the developer approves that specific query. Read the code (models, migrations) instead.
 - Exception (2026-12-08, `docs/DECISIONS.md`): inside an agent worktree under `/home/reidgear/projects/.worktrees/nic-quiz/` agents may run `composer install`, `npm ci`, `npm run build`, `php artisan view:cache`, and `php artisan test` on in-memory SQLite (including the migrations that test setup runs). Never in this main checkout, never against MySQL or any real database.
+- Exception (2026-12-09): the Docker development stack (`compose.yaml`, `docs/dev-container.md`) may run anywhere, including this checkout. Its MySQL is disposable: migrations, seeders and tests may run against it, and only it.
+- Run `vendor/bin/pint --dirty --format agent` after changing PHP files; the lint check fails otherwise.
 - There is no `.env` in this checkout, so Boost runs only with `APP_ENV=local` (set for the MCP server in `.mcp.json`).
 
 ===

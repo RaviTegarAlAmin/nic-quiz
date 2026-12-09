@@ -36,5 +36,8 @@
         "commit": "",
         "pr": ""
     },
-    "includeCoAuthoredBy": false
+    "includeCoAuthoredBy": false,
+    "enabledMcpjsonServers": [
+        "laravel-boost"
+    ]
 }
