@@ -2,6 +2,10 @@
 
 One line per decision, newest first: `YYYY-MM-DD | decision | why`
 
+2026-12-10 | T040 removed three unrouted controllers, 15 View component classes and the unrouted studentDashboard/adminDashboard methods as the "dead classes (F-30)" | nothing referenced them; no route, query or data changed
+
+2026-12-09 | T019 closed by the planner: its work passed the code review in the run, then the close step was refused by the approval gate because the status note it wrote mentioned an environment file by name and a git command in prose; the planner took the reviewed files from the attempt branch and reran `php artisan test` (191 tests, none failed) | false block; the gate reads the text of shell scripts, fixed in the toolkit by writing docs with the Edit tool
+2026-12-09 | Rule 8 of the m3 spec: yes, T031 removes the unused Livewire attempt page (route exams.attempt, its class and views) | owner; it is dead code and the page where a student can open another student's attempt
 2026-12-09 | m3-student-pages approved and its first run started before the runner fixes listed in the toolkit status | owner said to start
 2026-12-09 | Teacher and admin pages are part of m3 (T032 to T041); m5 and m6 are dropped; the slug stays m3-student-pages; teacher and admin share one new layout, components/layouts/staff; pages with no mockup of their own are built from the components in the shell of their role | owner: the mockup on every page of every role in one milestone. Known cost: one long branch (19 tasks) before anything merges
 2026-12-09 | m3 may change the exam page's JavaScript and pass existing values from a controller to its view; it fixes the audit's front-end defects (F-3 to F-15, F-19, F-31, P21 to P23) with each page; server rules stay for later milestones | owner: mockup and UI/UX bugs first; a rebuilt page that still loses answers would be worse than the old one
@@ -43,3 +47,5 @@ One line per decision, newest first: `YYYY-MM-DD | decision | why`
 2026-12-08 | Kickoff is provisional: stack recorded, tests and deploy target not decided; the CLAUDE.md rule that agents do not run tests, builds or migrations stays in force | the first milestone is design only; the code questions wait for the first code milestone
 2026-12-08 | First milestone is m1-mockup-options: minimal foundations and three student-dashboard directions in FigCraft file "Nic-Quiz New Mockup" | the owner wants several options to choose from before any view is rebuilt
 2026-12-08 | Agentic toolkit 0.1.0-dev added (see AGENTS.md) | trial of agentic-coding-master on this repo
+2026-12-10 | ui/card defaults to the thin box style (frame only on login cards and the question editor); teacher detail pages share one 960px width; side panel is 340px | matches the mockup's content cards and drawer (T041)
+2026-12-09 | Login pages use a new guest layout (components/layouts/guest); the profile page picks the student view or the old staff view by role until T033 | rule 2 names no layout for login and keeps staff pages unchanged until their task

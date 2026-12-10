@@ -1,221 +1,155 @@
-<div>
-    <x-header>Dashboard Admin</x-header>
+{{--
+    Admin dashboard (route admin.dashboard, T038 part A), B2 "Tinta" on components/layouts/staff
+    (set by Main's #[Layout]). Admin pages other than Data Siswa have no mockup of their own:
+    built from the admin section's shell and x-ui components.
 
-    {{-- Stat Cards --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <div class="relative overflow-hidden bg-secondary-50 border border-secondary-200 rounded-xl p-4"
-            style="box-shadow: 3px 3px 0 #AFA9EC">
-            <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-secondary-400 opacity-20"></div>
-            <p class="text-2xl font-semibold text-secondary-900">{{ $stats['total_students'] }}</p>
-            <p class="text-xs text-secondary-600 mt-1">Total Siswa</p>
-        </div>
-        <div class="relative overflow-hidden bg-teal-50 border border-teal-200 rounded-xl p-4"
-            style="box-shadow: 3px 3px 0 #5DCAA5">
-            <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-teal-400 opacity-20"></div>
-            <p class="text-2xl font-semibold text-teal-900">{{ $stats['total_teachers'] }}</p>
-            <p class="text-xs text-teal-700 mt-1">Total Guru</p>
-        </div>
-        <div class="relative overflow-hidden bg-warning-50 border border-warning-200 rounded-xl p-4"
-            style="box-shadow: 3px 3px 0 #EF9F27">
-            <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-warning-400 opacity-20"></div>
-            <p class="text-2xl font-semibold text-warning-900">{{ $stats['total_classrooms'] }}</p>
-            <p class="text-xs text-warning-700 mt-1">Total Kelas</p>
-        </div>
-        <div class="relative overflow-hidden bg-danger-50 border border-danger-200 rounded-xl p-4"
-            style="box-shadow: 3px 3px 0 #F0997B">
-            <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-danger-400 opacity-20"></div>
-            <p class="text-2xl font-semibold text-danger-900">{{ $stats['total_courses'] }}</p>
-            <p class="text-xs text-danger-700 mt-1">Total Mata Pelajaran</p>
-        </div>
+    Data: only what Main already holds ($stats, $classrooms, $schedules from
+    AdminDashboardService). The schedule picks a grade, then a class (both x-ui.tabs, real
+    buttons: F-33), and shows that class's week. Grades and classes are only sorted here.
+--}}
+@php
+    $classroomRows = collect($classrooms)->sortBy('name', SORT_NATURAL)->values();
+
+    $scheduleGrades = collect($schedules)
+        ->map(fn (array $gradeClassrooms): array => collect($gradeClassrooms)->sortKeys(SORT_NATURAL)->all())
+        ->filter()
+        ->sortKeys(SORT_NATURAL);
+    $firstClassOfGrade = $scheduleGrades->map(fn (array $gradeClassrooms): string => (string) array_key_first($gradeClassrooms))->all();
+    $firstGrade = (string) $scheduleGrades->keys()->first();
+    $firstClass = $firstClassOfGrade[$firstGrade] ?? '';
+    $gradeTabs = $scheduleGrades->keys()->mapWithKeys(fn ($grade): array => [(string) $grade => 'Kelas '.$grade])->all();
+
+    $formatTime = fn ($time): string => \Carbon\Carbon::parse($time)->format('H.i');
+@endphp
+
+<div class="grid min-w-0 grid-cols-1 gap-[18px]">
+    <div class="grid min-w-0 gap-1">
+        <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">Dashboard Admin</h1>
+        <p class="m-0 text-ink-2">Ringkasan data sekolah.</p>
     </div>
 
-    {{-- Daftar Kelas --}}
-    <x-ui.detail-card
-        class="relative overflow-hidden flex items-center gap-2 border-l-4 border-warning-600 !bg-warning-600/70 font-bold text-gray-600 !text-base mb-2">
-        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-white opacity-20"></div>
-        Daftar Kelas
-    </x-ui.detail-card>
-    <x-card class="mb-6">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr style="background-color: #7C6FD4; border-bottom: 2px solid #3C3489;">
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Kelas</th>
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Tingkat</th>
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Wali Kelas</th>
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Siswa</th>
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Kapasitas</th>
-                        <th class="text-left text-xs font-semibold text-secondary-50 px-4 py-3">Isi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($classrooms as $index => $classroom)
-                        @php
-                            $pct = (int) $classroom['occupation'];
-                            $gradeColor = match ($classroom['grade']) {
-                                '9' => 'bg-secondary-50 text-secondary-700 border-secondary-200',
-                                '8' => 'bg-warning-50 text-warning-700 border-warning-200',
-                                default => 'bg-danger-50 text-danger-700 border-danger-200',
-                            };
-                            $pctColor = match (true) {
-                                $pct >= 80 => 'bg-success-50 text-success-700 border-success-200',
-                                $pct >= 50 => 'bg-warning-50 text-warning-700 border-warning-200',
-                                default => 'bg-danger-50 text-danger-700 border-danger-200',
-                            };
-                        @endphp
-                        <tr
-                            class="{{ $index % 2 === 0 ? 'bg-white' : 'bg-secondary-50/30' }} hover:bg-secondary-50 transition-colors">
-                            <td class="px-4 py-2.5 font-medium text-gray-700 border-b border-gray-100">
-                                {{ $classroom['name'] }}</td>
-                            <td class="px-4 py-2.5 border-b border-gray-100">
-                                <span class="text-xs rounded-full px-2.5 py-0.5 border font-medium {{ $gradeColor }}">
-                                    {{ $classroom['grade'] }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-2.5 border-b border-gray-100">
-                                @if ($classroom['homeroom_teacher'])
-                                    <span class="text-gray-700">{{ $classroom['homeroom_teacher'] }}</span>
-                                @else
-                                    <span class="text-xs text-danger-500 italic">Belum Ditentukan</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-2.5 text-gray-700 border-b border-gray-100">
-                                {{ $classroom['total_students'] }}</td>
-                            <td class="px-4 py-2.5 text-gray-400 border-b border-gray-100">{{ $classroom['capacity'] }}
-                            </td>
-                            <td class="px-4 py-2.5 border-b border-gray-100">
-                                <span
-                                    class="text-xs rounded-full px-2.5 py-0.5 border font-medium {{ $pctColor }}">
-                                    {{ $pct }}%
-                                </span>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    <section aria-labelledby="ringkasan-sekolah-judul" class="min-w-0">
+        <h2 id="ringkasan-sekolah-judul" class="sr-only">Ringkasan sekolah</h2>
+
+        <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink lg:grid-cols-4">
+            <x-ui.stat :value="$stats['total_students'] ?? 0" label="Siswa" hint="terdaftar" :href="route('admin.students.index')" />
+            <x-ui.stat :value="$stats['total_teachers'] ?? 0" label="Guru" hint="terdaftar" :href="route('admin.teachers.index')" />
+            <x-ui.stat :value="$stats['total_classrooms'] ?? 0" label="Kelas" hint="terdaftar" :href="route('admin.classrooms')" />
+            <x-ui.stat :value="$stats['total_courses'] ?? 0" label="Mata pelajaran" hint="terdaftar" />
         </div>
-    </x-card>
+    </section>
 
-    {{-- Jadwal Pelajaran --}}
-    <x-ui.detail-card
-        class="relative overflow-hidden flex items-center gap-2 border-l-4 border-warning-600 !bg-warning-600/70 font-bold text-gray-600 !text-base mb-2">
-        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-white opacity-20"></div>
-        Jadwal Pelajaran
-    </x-ui.detail-card>
+    <x-ui.card id="daftar-kelas" title="Daftar Kelas" level="2" :flush="$classroomRows->isNotEmpty()">
+        <x-slot:actions>
+            <x-ui.link-button :href="route('admin.classrooms')" size="sm" icon-end="arrow-right">Kelola kelas</x-ui.link-button>
+        </x-slot:actions>
 
-    @if (!empty($schedules))
-        <div x-data="{
-            activeGrade: {{ array_key_first($schedules) }},
-            activeClass: '{{ array_key_first(array_values($schedules)[0]) }}'
-        }">
-            <x-card>
+        @if ($classroomRows->isEmpty())
+            <x-ui.empty-state title="Belum ada kelas" level="3" compact>
+                Kelas ditambahkan di halaman Kelas.
+                <x-slot:icon><x-ui.icon name="school" size="lg" /></x-slot:icon>
+            </x-ui.empty-state>
+        @else
+            <x-ui.table caption="Daftar kelas dengan wali kelas dan jumlah siswa" min-width="620px" :framed="false" dense>
+                <x-slot:head>
+                    <th scope="col">Kelas</th>
+                    <th scope="col">Tingkat</th>
+                    <th scope="col">Wali kelas</th>
+                    <th scope="col" class="text-right">Siswa</th>
+                    <th scope="col" class="text-right">Kapasitas</th>
+                    <th scope="col">Terisi</th>
+                </x-slot:head>
+    
+                @foreach ($classroomRows as $classroom)
+                    @php
+                        $occupation = (int) $classroom['occupation'];
+                    @endphp
+                    <tr wire:key="kelas-{{ $classroom['id'] }}">
+                        <th scope="row">{{ $classroom['name'] }}</th>
+                        <td class="tabular-nums">{{ $classroom['grade'] }}</td>
+                        <td>
+                            @if ($classroom['homeroom_teacher'])
+                                {{ $classroom['homeroom_teacher'] }}
+                            @else
+                                <x-ui.tag status="warn">Belum ditentukan</x-ui.tag>
+                            @endif
+                        </td>
+                        <td class="text-right tabular-nums">{{ $classroom['total_students'] }}</td>
+                        <td class="text-right tabular-nums text-ink-2">{{ $classroom['capacity'] }}</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <x-ui.progress size="sm" class="w-20" :value="$occupation" :label="'Kelas '.$classroom['name'].' terisi'" />
+                                <span class="tabular-nums">{{ $occupation }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-ui.table>
+        @endif
+    </x-ui.card>
 
-                {{-- Grade Tabs --}}
-                <div class="flex gap-2 mb-4">
-                    @foreach ($schedules as $grade => $classrooms)
-                        <button
-                            x-on:click="activeGrade = '{{ $grade }}'; activeClass = '{{ !empty($classrooms) ? array_key_first($classrooms) : '' }}'"
-                            :class="activeGrade == '{{ $grade }}' ?
-                                'bg-secondary-400 border-secondary-500 text-secondary-50' :
-                                'bg-white border-secondary-200 text-secondary-600 hover:bg-secondary-50'"
-                            class="px-4 py-1.5 rounded-lg border-2 text-xs font-semibold transition-all"
-                            :style="activeGrade == '{{ $grade }}' ? 'box-shadow: 2px 2px 0 #3C3489' : ''">
-                            Kelas {{ $grade }}
-                        </button>
-                    @endforeach
-                </div>
+    <x-ui.card id="jadwal-pelajaran" title="Jadwal Pelajaran" level="2">
+        @if ($scheduleGrades->isEmpty())
+            <x-ui.empty-state title="Belum ada jadwal" level="3" compact>
+                Jadwal muncul setelah kelas dan jam pelajaran dibuat.
+                <x-slot:icon><x-ui.icon name="calendar" size="lg" /></x-slot:icon>
+            </x-ui.empty-state>
+        @else
+            <div class="grid min-w-0 gap-3"
+                x-data="{
+                    activeGrade: {{ \Illuminate\Support\Js::from($firstGrade) }},
+                    activeClass: {{ \Illuminate\Support\Js::from($firstClass) }},
+                    firstClassOfGrade: {{ \Illuminate\Support\Js::from($firstClassOfGrade) }},
+                }"
+                x-init="$watch('activeGrade', grade => activeClass = firstClassOfGrade[grade] ?? '')">
+                <x-ui.tabs id="jadwal-tingkat" label="Pilih tingkat" :tabs="$gradeTabs" :selected="$firstGrade"
+                    controls="jadwal-isi" x-model="activeGrade" />
 
-                {{-- Class Slides per Grade --}}
-                @foreach ($schedules as $grade => $classrooms)
-                    <div x-cloak x-show="activeGrade == '{{ $grade }}'" class="flex items-center gap-2 mb-5">
-                        <button
-                            class="w-7 h-7 rounded-lg border-2 border-secondary-200 bg-white flex items-center justify-center text-secondary-500 text-xs hover:bg-secondary-50">&#8592;</button>
-
-                        <div class="flex gap-2">
-                            @foreach ($classrooms as $className => $days)
-                                <span x-on:click="activeClass = '{{ $className }}'"
-                                    :class="activeClass === '{{ $className }}' ?
-                                        'bg-secondary-50 border-secondary-500 text-secondary-700' :
-                                        'bg-white border-secondary-200 text-secondary-500'"
-                                    class="text-xs px-3 py-1 rounded-full border-2 font-medium cursor-pointer">
-                                    {{ $className }}
-                                </span>
-                            @endforeach
-                        </div>
-
-                        <button
-                            class="w-7 h-7 rounded-lg border-2 border-secondary-200 bg-white flex items-center justify-center text-secondary-500 text-xs hover:bg-secondary-50">&#8594;</button>
+                @foreach ($scheduleGrades as $grade => $gradeClassrooms)
+                    <div wire:key="jadwal-tingkat-{{ $grade }}" x-show="activeGrade === {{ \Illuminate\Support\Js::from((string) $grade) }}"
+                        @if ((string) $grade !== $firstGrade) x-cloak style="display: none" @endif class="min-w-0 overflow-x-auto">
+                        <x-ui.tabs :id="'jadwal-kelas-'.$grade" :label="'Pilih kelas tingkat '.$grade"
+                            :tabs="collect($gradeClassrooms)->keys()->mapWithKeys(fn ($name): array => [(string) $name => (string) $name])->all()"
+                            :selected="$firstClassOfGrade[$grade]" controls="jadwal-isi" x-model="activeClass" />
                     </div>
                 @endforeach
 
-                {{-- Timeline --}}
-                @foreach ($schedules as $grade => $classrooms)
-                    <div x-cloak x-show="activeGrade == '{{ $grade }}'">
-                        @foreach ($classrooms as $className => $days)
-                            <div x-cloak x-show="activeClass === '{{ $className }}'" class="space-y-3">
+                <div id="jadwal-isi" class="min-w-0">
+                    @foreach ($scheduleGrades as $grade => $gradeClassrooms)
+                        @foreach ($gradeClassrooms as $className => $days)
+                            @php
+                                $isFirst = (string) $grade === $firstGrade && (string) $className === $firstClass;
+                            @endphp
+                            <section wire:key="jadwal-{{ $grade }}-{{ $className }}"
+                                aria-label="Jadwal kelas {{ $className }}"
+                                x-show="activeGrade === {{ \Illuminate\Support\Js::from((string) $grade) }} && activeClass === {{ \Illuminate\Support\Js::from((string) $className) }}"
+                                @unless ($isFirst) x-cloak style="display: none" @endunless
+                                class="grid min-w-0 gap-2.5">
                                 @foreach ($days as $day => $periods)
-                                    <div class="flex items-center gap-3">
-                                        <span
-                                            class="text-xs font-medium text-gray-500 w-12 text-right shrink-0">{{ $day }}</span>
-
-                                        <div class="flex gap-2 flex-wrap">
+                                    <div class="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-x-3">
+                                        <span aria-hidden="true" class="pt-1.5 text-meta font-semibold text-ink-2">{{ $day }}</span>
+                                        <ol aria-label="{{ $day }}" class="m-0 flex min-w-0 list-none flex-wrap gap-1.5 p-0">
                                             @foreach ($periods as $code => $period)
                                                 @if ($period['course'] === null)
-                                                    <div
-                                                        class="border rounded-lg px-2.5 py-1.5 text-xs bg-gray-50 text-gray-800 border-gray-200">
-                                                        <p class="font-medium">
-                                                            {{ $period['type'] == 'lecture' ? 'TBD' : 'Istirahat' }}
-                                                        </p>
-                                                        <p class="text-xs opacity-70">
-                                                            {{ \Carbon\Carbon::parse($period['start_at'])->format('H.i') }}
-                                                        </p>
-                                                    </div>
+                                                    <li class="grid min-w-[4.25rem] rounded-ui border-line-thin border-dashed border-rule bg-head px-2 py-1 text-ink-2">
+                                                        <span class="text-meta font-semibold">{{ ($period['type'] ?? null) === 'lecture' ? 'Belum diisi' : 'Istirahat' }}</span>
+                                                        <span class="text-caption tabular-nums">{{ $formatTime($period['start_at']) }}</span>
+                                                    </li>
                                                 @else
-                                                    @php
-                                                        $colors = [
-                                                            'MTK' =>
-                                                                'bg-secondary-50 text-secondary-800 border-secondary-200',
-                                                            'IPA' => 'bg-teal-50 text-teal-800 border-teal-200',
-                                                            'IPS' => 'bg-danger-50 text-danger-800 border-danger-200',
-                                                            'IND' =>
-                                                                'bg-warning-50 text-warning-800 border-warning-200',
-                                                            'ENG' => 'bg-pink-50 text-pink-800 border-pink-200',
-                                                            'PKN' => 'bg-green-50 text-green-800 border-green-200',
-                                                        ];
-                                                        $color =
-                                                            $colors[$period['course_code']] ??
-                                                            'bg-gray-50 text-gray-800 border-gray-200';
-                                                        $startTime = \Carbon\Carbon::parse($period['start_at'])->format(
-                                                            'H.i',
-                                                        );
-                                                        $endTime = \Carbon\Carbon::parse($period['start_at'])
-                                                            ->addMinutes($period['duration'])
-                                                            ->format('H.i');
-                                                    @endphp
-                                                    <div
-                                                        class="border rounded-lg px-2.5 py-1.5 text-xs {{ $color }}">
-                                                        <p class="font-medium">{{ $period['course_code'] }}</p>
-                                                        <p class="text-xs opacity-70">
-                                                            {{ $startTime }}–{{ $endTime }}</p>
-                                                    </div>
+                                                    <li class="grid min-w-[4.25rem] rounded-ui border-line-thin border-ink bg-sheet px-2 py-1" title="{{ $period['course'] }}">
+                                                        <span class="text-meta font-bold [font-stretch:80%]">{{ $period['course_code'] }}</span>
+                                                        <span class="text-caption tabular-nums text-ink-2">{{ $formatTime($period['start_at']) }}–{{ \Carbon\Carbon::parse($period['start_at'])->addMinutes((int) $period['duration'])->format('H.i') }}</span>
+                                                    </li>
                                                 @endif
                                             @endforeach
-                                        </div>
+                                        </ol>
                                     </div>
                                 @endforeach
-                            </div>
+                            </section>
                         @endforeach
-                    </div>
-                @endforeach
-
-            </x-card>
-        </div>
-    @else
-        <x-card>
-            <p class="text-sm text-gray-400 text-center py-4">Memuat jadwal...</p>
-        </x-card>
-    @endif
-
-
-
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    </x-ui.card>
 </div>

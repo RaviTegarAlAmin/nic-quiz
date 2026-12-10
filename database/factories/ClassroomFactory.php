@@ -19,6 +19,7 @@ class ClassroomFactory extends Factory
     {
         return [
             'grade' => fake()->randomElement(['7', '8', '9']),
+            'name' => fn (array $attributes): string => $attributes['grade'].'.'.fake()->unique()->numberBetween(1, 99),
             'capacity' => 32,
         ];
     }

@@ -1,0 +1,8 @@
+/*
+ * Styles of the exam attempt page only (components/layouts/exam): the Quill viewer and KaTeX
+ * formulas from node_modules instead of jsDelivr (F-19), and the question viewer overrides,
+ * which never loaded through <style src> (F-8).
+ */
+@import 'quill/dist/quill.snow.css';
+@import 'katex/dist/katex.min.css';
+@import './quill-question-viewer.css';

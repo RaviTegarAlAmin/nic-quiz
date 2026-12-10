@@ -145,6 +145,16 @@
                 <x-ui.radio id="g-rd-fokus" name="demo-radio-fokus" value="f" label="Fokus" preview="focus" />
                 <x-ui.radio id="g-rd-nonaktif" name="demo-radio-nonaktif" value="3" label="Semester pendek" disabled help="Nonaktif: tidak ada di SMP." />
             </div>
+
+            <div class="grid content-start gap-3" x-data="{ rows: [{ id: 1, label: 'A' }, { id: 2, label: 'B' }] }">
+                <p class="m-0 text-sm font-semibold">Di dalam x-for: id per baris dari x-bind:id</p>
+                <template x-for="row in rows" :key="row.id">
+                    <div class="grid gap-2">
+                        <x-ui.input type="number" min="1" value="1" label="Bobot" x-bind:id="'g-bobot-' + row.id" />
+                        <x-ui.radio name="g-kunci" label="Jawaban benar" x-bind:id="'g-kunci-' + row.id" x-bind:value="row.label" />
+                    </div>
+                </template>
+            </div>
         </div>
     </x-ui.card>
 </section>

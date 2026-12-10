@@ -39,7 +39,7 @@
     $panelId = $attributes->get('id') ?? 'panel-'.($name ?? Str::lower(Str::random(8)));
     $headingId = $panelId.'-judul';
     $descriptionId = $description ? $panelId.'-ket' : null;
-    $widthClass = $width === 'lg' ? 'sm:max-w-[520px]' : 'sm:max-w-[380px]';
+    $widthClass = $width === 'lg' ? 'sm:max-w-[520px]' : 'sm:max-w-[340px]';
 
     $openExpression = $model ? '$wire.entangle('.Js::from($model).')' : Js::from((bool) $open);
 @endphp
@@ -77,7 +77,7 @@
             @endunless
             {{ $attributes->whereDoesntStartWith('wire:model')->merge(['id' => $panelId])->class([
                 'relative flex w-full min-w-0 flex-col border-l-line border-ink bg-sheet text-ink',
-                $preview ? 'max-w-[380px]' : 'h-full max-h-dvh',
+                $preview ? 'max-w-[340px]' : 'h-full max-h-dvh',
                 $widthClass,
             ]) }}>
             <div class="flex items-start justify-between gap-3 border-b-line-thin border-ink bg-head px-4 py-3.5">

@@ -30,7 +30,7 @@ class UiGalleryTest extends TestCase
         $this->assertMatchesRegularExpression('#aria-current="page"[^>]*>\s*<svg[^>]*>.*?</svg>\s*Dashboard#s', $html);
         $this->assertStringContainsString('Kelas VIII B', $html);
         $this->assertStringContainsString('aria-live="polite"', $html);
-        foreach (['foundations', 'actions', 'forms', 'display', 'structure', 'overlays', 'exam'] as $part) {
+        foreach (['foundations', 'actions', 'forms', 'display', 'structure', 'overlays', 'exam', 'staff'] as $part) {
             $this->assertStringContainsString('id="galeri-'.$part.'"', $html);
         }
     }

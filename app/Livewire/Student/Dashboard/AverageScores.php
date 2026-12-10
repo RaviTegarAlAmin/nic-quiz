@@ -2,12 +2,10 @@
 
 namespace App\Livewire\Student\Dashboard;
 
-use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class AverageScores extends Component
 {
-
     /*
         $averageScores = [
                 'name' => course name
@@ -22,10 +20,8 @@ class AverageScores extends Component
     public int $finishedExams = 0;
 
     public float $averageTotal;
-    public int $gradedExams = 0;
-    public int $maxIndex = 0;
-    public int $minIndex = 0;
 
+    public int $gradedExams = 0;
 
     public function mount()
     {
@@ -34,50 +30,42 @@ class AverageScores extends Component
 
     }
 
-
     /*
          - Average From All Course
          - Graded Course counts to calculate the average
          - Graded Exams counts to count ungraded exams
-         - Max and Min Averages
+         - A course without a graded exam has a null average and is left out of the total;
+           with no graded course at all, averageTotal stays unset
     */
     protected function calculateAverageTotal()
     {
 
-        //Guard
+        // Guard
         if (count($this->averageScores) < 1) {
             return;
         }
 
-        //Main Init
+        // Main Init
         $sum = 0;
         $gradedCourses = 0;
 
-        //Getting necessary data through one loop
-        foreach ($this->averageScores as $index => $score) {
-            $sum += $score['average'];
+        // Getting necessary data through one loop
+        foreach ($this->averageScores as $score) {
             $this->gradedExams += $score['graded_exams'];
 
-            //Max, Min, GradedCourses count
-            if (!is_null($score['average'])) {
+            if (! is_null($score['average'])) {
+                $sum += $score['average'];
                 $gradedCourses += 1;
-
-                if ($score['average'] < $this->averageScores[$this->minIndex]['average']) {
-                    $this->minIndex = $index;
-                }
-
-                if ($score['average'] > $this->averageScores[$this->maxIndex]['average']) {
-                    $this->maxIndex = $index;
-                }
-
             }
+        }
+
+        if ($gradedCourses === 0) {
+            return;
         }
 
         $this->averageTotal = round($sum / $gradedCourses, 2);
 
-
     }
-
 
     public function render()
     {

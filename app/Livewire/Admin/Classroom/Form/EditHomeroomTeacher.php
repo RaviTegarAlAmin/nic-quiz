@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin\Classroom\Form;
 
-use App\Models\Classroom;
 use App\Models\Teacher;
 use App\Services\Classroom\ClassroomActionService;
 use Livewire\Component;
@@ -10,7 +9,9 @@ use Livewire\Component;
 class EditHomeroomTeacher extends Component
 {
     public int $classroomId;
+
     public ?array $classroomData = null;
+
     public ?int $selectedTeacherId = null;
 
     /** @var array<int, array{id:int,name:string,nip:?string}> */
@@ -20,13 +21,13 @@ class EditHomeroomTeacher extends Component
     {
         $this->classroomData = $classroom;
         $this->classroomId = $classroom['id'];
-        $this->selectedTeacherId = $classroom['homeroom_teacher_id'] ?? null;
+        $this->selectedTeacherId = $classroom['homeroom_teacher_id'] ?? $classroom['teacher_id'] ?? null;
 
         $this->teachers = Teacher::query()
             ->select(['id', 'name', 'nip'])
             ->orderBy('name')
             ->get()
-            ->map(fn(Teacher $teacher) => [
+            ->map(fn (Teacher $teacher) => [
                 'id' => $teacher->id,
                 'name' => $teacher->name,
                 'nip' => $teacher->nip,

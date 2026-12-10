@@ -20,7 +20,8 @@
       Escape, the backdrop, Batal and close-modal cannot close it until the promise settles. A
       rejected promise, an action that throws or a failed Livewire request (network error, 419,
       500: Livewire never settles the $wire promise then) unlocks the dialog and leaves it open,
-      so the user can retry or cancel.
+      so the user can retry or cancel; focus goes back to the confirm button (it lost focus while
+      disabled) and the rejection is caught, so it never reaches the console as unhandled.
     - form: id of a form to submit instead of an action.
     - Neither: the confirm button dispatches a `confirmed` event with { name }.
     - loading: shows the confirm button in its loading state (gallery).
@@ -50,8 +51,10 @@
 
     $clickExpression = match (true) {
         filled($action) => 'closeLocked = true; '
-            .'let off = window.Livewire?.hook(\'commit\', ({ fail }) => fail(() => { closeLocked = false; off?.() })); '
-            .'Promise.resolve().then(() => '.$action.').finally(() => { closeLocked = false; off?.() }).then(() => close())',
+            .'let button = $el; '
+            .'let unlock = () => { closeLocked = false; off?.(); $nextTick(() => button.focus()) }; '
+            .'let off = window.Livewire?.hook(\'commit\', ({ fail }) => fail(unlock)); '
+            .'Promise.resolve().then(() => '.$action.').then(() => { closeLocked = false; off?.(); close() }, unlock)',
         filled($form) => 'close()',
         default => '$dispatch(\'confirmed\', { name: '.Js::from($name).' }); close()',
     };

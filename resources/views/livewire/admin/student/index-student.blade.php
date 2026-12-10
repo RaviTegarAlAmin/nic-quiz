@@ -1,224 +1,128 @@
-<div>
+{{--
+    Data Siswa (App\Livewire\Admin\Student\IndexStudent, T039 part A), B2 "Tinta": the mockup's
+    admin section. Head with the actions, a row of counts, a toolbar that picks the class, the
+    class's table (IndexStudentDataTable, paged there) and the dialogs.
 
-    <x-header>
-        Data Siswa
-    </x-header>
+    Data from the class: $classrooms as [['id', 'name', 'grade', 'male_student', 'female_student',
+    'total_student'], ...], $currentClassroom (one of those), $currentClassroomId, $currentStudents,
+    $formStudentId and $selectedStudent. Names kept: changeCurrentClassroom(id), openUploadModal(),
+    deleteStudent(), the entangled modalform, modalEdit, modalUpload and modalDelete, and the table's
+    $parent.openEditModal(id) and $parent.openDeleteModal(id).
 
+    Dialogs (F-32): Tambah Siswa and Sunting Data Siswa are x-ui.side-panel, the upload is
+    x-ui.modal, the delete is x-ui.confirm. The forms live in the child components; the panel
+    footers submit and reset them through the form attribute.
 
-    {{-- Classroom Card List --}}
-    <div class=" md:flex md:justify-between md:gap-3 gap-5 w-full mx-auto px-0">
+    The classes dispatch `show-toast` with [{ message, type: success | failed }]; the root turns it
+    into the layout's `toast` event (ok | bad).
 
-        <div class=" grid grid-flow-col grid-rows-2 gap-3 overflow-x-auto md:w-2/3 w-full py-4 border  border-secondary-400 px-4 rounded-md border-b-4 border-r-8 bg-gray-100/80 "
-            wire:loading.class="pointer-events-none select-none cursor-progress" wire:target="changeCurrentClassroom">
+    Left out of the mockup, because no data or action exists for them (spec rule 10): the search,
+    the status filter and column, the row checkboxes with the bulk bar, the "belum pernah login"
+    count and the class capacity.
+--}}
+@php
+    $formatNumber = fn (int $number): string => number_format($number, 0, ',', '.');
 
-            @foreach ($classrooms as $classroom)
-                <x-card @class([
-                    ' w-64 cursor-pointer hover:shadow-xl border-2 border-l-4 border-gray-100 border-r-gray-200 hover:border-secondary-400 hover:rotate-1 transition-all ease-in-out',
-                    'border-r-secondary-400 border-secondary-400 shadow-md select-none pointer-events-none' =>
-                        $currentClassroomId == $classroom['id'],
-                ]) wire:key="classroom-{{ $classroom['id'] }}"
-                    wire:click="changeCurrentClassroom({{ $classroom['id'] }})">
+    $classroomRows = collect($classrooms);
+    $schoolStudentCount = (int) $classroomRows->sum('total_student');
+    $classroomOptions = $classroomRows
+        ->sortBy('name', SORT_NATURAL)
+        ->mapWithKeys(fn (array $classroom): array => [$classroom['id'] => $classroom['name'].' ('.$classroom['total_student'].' siswa)'])
+        ->all();
 
-                    <div class=" flex justify-between mb-4">
-                        <x-class-status-tag class=" !text-secondary-400">
-                            {{ $classroom['name'] ?? 'Tidak ada kelas' }}
-                        </x-class-status-tag>
+    $classroomName = $currentClassroom['name'] ?? null;
+    $classStudentCount = $currentClassroom ? collect($currentStudents)->count() : 0;
+    $selectedStudentName = $selectedStudent->name ?? '';
+@endphp
 
-                        <x-tag class=" font-normal">
-                            {{ $classroom['total_student'] . ' Siswa' }}
-                        </x-tag>
+<div class="grid min-w-0 grid-cols-1 gap-[18px]"
+    x-on:show-toast.window="const toast = $event.detail?.[0] ?? {}; $dispatch('toast', { type: ({ success: 'ok', warning: 'warn', failed: 'bad' })[toast.type] ?? 'info', message: toast.message ?? '' })">
 
-                    </div>
-                </x-card>
-            @endforeach
-
+    <div class="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div class="grid min-w-0 gap-1">
+            <p class="m-0 text-meta text-ink-2">Siswa @if ($classroomName) <span aria-hidden="true">/</span> {{ $classroomName }} @endif</p>
+            <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Data Siswa</h1>
         </div>
 
-        {{-- classroom Info --}}
-        <x-card class=" md:w-1/3 w-full border border-b-4 border-secondary-400 border-r-8">
-            <h2 class=" font-bold text-secondary-400 mb-4">Data Kelas {{ $currentClassroom->name ?? '' }}</h2>
-            <hr class=" border border-secondary-300 w-full mx-auto">
-
-            @if ($currentClassroom != null)
-                <div class=" font-semibold" wire:loading.remove wire:target="changeCurrentClassroom">
-
-                    <p class=" m-2"> Total Murid {{ $currentStudents->count() }} </p>
-                    <p class=" m-2">Laki-Laki {{ $currentClassroom['male_student'] }}</p>
-                    <p class=" m-2">Perempuan {{ $currentClassroom['female_student'] }}</p>
-
-                </div>
-
-
-                {{-- Spinner --}}
-                <div class=" h-32 relative w-full -mx-4 -my-4" wire:loading wire:target="changeCurrentClassroom">
-                    <div class="absolute left-1/2 top-1/2">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"
-                            class="size-10 fill-secondary-400 motion-safe:animate-spin dark:fill-primary-dark">
-                            <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-                                opacity=".25" />
-                            <path
-                                d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z" />
-                        </svg>
-                    </div>
-
-                </div>
-            @else
-                <div class=" py-14 text-center text-gray-400 text-lg">
-                    Pilih Ruang Kelas
-                </div>
-            @endif
-
-        </x-card>
+        @if ($currentClassroom)
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.button icon="upload" wire:click="openUploadModal" wire:target="openUploadModal"
+                    wire:loading.attr="disabled">Impor Excel</x-ui.button>
+                <x-ui.button icon="download" :href="route('admin.download.classroom.students', ['classroomId' => $currentClassroom['id']])">Ekspor</x-ui.button>
+                <x-ui.button variant="primary" icon="plus" x-on:click="$dispatch('open-modal', 'tambah-siswa')">Tambah Siswa</x-ui.button>
+            </div>
+        @endif
     </div>
 
-    {{-- Students Table --}}
-
-
-    {{-- Students Data Per Classroom --}}
-
-    @if ($currentClassroom)
-        {{-- Table Name --}}
-        <div class=" flex justify-between align-middle">
-            <div>
-                <x-tag class="mt-5">Tabel Siswa Kelas {{ $currentClassroom['name'] }}</x-tag>
-            </div>
-            <div x-data="{
-                modalform: $wire.entangle('modalform'),
-            }" class="mt-5">
-
-                <div class="inline-flex rounded-lg shadow overflow-hidden border border-slate-300">
-
-                    {{-- Add Student --}}
-                    <button type="button" x-on:click="modalform = true"
-                        class="inline-flex items-center gap-2
-                   bg-secondary-400 text-white
-                   px-4 py-2 text-sm font-semibold
-                   hover:bg-secondary-500 transition
-                   focus:outline-none focus:ring-2 focus:ring-secondary-600">
-                        <span class="text-lg leading-none">+</span>
-                        Tambah Siswa
-                    </button>
-
-                    {{-- Upload Excel --}}
-                    <button type="button" wire:click="openUploadModal"
-                        class="inline-flex items-center gap-2
-                   bg-success-600 text-white
-                   px-4 py-2 text-sm font-semibold
-                   hover:bg-success-700 transition
-                   border-l border-success-600
-                   focus:outline-none focus:ring-2 focus:ring-success-700">
-                        <span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-file-up-icon lucide-file-up">
-                                <path
-                                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-                                <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-                                <path d="M12 12v6" />
-                                <path d="m15 15-3-3-3 3" />
-                            </svg>
-                        </span>
-                        Upload
-                    </button>
-
-                    {{-- Download File --}}
-                    <a href="{{ route('admin.download.classroom.students', ['classroomId' => $currentClassroom['id']]) }}"
-                        class="inline-flex items-center gap-2
-                   bg-primary-700 text-white
-                   px-4 py-2 text-sm font-semibold
-                   hover:bg-primary-800 transition
-                   border-l border-slate-300
-                   focus:outline-none focus:ring-2 focus:ring-primary-800">
-                        <span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-file-down-icon lucide-file-down">
-                                <path
-                                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-                                <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-                                <path d="M12 18v-6" />
-                                <path d="m9 15 3 3 3-3" />
-                            </svg>
-                        </span>
-                        Download
-                    </a>
-
-                </div>
-
-
-                {{-- Add Student Modal --}}
-                <div x-show="modalform" x-cloak>
-                    <x-modal-form formName="Tambahkan Siswa">
-                        @livewire('admin.student.add-student', ['classroomId' => $currentClassroomId], 'add-student-' . $currentClassroomId)
-                    </x-modal-form>
-                </div>
-
-                {{-- Upload Excel Modal --}}
-                <div x-data="{ modalform: $wire.entangle('modalUpload') }" x-cloak>
-
-                    <x-modal-form formName="Upload Data Siswa">
-
-                        <livewire:admin.student.upload />
-
-                    </x-modal-form>
-                </div>
-                {{-- Edit Student Modal --}}
-
-
-                @if ($formStudentId)
-                    <div x-data="{ modalform: $wire.entangle('modalEdit') }" x-cloak>
-
-                        <x-modal-form formName="Sunting Data Siswa">
-
-                            <livewire:admin.student.edit-student :student-id="$formStudentId" :key="'edit-student-' . $formStudentId" />
-
-                        </x-modal-form>
-                    </div>
-                @endif
-
-
-
-                {{-- Delete Modal --}}
-                <div x-data="{ modal: $wire.entangle('modalDelete') }">
-                    <x-modal
-                        message="Hapus {{ $selectedStudent->name ?? '' }} Dari {{ $currentClassroom['name'] ?? '' }}">
-
-                        <x-button wire:click="deleteStudent" variant="danger" class=" w-full">
-                            Hapus
-                        </x-button>
-                    </x-modal>
-
-                </div>
-
-            </div>
-
-
+    <section aria-labelledby="ringkasan-siswa-judul" class="min-w-0">
+        <h2 id="ringkasan-siswa-judul" class="sr-only">Ringkasan siswa</h2>
+        <div @class([
+            'grid gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink',
+            'grid-cols-2 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2' => $currentClassroom,
+            'grid-cols-1' => ! $currentClassroom,
+        ])>
+            <x-ui.stat :value="$formatNumber($schoolStudentCount)" label="Siswa" :hint="'di '.$classroomRows->count().' kelas'" />
+            @if ($currentClassroom)
+                <x-ui.stat :value="$formatNumber($classStudentCount)" label="Siswa" :hint="'kelas '.$classroomName" />
+                <x-ui.stat :value="$currentClassroom['male_student'].' / '.$currentClassroom['female_student']" label="Laki-laki / perempuan" :hint="'kelas '.$classroomName" />
+            @endif
         </div>
+    </section>
 
-
-        {{-- Data Table for Current Classroom Students --}}
-
-        <livewire:admin.student.index-student-data-table :classroom-id="$currentClassroomId" :key="'student-table-' . $currentClassroomId" />
+    @if ($classroomRows->isEmpty())
+        <x-ui.empty-state title="Belum ada kelas" level="2">
+            Siswa dikelola per kelas. Buat kelas dulu di halaman Kelas.
+            <x-slot:icon><x-ui.icon name="school" size="lg" /></x-slot:icon>
+        </x-ui.empty-state>
     @else
-        {{-- No Current Assignment --}}
-        <div
-            class=" border-4 border-slate-100 border-dashed text-center text-slate-300 py-5 hover:border-slate-400/75 hover:text-slate-400/75 mt-8 cursor-pointer">
-            Pilih Kelas
+        <x-ui.table-toolbar label="Pilih kelas" :count="$currentClassroom ? 'Kelas '.$classroomName.', '.$formatNumber($classStudentCount).' siswa' : 'Belum ada kelas dipilih'">
+            <x-ui.filter id="pilih-kelas-siswa" label="Kelas" placeholder="Pilih kelas" :options="$classroomOptions"
+                :value="$currentClassroomId" :active="$currentClassroom !== null"
+                x-on:change="if ($event.target.value !== '') $wire.changeCurrentClassroom(Number($event.target.value))"
+                wire:loading.attr="disabled" wire:target="changeCurrentClassroom" />
+        </x-ui.table-toolbar>
+
+        <div class="min-w-0 transition-opacity duration-100 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-50"
+            wire:loading.class="is-loading" wire:target="changeCurrentClassroom">
+            @if ($currentClassroom)
+                <livewire:admin.student.index-student-data-table :classroom-id="$currentClassroomId" :key="'student-table-' . $currentClassroomId" />
+            @else
+                <x-ui.empty-state title="Pilih kelas" level="2">
+                    Pilih kelas di atas untuk melihat, menambah, menyunting atau mengimpor siswanya.
+                    <x-slot:icon><x-ui.icon name="graduation-cap" size="lg" /></x-slot:icon>
+                </x-ui.empty-state>
+            @endif
         </div>
     @endif
 
-    <div x-data="{
-        toast: false,
-        message: '',
-        type: 'success'
-    }"
-        x-on:show-toast.window="
-        toast = true;
-        message = $event.detail[0].message || '';
-        type = $event.detail[0].type || 'success';
-     ">
+    @if ($currentClassroom)
+        <x-ui.side-panel name="tambah-siswa" title="Tambah Siswa" wire:model="modalform"
+            :description="'Masuk ke kelas '.$classroomName.'. NIS dibuat otomatis setelah disimpan.'">
+            @livewire('admin.student.add-student', ['classroomId' => $currentClassroomId], key('add-student-' . $currentClassroomId))
+            <x-slot:footer>
+                <x-ui.button type="submit" form="form-tambah-siswa" variant="primary" class="flex-1">Tambahkan Siswa</x-ui.button>
+                <x-ui.button type="reset" form="form-tambah-siswa" variant="danger">Reset</x-ui.button>
+            </x-slot:footer>
+        </x-ui.side-panel>
 
-        <x-toast />
+        <x-ui.modal name="impor-siswa" title="Impor data siswa" wire:model="modalUpload"
+            description="Nama kelas dibaca dari sel B1, daftar siswa dari baris 5 (kolom NIS, Nama, Gender, Alamat). Siswa dengan NIS yang sudah ada diperbarui.">
+            <livewire:admin.student.upload />
+        </x-ui.modal>
+    @endif
 
-    </div>
+    <x-ui.side-panel name="sunting-siswa" title="Sunting Data Siswa" wire:model="modalEdit">
+        @if ($formStudentId)
+            <livewire:admin.student.edit-student :student-id="$formStudentId" :key="'edit-student-' . $formStudentId" />
+        @endif
+        <x-slot:footer>
+            <x-ui.button type="submit" form="form-sunting-siswa" variant="primary" class="flex-1">Ubah Data Siswa</x-ui.button>
+            <x-ui.button type="reset" form="form-sunting-siswa" variant="danger">Reset</x-ui.button>
+        </x-slot:footer>
+    </x-ui.side-panel>
+
+    <x-ui.confirm name="hapus-siswa" tone="bad" title="Hapus siswa?" wire:model="modalDelete"
+        confirm-label="Ya, hapus" loading-text="Menghapus..." action="$wire.deleteStudent()">
+        <strong>{{ $selectedStudentName }}</strong> dihapus dari kelas {{ $classroomName }}. Tindakan ini tidak dapat dibatalkan.
+    </x-ui.confirm>
 </div>

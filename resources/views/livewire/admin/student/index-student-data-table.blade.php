@@ -1,86 +1,41 @@
-<div class=" overflow-x-auto">
-    <table
-        class="table-fixed w-full border-separate border-spacing-0 drop-shadow-lg
-           text-center rounded-lg overflow-hidden
-           border-r-8 border-r-secondary-500/60
-           transition-all duration-200
-           pointer-events-auto mt-10">
-
-        <thead class="bg-secondary-400 text-white px-4 py-6 font-semibold text-center">
-            <tr>
-                <th class="w-56 py-6 text-center px-4">Nama</th>
-                <th class="w-20">Gender</th>
-                <th class="w-32">NIS</th>
-                <th class="w-auto px-4 text-center">Alamat</th>
-                <th class="w-28">Aksi</th>
+{{--
+    The students of one class (App\Livewire\Admin\Student\IndexStudentDataTable), B2 "Tinta": the
+    mockup's Data Siswa table and its pager. $students is one page (LengthAwarePaginator, 10 rows)
+    of the class's list; the pager uses WithPagination (gotoPage, previousPage, nextPage).
+    Edit and delete call the page component: $parent.openEditModal(id), $parent.openDeleteModal(id).
+--}}
+<div class="grid min-w-0 gap-3">
+    <x-ui.table caption="Siswa kelas terpilih, urut nama" min-width="680px" dense
+        wire:loading.class="is-loading" wire:loading.attr="aria-busy">
+        <x-slot:head>
+            <th scope="col">Nama</th>
+            <th scope="col"><abbr title="Laki-laki atau perempuan" class="no-underline">L/P</abbr></th>
+            <th scope="col">NIS</th>
+            <th scope="col">Alamat</th>
+            <th scope="col" class="text-right">Aksi</th>
+        </x-slot:head>
+        @foreach ($students as $student)
+            <tr wire:key="siswa-{{ $student->id }}">
+                <th scope="row" class="max-w-[260px] truncate" title="{{ $student->name }}">{{ $student->name }}</th>
+                <td>
+                    <span aria-hidden="true">{{ $student->gender == 'Laki-Laki' ? 'L' : 'P' }}</span>
+                    <span class="sr-only">{{ $student->gender == 'Laki-Laki' ? 'Laki-laki' : 'Perempuan' }}</span>
+                </td>
+                <td class="tabular-nums">{{ $student->nis }}</td>
+                <td class="max-w-[280px] truncate text-ink-2" title="{{ $student->address }}">{{ Str::of((string) $student->address)->squish() }}</td>
+                <td>
+                    <div class="flex justify-end gap-1.5">
+                        <x-ui.icon-button icon="pencil" :label="'Sunting '.$student->name"
+                            wire:click="$parent.openEditModal({{ $student->id }})" />
+                        <x-ui.icon-button icon="trash-2" tone="danger" :label="'Hapus '.$student->name"
+                            wire:click="$parent.openDeleteModal({{ $student->id }})" />
+                    </div>
+                </td>
             </tr>
-        </thead>
+        @endforeach
+        <x-slot:empty>Belum ada siswa di kelas ini. Tambahkan siswa atau impor dari file Excel.</x-slot:empty>
+    </x-ui.table>
 
-        <tbody
-            wire:loading.class="grayscale blur-sm brightness-90 contrast-75 pointer-events-none select-none transition-all duration-200">
-
-            @foreach ($currentStudents as $student)
-                <tr class="odd:bg-white even:bg-slate-100 hover:bg-slate-200">
-
-                    {{-- Nama --}}
-                    <td class="border px-4 py-2 whitespace-nowrap text-left">
-                        <a href="" class="hover:underline hover:text-seondary-400">
-                            {{ $student->name }}
-                        </a>
-                    </td>
-
-                    {{-- Gender --}}
-                    <td class="border px-4 py-2 whitespace-nowrap">
-                        {{ $student->gender == 'Laki-Laki' ? 'L' : 'P' }}
-                    </td>
-
-                    {{-- NIS --}}
-                    <td class="border px-4 py-2 whitespace-nowrap">
-                        {{ $student->nis }}
-                    </td>
-
-                    {{-- Alamat --}}
-                    <td class="border px-4 py-2 text-left">
-                        <div class="truncate max-w-full" title="{{ $student->address }}">
-                            {{ $student->address }}
-                        </div>
-                    </td>
-
-                    {{-- Aksi --}}
-                    <td
-                        class="border px-4 py-2 whitespace-nowrap
-                           flex gap-3 text-center justify-center">
-
-
-                        <button class="rounded-md bg-warning-100 p-2 text-warning-700 transition hover:bg-warning-200 hover:text-warning-800"
-                            title="Sunting siswa"
-                            wire:click="$parent.openEditModal({{ $student->id }})" type="submit">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path
-                                    d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                                <path d="m15 5 4 4" />
-                            </svg>
-                        </button>
-
-
-                        <button wire:click="$parent.openDeleteModal({{ $student->id }})" type="submit"
-                            class="rounded-md bg-danger-100 p-2 text-danger-600 transition hover:bg-danger-200 hover:text-danger-700"
-                            title="Hapus siswa">
-
-                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                <path d="M3 6h18" />
-                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                            </svg>
-                        </button>
-
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+    <x-ui.pagination :paginator="$students" item-label="siswa" livewire
+        wire:loading.class="is-loading" />
 </div>

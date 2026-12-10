@@ -1,69 +1,49 @@
-<div>
-    {{-- Header --}}
-    <div class="animate-pulse h-11 w-40 bg-gray-300 rounded-xl mb-6"></div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-
-        {{-- Info Kelas skeleton --}}
-        <div class="animate-pulse shadow-md rounded-xl py-5 px-3 bg-white border border-gray-100 space-y-4">
-            <div class="h-3 w-20 bg-gray-200 rounded"></div>
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-full bg-gray-200 shrink-0"></div>
-                <div class="space-y-2">
-                    <div class="h-4 w-32 bg-gray-200 rounded"></div>
-                    <div class="h-3 w-20 bg-gray-200 rounded"></div>
-                </div>
-            </div>
-            <div class="border-t border-gray-100 pt-3 space-y-2">
-                <div class="flex justify-between">
-                    <div class="h-3 w-20 bg-gray-200 rounded"></div>
-                    <div class="h-3 w-28 bg-gray-200 rounded"></div>
-                </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-                <div class="h-16 bg-gray-200 rounded-lg"></div>
-                <div class="h-16 bg-pink-100 rounded-lg"></div>
-                <div class="h-16 bg-blue-100 rounded-lg"></div>
-            </div>
-        </div>
-
-        {{-- Daftar Guru skeleton --}}
-        <div class="animate-pulse shadow-md rounded-xl py-5 px-3 bg-white border border-gray-100 space-y-4">
-            <div class="h-3 w-24 bg-gray-200 rounded"></div>
-            @for ($i = 0; $i < 4; $i++)
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-start gap-2">
-                        <div class="w-8 h-8 rounded-full bg-gray-200 shrink-0"></div>
-                        <div class="space-y-2">
-                            <div class="h-3 w-28 bg-gray-200 rounded"></div>
-                            <div class="flex gap-1">
-                                <div class="h-5 w-16 bg-gray-200 rounded-full"></div>
-                                <div class="h-5 w-14 bg-gray-200 rounded-full"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-5 w-20 bg-gray-200 rounded-full shrink-0"></div>
-                </div>
-            @endfor
-        </div>
-
+{{--
+    Loading placeholder of the student classroom page (Index is #[Lazy]). Same grid as
+    index.blade.php, built from x-ui.skeleton (spec rule 5): heading, the three student counts,
+    teachers beside the student list. The card titles are the real ones without their counts;
+    nothing else is invented.
+--}}
+<div class="grid min-w-0 grid-cols-1 gap-[18px]" aria-busy="true">
+    <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <x-ui.skeleton variant="block" class="h-9 w-44 max-w-full" label="Memuat data kelas" />
+        <x-ui.skeleton class="w-64 max-w-full" />
     </div>
 
-    {{-- Daftar Anggota skeleton --}}
-    <div class="animate-pulse shadow-md rounded-xl py-5 px-3 bg-white border border-gray-100">
-        <div class="h-3 w-36 bg-gray-200 rounded mb-4"></div>
-        <div class="rounded-lg overflow-hidden border border-gray-200">
-            <div class="h-9 bg-gray-300"></div>
-            @for ($i = 0; $i < 8; $i++)
-                <div
-                    class="{{ $i % 2 === 0 ? 'bg-white' : 'bg-gray-50' }} px-4 py-2.5 flex gap-4 border-b border-gray-100">
-                    <div class="h-3 w-6 bg-gray-200 rounded"></div>
-                    <div class="h-3 w-36 bg-gray-200 rounded"></div>
-                    <div class="h-3 w-24 bg-gray-200 rounded"></div>
-                    <div class="h-5 w-8 bg-gray-200 rounded-full"></div>
-                </div>
-            @endfor
-        </div>
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+        @for ($stat = 0; $stat < 3; $stat++)
+            {{-- Same cell as x-ui.stat: the number above the label below sm, beside it from sm. --}}
+            <div class="grid min-w-0 content-start gap-y-1.5 bg-sheet p-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3.5 sm:gap-y-0 sm:px-[18px] sm:py-3.5">
+                <x-ui.skeleton variant="block" class="h-10 w-8" />
+                <x-ui.skeleton :lines="2" class="w-40 max-w-full" />
+            </div>
+        @endfor
     </div>
 
+    <div class="grid min-w-0 grid-cols-1 items-start gap-[18px] xl:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+        <x-ui.card title="Guru dan mata pelajaran" :level="2" flush>
+            <ul class="m-0 list-none p-0" aria-hidden="true">
+                @for ($row = 0; $row < 4; $row++)
+                    <li class="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3.5 border-t border-rule px-3 py-3 first:border-t-0 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:px-4">
+                        <x-ui.skeleton variant="block" class="h-6 w-11" />
+                        <x-ui.skeleton :lines="2" />
+                        <x-ui.skeleton variant="block" class="hidden h-6 w-28 sm:block" />
+                    </li>
+                @endfor
+            </ul>
+        </x-ui.card>
+
+        <x-ui.card title="Daftar siswa" :level="2" flush>
+            <ul class="m-0 list-none divide-y divide-rule p-0" aria-hidden="true">
+                @for ($row = 0; $row < 8; $row++)
+                    <li class="grid grid-cols-[24px_minmax(0,2fr)_minmax(0,1fr)_24px] items-center gap-4 px-3.5 py-3">
+                        <x-ui.skeleton />
+                        <x-ui.skeleton />
+                        <x-ui.skeleton />
+                        <x-ui.skeleton />
+                    </li>
+                @endfor
+            </ul>
+        </x-ui.card>
+    </div>
 </div>

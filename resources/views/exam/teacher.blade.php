@@ -1,151 +1,134 @@
-@extends('layout.main')
+{{--
+    Teacher exam list (route exams, T035 part A), B2 "Tinta" on components/layouts/staff. Teacher
+    pages have no mockup of their own: built from the admin section's shell (head with actions,
+    framed table with icon actions) and x-ui components.
 
-@section('main-content')
+    Data: what ExamController::indexTeacher already passes. $exams: the teacher's exams, newest
+    first, with course, examAssignments.teaching.classroom and the multiple_choice_count and
+    essay_count counts; $courses: the subjects the teacher teaches (for the add-exam form). The
+    view runs no query of its own.
 
-    @if ($exams)
-        <!-- Header -->
-        <div
-            class="bg-gradient-to-r from-secondary-400 to-secondary-300
-                    rounded-lg shadow-lg px-6 py-4 mb-6">
-            <h1 class="text-white text-2xl font-bold">
-                Daftar Ujian
-            </h1>
-        </div>
+    Dialogs: "tambah-ujian" (x-ui.modal with livewire:exam.add-exam) and one x-ui.confirm per
+    exam before the DELETE form of exams.destroy is sent. Each row's actions are named buttons
+    and links that say which exam they act on.
+--}}
+@php
+    $examRows = collect($exams)->map(function ($exam): array {
+        $classroomNames = collect($exam->examAssignments)
+            ->map(fn ($assignment): ?string => $assignment->teaching?->classroom?->name)
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL)
+            ->values();
 
-        <!-- Action Row -->
+        return [
+            'exam' => $exam,
+            'title' => filled($exam->title) ? $exam->title : 'Ujian tanpa judul',
+            'assignmentCount' => count($exam->examAssignments),
+            'classroomNames' => $classroomNames,
+        ];
+    });
 
-        <div x-data="{ form: false }">
+    $assignedCount = $examRows->filter(fn (array $row): bool => $row['assignmentCount'] > 0)->count();
+    $summary = $examRows->isEmpty()
+        ? 'Belum ada ujian. Buat ujian, isi soalnya, lalu tugaskan ke kelas.'
+        : "{$examRows->count()} ujian, {$assignedCount} sudah ditugaskan ke kelas.";
 
-            <!-- Action Button -->
-            <div class="flex justify-end mb-6">
-                <button type="button" x-on:click="form = !form"
-                    class="inline-flex items-center gap-2
-                   bg-secondary-400 text-white
-                   px-4 py-2 rounded-lg
-                   text-sm font-semibold
-                   hover:bg-secondary-500 transition shadow focus:ring-2 focus:ring-offset-2 focus:ring-secondary-600 focus:ring-offset-white">
-                    <span class="text-lg leading-none">+</span>
-                    Tambah Ujian
-                </button>
+    $joinNames = fn (\Illuminate\Support\Collection $names): string => $names->count() > 1
+        ? $names->slice(0, -1)->join(', ').' dan '.$names->last()
+        : (string) $names->first();
+@endphp
+
+<x-layouts.staff title="Daftar Ujian">
+    <div class="grid min-w-0 grid-cols-1 gap-[18px]">
+        <div class="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-3">
+            <div class="grid min-w-0 gap-1">
+                <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Daftar Ujian</h1>
+                <p class="m-0 text-ink-2">{{ $summary }}</p>
             </div>
-
-            <!-- Toggle Form -->
-            <div x-show="form" x-transition:enter="transition ease-out duration-300"
-                x-transition:enter-start="opacity-0 translate-y-6" x-transition:enter-end="opacity-100 translate-y-0"
-                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0"
-                x-transition:leave-end="opacity-0 translate-y-6">
-                <livewire:exam.add-exam :courses="$courses" />
-            </div>
-
+            <x-ui.button variant="primary" icon="plus" x-on:click="$dispatch('open-modal', 'tambah-ujian')">Tambah Ujian</x-ui.button>
         </div>
 
+        @if ($examRows->isEmpty())
+            <x-ui.empty-state title="Belum ada ujian" level="2">
+                Ujian yang Anda buat muncul di sini. Setelah soalnya diisi, ujian bisa ditugaskan ke kelas yang Anda ajar.
+                <x-slot:icon><x-ui.icon name="book-open-check" size="lg" /></x-slot:icon>
+                <x-slot:actions>
+                    <x-ui.button variant="primary" icon="plus" x-on:click="$dispatch('open-modal', 'tambah-ujian')">Buat ujian pertama</x-ui.button>
+                </x-slot:actions>
+            </x-ui.empty-state>
+        @else
+            <x-ui.card id="daftar-ujian" title="Ujian Anda" level="2" flush>
+                <x-ui.table caption="Ujian yang Anda buat, yang terbaru lebih dulu" :framed="false" min-width="760px">
+                    <x-slot:head>
+                        <th scope="col">Judul ujian</th>
+                        <th scope="col">Mapel</th>
+                        <th scope="col">Soal</th>
+                        <th scope="col">Ditugaskan</th>
+                        <th scope="col">Dibuat</th>
+                        <th scope="col" class="text-right">Aksi</th>
+                    </x-slot:head>
 
+                    @foreach ($examRows as $row)
+                        @php($exam = $row['exam'])
+                        <tr wire:key="ujian-{{ $exam->id }}">
+                            <th scope="row" class="min-w-[14rem] max-w-[22rem]">
+                                <a href="{{ route('teacher.exams.grade.index', ['exam' => $exam]) }}"
+                                    class="text-ink underline decoration-rule underline-offset-2 [overflow-wrap:anywhere] hover:decoration-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo">{{ $row['title'] }}<span class="sr-only">, lihat nilai</span></a>
+                            </th>
+                            <td>
+                                <span class="flex min-w-0 items-center gap-2">
+                                    @if (filled($exam->course?->code))
+                                        <x-ui.tag code aria-hidden="true">{{ $exam->course->code }}</x-ui.tag>
+                                    @endif
+                                    <span class="whitespace-nowrap">{{ $exam->course?->name ?? 'Tanpa mapel' }}</span>
+                                </span>
+                            </td>
+                            <td class="whitespace-nowrap tabular-nums">
+                                <span class="block">{{ (int) $exam->multiple_choice_count }} pilihan ganda</span>
+                                <span class="block text-ink-2">{{ (int) $exam->essay_count }} esai</span>
+                            </td>
+                            <td>
+                                @if ($row['assignmentCount'] === 0)
+                                    <x-ui.tag>Belum ditugaskan</x-ui.tag>
+                                @else
+                                    <span class="block tabular-nums">{{ $row['assignmentCount'] }} penugasan</span>
+                                    @if ($row['classroomNames']->isNotEmpty())
+                                        <span class="block text-ink-2">kelas {{ $joinNames($row['classroomNames']) }}</span>
+                                    @endif
+                                @endif
+                            </td>
+                            <td class="whitespace-nowrap">
+                                <time datetime="{{ $exam->created_at?->toIso8601String() }}">{{ $exam->created_at?->translatedFormat('j M Y') }}</time>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-1.5">
+                                    <x-ui.icon-button icon="pencil" :href="route('exams.edit', ['exam' => $exam])" label="Sunting soal {{ $row['title'] }}" />
+                                    <x-ui.icon-button icon="send" :href="route('exams.assignments.index', ['exam' => $exam->id])" label="Tugaskan {{ $row['title'] }} ke kelas" />
+                                    <x-ui.icon-button icon="trash-2" tone="danger" label="Hapus ujian {{ $row['title'] }}"
+                                        x-on:click="$dispatch('open-modal', 'hapus-ujian-{{ $exam->id }}')" />
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+            </x-ui.card>
+        @endif
+    </div>
 
-        <!-- Exams Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 container mt-10">
-            @foreach ($exams as $exam)
-                <x-card class="hover:shadow-lg transition">
-                    <div class="flex justify-between items-start mb-4">
-                        <div>
-                            <x-label class="mb-2 hover:underline block">
-                                <a href="{{ route('teacher.exams.grade.index', ['exam' => $exam]) }}">
-                                    {{ $exam->title }}
-                                </a>
-                            </x-label>
-                            <p class="text-sm text-slate-600">
-                                {{ $exam->multiple_choice_count }} Soal Pilihan Ganda
-                            </p>
-                            <p class="text-sm text-slate-600">
-                                {{ $exam->essay_count }} Soal Esai
-                            </p>
-                        </div>
+    <x-ui.modal name="tambah-ujian" title="Tambah ujian" description="Beri judul dan pilih mapelnya. Soal diisi setelah ujian dibuat.">
+        <livewire:exam.add-exam :courses="$courses" />
+    </x-ui.modal>
 
-                        <x-tag>{{ $exam->course->name }}</x-tag>
-                    </div>
-
-                    <!-- Assignment Info -->
-                    <div class="mb-4">
-                        @if ($exam->examAssignments)
-                            <x-label>Jumlah Penugasan</x-label>
-                            <p class="text-sm text-slate-600">
-                                {{ $exam->examAssignments->count() }} Total Penugasan
-                            </p>
-                        @else
-                            <p class="text-sm text-danger-700">
-                                Belum Ada Kelas Aktif!
-                            </p>
-                        @endif
-                    </div>
-
-                    <hr class="border-slate-200 mb-3">
-
-                    <!-- Footer -->
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs text-slate-400">
-                            Dibuat Pada {{ date_format($exam->created_at, 'd-m-y ') }}
-                        </p>
-
-                        <div class="flex gap-3">
-                            <a href="{{ route('exams.edit', ['exam' => $exam]) }}"
-                                class="text-slate-400 hover:text-secondary-400 transition" title="Sunting Ujian">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path
-                                        d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                                    <path d="m15 5 4 4" />
-                                </svg>
-                            </a>
-
-                            <a href="{{ route('exams.assignments.index', ['exam' => $exam->id]) }}"
-                                class="text-slate-400 hover:text-secondary-400 transition" title="Atur Ujian">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0
-                                                                           2.34 2.34 0 0 0 3.319 1.915
-                                                                           2.34 2.34 0 0 1 2.33 4.033
-                                                                           2.34 2.34 0 0 0 0 3.831
-                                                                           2.34 2.34 0 0 1-2.33 4.033
-                                                                           2.34 2.34 0 0 0-3.319 1.915
-                                                                           2.34 2.34 0 0 1-4.659 0
-                                                                           2.34 2.34 0 0 0-3.32-1.915
-                                                                           2.34 2.34 0 0 1-2.33-4.033
-                                                                           2.34 2.34 0 0 0 0-3.831
-                                                                           2.34 2.34 0 0 1 2.33-4.033
-                                                                           2.34 2.34 0 0 0 3.319-1.915" />
-                                    <circle cx="12" cy="12" r="3" />
-                                </svg>
-                            </a>
-
-                            <form action="{{ route('exams.destroy', ['exam' => $exam]) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit" class="text-slate-400 hover:text-red-500 transition"
-                                    title="Hapus Ujian">
-
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                        <path d="M3 6h18" />
-                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                    </svg>
-
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-
-                </x-card>
-            @endforeach
-        </div>
-    @else
-        <div class="text-center text-slate-400 py-10">
-            <p class="mb-4">Tidak ada pertanyaan</p>
-            <hr class="mx-auto w-3/4 h-0.5 bg-secondary-300">
-        </div>
-    @endif
-
-@endsection
+    @foreach ($examRows as $row)
+        @php($exam = $row['exam'])
+        <form id="form-hapus-ujian-{{ $exam->id }}" action="{{ route('exams.destroy', ['exam' => $exam]) }}" method="POST" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
+        <x-ui.confirm name="hapus-ujian-{{ $exam->id }}" id="dialog-hapus-ujian-{{ $exam->id }}" tone="bad"
+            title="Hapus ujian ini?" confirm-label="Ya, hapus ujian" form="form-hapus-ujian-{{ $exam->id }}">
+            <strong class="[overflow-wrap:anywhere]">{{ $row['title'] }}</strong> dihapus beserta semua soalnya{{ $row['assignmentCount'] > 0 ? ', '.$row['assignmentCount'].' penugasannya ke kelas, serta jawaban dan nilai siswa' : '' }}. Ini tidak bisa dibatalkan.
+        </x-ui.confirm>
+    @endforeach
+</x-layouts.staff>

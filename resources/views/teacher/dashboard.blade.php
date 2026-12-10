@@ -1,193 +1,160 @@
-@extends('layout.main')
+{{--
+    Teacher dashboard (route dashboard.teacher), B2 "Tinta" on components/layouts/staff. Teacher
+    pages have no mockup of their own: built from the admin section's shell and x-ui components.
 
-@section('main-content')
+    F-24: only real data, all of it from what DashboardController::teacherDashboard already
+    passes ($teacher, $teachings with classroom, course and exams, $courses, $classrooms,
+    $exams). Teaching::exams() runs through exam_assignments, so each exam in a teaching is one
+    assignment to that class. The view runs no query of its own.
 
-    <div class="p-6">
-        <!-- Header -->
+    Removed from the old view, because nothing passed to it holds the data (see the T034 report):
+    "Ujian Berlangsung" with participant counts, "Nilai Rata-Rata Ujian" with its chart, the
+    total number of students and the "Pemberitahuan" about an exam starting soon.
+--}}
+@php
+    $teacherName = $teacher?->name ?? auth()->user()?->getUserProfileName();
+    $firstName = collect(preg_split('/\s+/', \Illuminate\Support\Str::before(trim((string) $teacherName), ',')))
+        ->first(fn (string $word): bool => $word !== '' && ! str_ends_with($word, '.'))
+        ?? '';
 
-        <x-header>Dashboard</x-header>
+    $listNames = function (\Illuminate\Support\Collection $names, int $shown = 3): string {
+        $names = $names->filter()->values();
+        if ($names->count() <= $shown) {
+            return $names->join(', ', ' dan ');
+        }
 
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <!-- Mapel Card -->
-            <div class="bg-white rounded-lg shadow p-6 border-t-4 border-secondary-400">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm mb-1">Mapel</p>
-                        <p class="text-3xl font-bold text-gray-800">
-                            @foreach ($courses as $index => $course)
-                                {{ $course->name }}
-                                <span>
-                                    {{ count($courses) == $index + 1 ? '' : ',' }}
-                                </span>
-                            @endforeach
+        return $names->take($shown)->join(', ').' dan '.($names->count() - $shown).' lainnya';
+    };
 
-                        </p>
-                    </div>
-                    <div class="bg-secondary-400/10 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+    $courseNames = collect($courses)->filter()->pluck('name');
+    $classroomNames = collect($classrooms)->filter()->pluck('name')->sort(SORT_NATURAL)->values();
 
-            <!-- Jumlah Ujian Card -->
-            <div class="bg-white rounded-lg shadow p-6 border-t-4 border-secondary-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm mb-1">Jumlah Ujian</p>
-                        <p class="text-3xl font-bold text-gray-800">8 Ujian</p>
-                    </div>
-                    <div class="bg-secondary-300/10 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-secondary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+    $teachingRows = collect($teachings)
+        ->sortBy(fn ($teaching): string => ($teaching->classroom?->name ?? '').' '.($teaching->course?->name ?? ''), SORT_NATURAL)
+        ->values();
+
+    $assignedExams = collect();
+    foreach ($teachingRows as $teaching) {
+        foreach ($teaching->exams as $exam) {
+            $row = $assignedExams->get($exam->id, [
+                'title' => $exam->title,
+                'course' => $teaching->course,
+                'classes' => collect(),
+            ]);
+            $row['classes']->push($teaching->classroom?->name);
+            $assignedExams->put($exam->id, $row);
+        }
+    }
+    $assignedExams = $assignedExams->sortKeysDesc();
+    $assignmentCount = collect($exams)->sum(fn ($teachingExams): int => count($teachingExams));
+    $examsShown = 8;
+
+    $summary = $teachingRows->isEmpty()
+        ? 'Anda belum terdaftar mengajar di kelas mana pun.'
+        : "Anda mengajar {$courseNames->count()} mapel di {$classroomNames->count()} kelas.";
+@endphp
+
+<x-layouts.staff title="Dashboard">
+    <div class="grid min-w-0 grid-cols-1 gap-[18px]">
+        <div class="grid min-w-0 gap-1">
+            <h1 class="m-0 min-w-0 text-title font-bold leading-tight [overflow-wrap:anywhere] [font-stretch:85%]">
+                {{ filled($firstName) ? 'Halo, '.$firstName : 'Dashboard' }}
+            </h1>
+            <p class="m-0 text-ink-2">{{ $summary }}</p>
         </div>
 
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Ujian Berlangsung -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-secondary-400 to-secondary-300 px-6 py-3">
-                    <h2 class="text-white font-semibold">Ujian Berlangsung</h2>
-                </div>
-                <div class="p-6 space-y-4">
-                    <!-- Ujian 1 -->
-                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <div class="flex items-start space-x-3">
-                            <svg class="w-5 h-5 text-gray-600 mt-1" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
-                                </path>
-                            </svg>
-                            <div>
-                                <h3 class="font-medium text-gray-800">Ujian Bab 1 Seni Budaya</h3>
-                                <div class="flex gap-2 mt-2">
-                                    <span class="bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.3</span>
-                                    <span class="bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.2</span>
-                                    <span class="bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.4</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-bold text-gray-800">72</p>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
-                                </svg>
-                                <span>Peserta</span>
-                            </div>
-                        </div>
-                    </div>
+        <section aria-labelledby="ringkasan-mengajar-judul" class="min-w-0">
+            <h2 id="ringkasan-mengajar-judul" class="sr-only">Ringkasan mengajar</h2>
 
-                    <!-- Ujian 2 -->
-                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <div class="flex items-start space-x-3">
-                            <svg class="w-5 h-5 text-gray-600 mt-1" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
-                                </path>
-                            </svg>
-                            <div>
-                                <h3 class="font-medium text-gray-800">IPS</h3>
-                                <div class="flex gap-2 mt-2">
-                                    <span class="bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.1</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-bold text-gray-800">46</p>
-                            <div class="flex items-center text-sm text-gray-600">
-                                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
-                                </svg>
-                                <span>Peserta</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+                <x-ui.stat :value="$courseNames->count()" label="Mapel"
+                    :hint="$courseNames->isNotEmpty() ? $listNames($courseNames) : 'belum ada mapel'" />
+
+                <x-ui.stat :value="$classroomNames->count()" label="Kelas" :href="route('teacher.classrooms')"
+                    :hint="$classroomNames->isNotEmpty() ? $listNames($classroomNames, 4) : 'belum ada kelas'" />
+
+                <x-ui.stat :value="$assignedExams->count()" label="Ujian ditugaskan" :href="route('exams')"
+                    :hint="$assignmentCount > 0 ? $assignmentCount.' penugasan ke kelas' : 'belum ada penugasan'" />
             </div>
+        </section>
 
-            <!-- Nilai Rata-Rata Ujian -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-secondary-400 to-secondary-300 px-6 py-3">
-                    <h2 class="text-white font-semibold">Nilai Rata-Rata Ujian</h2>
-                </div>
-                <div class="p-6">
-                    <!-- Chart -->
-                    <div class="mb-4">
-                        <div class="flex items-end justify-between h-48 gap-4">
-                            <div class="flex-1 flex flex-col items-center">
-                                <div class="w-full bg-red-300 rounded-t-lg relative" style="height: 55%">
-                                    <span
-                                        class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-gray-700">63</span>
-                                </div>
-                                <span class="mt-2 bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.1</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center">
-                                <div class="w-full bg-red-300 rounded-t-lg relative" style="height: 75%">
-                                    <span
-                                        class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-gray-700">74</span>
-                                </div>
-                                <span class="mt-2 bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.2</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center">
-                                <div class="w-full bg-red-300 rounded-t-lg relative" style="height: 82%">
-                                    <span
-                                        class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-gray-700">85</span>
-                                </div>
-                                <span class="mt-2 bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.3</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center">
-                                <div class="w-full bg-red-300 rounded-t-lg relative" style="height: 92%">
-                                    <span
-                                        class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-gray-700">98</span>
-                                </div>
-                                <span class="mt-2 bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.4</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center">
-                                <div class="w-full bg-red-300 rounded-t-lg relative" style="height: 68%">
-                                    <span
-                                        class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-sm font-semibold text-gray-700">70</span>
-                                </div>
-                                <span class="mt-2 bg-secondary-400 text-white text-xs px-2 py-1 rounded-full">8.5</span>
-                            </div>
-                        </div>
-                    </div>
+        <div class="grid min-w-0 grid-cols-1 items-start gap-[18px] xl:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+            <x-ui.card id="kelas-diajar" title="Kelas yang Anda ajar" level="2" :flush="$teachingRows->isNotEmpty()">
+                <x-slot:actions>
+                    <x-ui.link-button :href="route('teacher.classrooms')" size="sm" icon-end="arrow-right">Lihat kelas</x-ui.link-button>
+                </x-slot:actions>
 
-                    <!-- Total Students -->
-                    <div class="flex items-center justify-end mt-6 pt-4 border-t">
-                        <svg class="w-8 h-8 text-gray-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
-                        </svg>
-                        <span class="text-2xl font-bold text-gray-800">147 Murid</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+                @if ($teachingRows->isEmpty())
+                    <x-ui.empty-state title="Belum ada kelas" level="3" compact>
+                        Kelas dan mapel yang Anda ajar diatur oleh admin sekolah.
+                        <x-slot:icon><x-ui.icon name="school" size="lg" /></x-slot:icon>
+                    </x-ui.empty-state>
+                @else
+                    <x-ui.table caption="Kelas dan mapel yang Anda ajar" :framed="false">
+                        <x-slot:head>
+                            <th scope="col">Kelas</th>
+                            <th scope="col">Mapel</th>
+                            <th scope="col" class="text-right">Ujian ditugaskan</th>
+                        </x-slot:head>
+                        @foreach ($teachingRows as $teaching)
+                            <tr>
+                                <th scope="row">{{ $teaching->classroom?->name ?? 'Tanpa kelas' }}</th>
+                                <td>
+                                    <span class="flex min-w-0 items-center gap-2">
+                                        @if (filled($teaching->course?->code))
+                                            <x-ui.tag code aria-hidden="true">{{ $teaching->course->code }}</x-ui.tag>
+                                        @endif
+                                        <span class="min-w-0 [overflow-wrap:anywhere]">{{ $teaching->course?->name ?? 'Tanpa mapel' }}</span>
+                                    </span>
+                                </td>
+                                <td class="text-right tabular-nums">{{ count($teaching->exams) }}</td>
+                            </tr>
+                        @endforeach
+                    </x-ui.table>
+                @endif
+            </x-ui.card>
 
-        <!-- Notification -->
-        <div class="mt-6 bg-white rounded-lg shadow p-4 border-l-4 border-secondary-400">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 text-secondary-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <div>
-                    <p class="text-sm text-gray-600">Pemberitahuan</p>
-                    <p class="font-medium text-gray-800">Ujian 2 IPA Kelas 8.1, 8.3, dan 8.5 dimulai dalam 10 jam</p>
-                </div>
-            </div>
+            <x-ui.card id="ujian-ditugaskan" title="Ujian di kelas Anda" level="2" :flush="$assignedExams->isNotEmpty()">
+                <x-slot:actions>
+                    <x-ui.link-button :href="route('exams')" size="sm" icon-end="arrow-right">Lihat semua ujian</x-ui.link-button>
+                </x-slot:actions>
+
+                @if ($assignedExams->isEmpty())
+                    <x-ui.empty-state title="Belum ada ujian yang ditugaskan" level="3" compact>
+                        Ujian yang Anda tugaskan ke kelas akan muncul di sini.
+                        <x-slot:icon><x-ui.icon name="book-open-check" size="lg" /></x-slot:icon>
+                    </x-ui.empty-state>
+                @else
+                    <ul class="m-0 list-none p-0">
+                        @foreach ($assignedExams->take($examsShown) as $examId => $assignedExam)
+                            @php
+                                $classNames = $assignedExam['classes']->filter()->unique()->sort(SORT_NATURAL)->values();
+                            @endphp
+                            <li class="flex min-w-0 items-center gap-3 border-b border-rule px-4 py-3 last:border-b-0">
+                                @if (filled($assignedExam['course']?->code))
+                                    <x-ui.tag code aria-hidden="true" class="shrink-0">{{ $assignedExam['course']->code }}</x-ui.tag>
+                                @endif
+                                <div class="min-w-0 flex-1">
+                                    <p class="m-0 font-semibold leading-snug [overflow-wrap:anywhere]">{{ $assignedExam['title'] }}</p>
+                                    <p class="m-0 text-meta text-ink-2">
+                                        {{ $assignedExam['course']?->name ?? 'Tanpa mapel' }}
+                                        @if ($classNames->isNotEmpty())
+                                            &middot; kelas {{ $listNames($classNames, 4) }}
+                                        @endif
+                                    </p>
+                                </div>
+                                <span class="shrink-0 whitespace-nowrap text-meta font-semibold tabular-nums text-ink-2">{{ $assignedExam['classes']->count() }} penugasan</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($assignedExams->count() > $examsShown)
+                    <x-slot:footer>
+                        <span>{{ $examsShown }} dari {{ $assignedExams->count() }} ujian, yang terbaru dibuat lebih dulu.</span>
+                    </x-slot:footer>
+                @endif
+            </x-ui.card>
         </div>
     </div>
-@endsection
+</x-layouts.staff>

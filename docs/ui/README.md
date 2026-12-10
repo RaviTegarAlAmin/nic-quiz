@@ -22,6 +22,35 @@ Alpine) loads from `vendor/`, and the `app.js` module is left out because browse
 scripts from `file://`. `html-shot` must report no overflow and no failed load at both widths.
 Commit only `docs/ui/gallery.png` (1440).
 
+## Pages
+
+`tests/Feature/StudentPageRenderTest.php` renders every student route of
+`docs/specs/m3-student-pages.md` with factory data (a student in class 8.2 with classmates, four
+subjects, an exam in each assignment state and graded results) and, after `npm run build`,
+writes each page to `storage/app/ui/pages/<page>.html` the same standalone way as the
+gallery (the built `app.js` is inlined as a module; CDN links stay as the page has them).
+
+```
+npm run build
+vendor/bin/phpunit tests/Feature/StudentPageRenderTest.php
+html-shot storage/app/ui/pages/<page>.html docs/ui/pages/<page>-1440.png 1440
+html-shot storage/app/ui/pages/<page>.html docs/ui/pages/<page>-390.png 390
+```
+
+`docs/ui/pages/` holds the rebuilt pages at both widths. The login pages use
+`components/layouts/guest` (no navigation, stylesheet only); toasts in every layout come from
+`components/ui/toast-region` (bad and warn stay until closed, ok and info pause on hover and focus).
+
+`tests/Feature/TeacherPageRenderTest.php` and `AdminPageRenderTest.php` do the same for every
+teacher and admin route of the spec, each as its own role (a teacher with two subjects in three
+classes, an exam with every question type, assignments in each state and attempts to correct;
+an admin with five classes, students, teachers and a timetable). They write
+`storage/app/ui/pages/before/<page>.html`, shot as `docs/ui/pages/before/<page>-<width>.png`.
+
+`docs/ui/pages/before/` holds the pages as they were before m3 (T014, T032), at both widths. Pages on
+the old `layout.main` scroll inside a full-height box, so their screenshot shows the first
+screen only.
+
 ## Files
 
 | File | What it is |

@@ -15,6 +15,7 @@
         'structure' => 'Struktur',
         'overlays' => 'Lapisan',
         'exam' => 'Ujian',
+        'staff' => 'Guru dan admin',
     ];
 @endphp
 

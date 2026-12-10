@@ -1,37 +1,23 @@
-<div class="w-full h-full bg-white rounded-xl shadow-sm border border-gray-100 p-4 animate-pulse">
-    <div class="h-10 bg-gray-100 rounded-lg w-full mb-6"></div>
+{{--
+    Loading placeholder of the admin classrooms left panel (IndexLeftPanel::placeholder), built
+    from components/ui/skeleton in the shape of the panel: the "Buat kelas baru" button, the list
+    heading and four classroom rows.
+--}}
+<div class="flex h-full min-h-0 min-w-0 flex-col gap-3">
+    <x-ui.skeleton variant="block" class="h-[38px] w-full" label="Memuat daftar kelas" />
 
-    <div class="space-y-3">
-        <div class="flex justify-between items-center p-3 border border-gray-50 rounded-lg">
-            <div class="space-y-2 w-2/3">
-                <div class="h-4 bg-gray-200 rounded w-full"></div>
-                <div class="h-3 bg-gray-200 rounded w-1/2"></div>
-            </div>
-            <div class="h-6 w-12 bg-gray-200 rounded-full"></div>
-        </div>
+    <div class="flex items-center justify-between gap-2">
+        <x-ui.skeleton class="w-28" />
+        <x-ui.skeleton class="w-12" />
+    </div>
 
-        <div class="flex justify-between items-center p-3 border border-gray-50 rounded-lg">
-            <div class="space-y-2 w-2/3">
-                <div class="h-4 bg-gray-200 rounded w-5/6"></div>
-                <div class="h-3 bg-gray-200 rounded w-2/3"></div>
+    <div class="grid gap-2">
+        @foreach (['w-1/3', 'w-2/5', 'w-1/4', 'w-1/3'] as $nameWidth)
+            <div class="grid gap-2 rounded-ui border-line-thin border-rule bg-sheet px-3 py-2.5">
+                <x-ui.skeleton class="{{ $nameWidth }}" />
+                <x-ui.skeleton class="w-3/4" />
+                <x-ui.skeleton variant="block" class="h-2 w-full" />
             </div>
-            <div class="h-6 w-12 bg-gray-200 rounded-full"></div>
-        </div>
-
-        <div class="flex justify-between items-center p-3 border border-gray-50 rounded-lg">
-            <div class="space-y-2 w-2/3">
-                <div class="h-4 bg-gray-200 rounded w-full"></div>
-                <div class="h-3 bg-gray-200 rounded w-1/3"></div>
-            </div>
-            <div class="h-6 w-12 bg-gray-200 rounded-full"></div>
-        </div>
-
-        <div class="flex justify-between items-center p-3 border border-gray-50 rounded-lg">
-            <div class="space-y-2 w-2/3">
-                <div class="h-4 bg-gray-200 rounded w-4/5"></div>
-                <div class="h-3 bg-gray-200 rounded w-1/2"></div>
-            </div>
-            <div class="h-6 w-12 bg-gray-200 rounded-full"></div>
-        </div>
+        @endforeach
     </div>
 </div>

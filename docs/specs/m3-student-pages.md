@@ -83,7 +83,7 @@ the admin section), and its screenshot is what the owner judges.
    for the exam page, Quill and KaTeX styles. Student pages load only what they use.
 7. When a page is done, view files it no longer uses are deleted in the same task, after a
    search shows no other user.
-8. **Needs the owner's yes when m3 is approved:** T031 removes the unused Livewire attempt
+8. **The owner said yes on 2026-12-09:** T031 removes the unused Livewire attempt
    page (route, class, views). It is the page where any student can open another student's
    attempt and read the answer key; removing it is one route and dead code, and closes that
    hole without touching the live page.

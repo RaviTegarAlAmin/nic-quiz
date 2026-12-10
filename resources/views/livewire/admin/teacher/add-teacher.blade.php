@@ -1,43 +1,21 @@
-<form wire:submit="save" class="space-y-4">
-    <div class="grid gap-4 md:grid-cols-2">
-        <div>
-            <x-label for="teacher-name">Nama Guru</x-label>
-            <input id="teacher-name" type="text" wire:model="name"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-            @error('name') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
-        </div>
-        <div>
-            <x-label for="teacher-nip">NIP</x-label>
-            <input id="teacher-nip" type="text" wire:model="nip"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-            @error('nip') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
-        </div>
-        <div>
-            <x-label for="teacher-gender">Gender</x-label>
-            <select id="teacher-gender" wire:model="gender"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-                <option value="">Pilih gender</option>
-                <option value="Laki-Laki">Laki-Laki</option>
-                <option value="Perempuan">Perempuan</option>
-            </select>
-            @error('gender') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
-        </div>
-        <div>
-            <x-label for="teacher-born-date">Tanggal Lahir</x-label>
-            <input id="teacher-born-date" type="date" wire:model="born_date"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-            @error('born_date') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
-        </div>
+{{--
+    Add a teacher (App\Livewire\Admin\Teacher\AddTeacher, T039 part B), B2 "Tinta". Rendered in
+    IndexTeacher's x-ui.side-panel; Batal calls the panel's close().
+--}}
+<form wire:submit="save" class="grid min-w-0 gap-3.5" novalidate>
+    <x-ui.input id="teacher-name" name="name" wire:model="name" label="Nama guru" autocomplete="off" required />
+    <x-ui.input id="teacher-nip" name="nip" wire:model="nip" label="NIP" inputmode="numeric" autocomplete="off" required />
+    <div class="grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <x-ui.select id="teacher-gender" name="gender" wire:model="gender" label="Jenis kelamin" placeholder="Pilih"
+            :options="['Laki-Laki' => 'Laki-Laki', 'Perempuan' => 'Perempuan']" required />
+        <x-ui.input id="teacher-born-date" name="born_date" type="date" wire:model="born_date" label="Tanggal lahir" required />
     </div>
+    <x-ui.textarea id="teacher-address" name="address" wire:model="address" label="Alamat" rows="3"
+        help="Minimal 5 karakter, misalnya nama jalan dan kecamatan." required />
 
-    <div>
-        <x-label for="teacher-address">Alamat</x-label>
-        <textarea id="teacher-address" wire:model="address" rows="4"
-            class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></textarea>
-        @error('address') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="flex justify-end">
-        <x-button type="submit" variant="success" class="w-full md:w-auto">Simpan Guru</x-button>
+    <div class="flex flex-wrap gap-2 pt-1">
+        <x-ui.button type="submit" variant="primary" icon="plus" class="flex-1" wire:target="save"
+            wire:loading.attr="disabled" wire:loading.class="is-loading" loading-text="Menyimpan...">Simpan Guru</x-ui.button>
+        <x-ui.button x-on:click="close()">Batal</x-ui.button>
     </div>
 </form>

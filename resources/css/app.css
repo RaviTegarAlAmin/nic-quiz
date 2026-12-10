@@ -10,5 +10,5 @@
     }
 }
 @layer base {
-  [x-cloak] { display: unset !important; }
+  [x-cloak] { display: none !important; }
 }

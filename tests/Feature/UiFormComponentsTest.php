@@ -112,7 +112,7 @@ class UiFormComponentsTest extends TestCase
 
         $this->assertSame(['semester', 'semester'], $radioNames[1]);
         $this->assertStringContainsString('id="g-rd-fokus"', $html);
-        $this->assertSame(4, substr_count($html, 'shadow-offset'));
+        $this->assertStringNotContainsString('shadow-offset', $html);
     }
 
     public function test_a_valid_bare_input_has_no_dangling_description(): void

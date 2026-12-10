@@ -14,6 +14,7 @@
     on the <input>. The id defaults to one built from name or wire:model; a list name such as
     "scores[]" gets a random suffix so rows never share an id (pass id when it must be stable).
     Errors are read with the dot key of the name: "answers[12]" reads "answers.12".
+    In an Alpine x-for give each copy its own id with x-bind:id; the label follows it.
 --}}
 @props([
     'label' => null,
@@ -70,7 +71,7 @@
 @endphp
 
 @if ($hasField)
-    <x-ui.field :for="$inputId" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
+    <x-ui.field :for="$inputId" :bind-for="$attributes->get('x-bind:id')" :label="$label" :help="$help" :error="$errorMessages" :required="$required" :optional="$optional" :hide-label="$hideLabel">
         <input {{ $inputAttributes }}>
     </x-ui.field>
 @else

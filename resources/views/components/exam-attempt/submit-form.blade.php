@@ -1,38 +1,35 @@
-<div>
-    <template x-if="submit_form">
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl">
-                <template x-if="submit_type === 'times_up'">
-                    <div>
-                        @include('components.exam-attempt.submit.times-up')
-                    </div>
-                </template>
+{{--
+    The "send the exam" dialog: x-ui.confirm (focus trap, Escape and Batal close it, focus goes
+    back to the button that opened it). Opened by "Selesai & Kirim" in
+    components/exam-attempt/submit-box with $dispatch('open-modal', 'kirim-ujian').
 
-                <template x-if="submit_type === 'manual'">
-                    <div>
-                         @include('components.exam-attempt.submit.manual-trigger')
-                    </div>
-                </template>
+        <x-exam-attempt.submit-form :unanswered="$unansweredCount" :redirect-url="route('student.exams.index')" />
 
-                <template x-if="submit_type === 'success'">
-                    <div>
-                        @include('components.exam-attempt.submit.success')
-                    </div>
-                </template>
+    Ya, kirim runs submit() of resources/js/exam-attempt.js. While its promise is pending the
+    button says "Mengirim jawaban..." and the dialog cannot be closed (F-31). submit() settles
+    either way; the dialog then closes and the submit box shows success or the failed state with
+    its retry button. Closing the dialog without sending puts submit_form and submit_type back.
+    When submit_type leaves 'manual' without Ya, kirim (the time ran out and tick() sends), the
+    dialog closes so the send is not hidden behind it; Ya, kirim locks the dialog first, so it stays.
 
-                <template x-if="submit_type === 'failed'">
-                    <div>
-                        @include('components.exam-attempt.submit.failed')
-                    </div>
-                </template>
+    Props:
+    - unanswered: the first paint of the unanswered count (live: unansweredCount).
+    - redirectUrl: where submit() goes after a successful send.
+--}}
+@props([
+    'unanswered' => 0,
+    'redirectUrl',
+])
 
-                <template x-if="submit_type === 'submitting'">
-                    <div>
-                        @include('components.exam-attempt.submit.submitting')
-                    </div>
-                </template>
-            </div>
-        </div>
-    </template>
+@php
+    $unansweredText = (int) $unanswered === 0 ? 'Semua soal sudah dijawab.' : (int) $unanswered.' soal belum dijawab.';
+@endphp
 
-</div>
+<x-ui.confirm name="kirim-ujian" id="kirim-ujian" title="Akhiri ujian sekarang?" confirm-label="Ya, kirim"
+    loading-text="Mengirim jawaban..." :action="'submit('.Js::from($redirectUrl).')'"
+    x-effect="if (! open && submit_type === 'manual') { submit_form = false; submit_type = '' } if (open && ! closeLocked && submit_type !== 'manual') close()">
+    <p class="m-0">
+        Jawaban tidak bisa diubah setelah dikirim.
+        <b class="font-bold" x-text="unansweredCount === 0 ? 'Semua soal sudah dijawab.' : unansweredCount + ' soal belum dijawab.'">{{ $unansweredText }}</b>
+    </p>
+</x-ui.confirm>

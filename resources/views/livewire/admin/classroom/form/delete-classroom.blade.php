@@ -1,57 +1,23 @@
-<div class="rounded-xl border border-danger-200 bg-danger-50/40 p-4">
+<div class="grid gap-3 rounded-ui border-line-thin border-bad bg-sheet p-3.5">
+    <x-ui.alert status="bad" :live="false" :title="'Hapus kelas '.$classroomName">
+        @if ($totalStudents > 0)
+            Kelas ini memiliki <strong>{{ $totalStudents }} siswa</strong>. Menghapus kelas tidak menghapus data
+            siswa, tetapi siswa kehilangan penempatan kelasnya. Tindakan ini tidak dapat dibatalkan.
+        @else
+            Kelas ini belum memiliki siswa. Tindakan ini tetap tidak dapat dibatalkan.
+        @endif
+    </x-ui.alert>
 
-    <div class="flex items-start gap-3">
-        <div
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-600">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-                <line x1="12" x2="12" y1="9" y2="13" />
-                <line x1="12" x2="12.01" y1="17" y2="17" />
-            </svg>
-        </div>
+    <x-ui.input wire:model="confirmationInput" id="kelas-{{ $classroomId }}-konfirmasi-hapus" autocomplete="off"
+        :placeholder="$this->expectedPhrase" :label="'Ketik '.$this->expectedPhrase.' untuk konfirmasi'" />
 
-        <div class="min-w-0">
-            <p class="text-sm font-semibold text-gray-800">
-                Hapus Kelas {{ $classroomName }}
-            </p>
-
-            <p class="mt-1 text-sm text-gray-600">
-                @if ($totalStudents > 0)
-                    Kelas ini memiliki <span class="font-semibold text-danger-700">{{ $totalStudents }} murid</span>.
-                    Menghapus kelas tidak akan menghapus data murid, namun murid akan kehilangan penempatan kelasnya.
-                @else
-                    Kelas ini belum memiliki murid. Tindakan ini tetap tidak dapat dibatalkan.
-                @endif
-            </p>
-        </div>
-    </div>
-
-    <div class="mt-4">
-        <label class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Ketik <span class="font-mono text-danger-700">{{ $this->expectedPhrase }}</span> untuk konfirmasi
-        </label>
-
-        <input type="text" wire:model="confirmationInput" autocomplete="off"
-            placeholder="{{ $this->expectedPhrase }}"
-            class="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-danger-400 focus:outline-none focus:ring-1 focus:ring-danger-400">
-
-        @error('confirmationInput')
-            <p class="mt-1 text-xs text-danger-600">{{ $message }}</p>
-        @enderror
-    </div>
-
-    <div class="mt-4 flex justify-end gap-2">
-        <x-button variant="secondary" @click="activeEdit = null" wire:loading.attr="disabled"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
+    <div class="flex flex-wrap justify-end gap-2">
+        <x-ui.button size="sm" x-on:click="activeEdit = null" wire:loading.attr="disabled" wire:target="delete">
             Batal
-        </x-button>
-
-        <x-button variant="danger" wire:click="delete" wire:loading.attr="disabled" wire:target="delete"
-            class="!w-auto !rounded-lg !px-3 !py-1.5 !text-xs">
-            <span wire:loading.remove wire:target="delete">Hapus Kelas</span>
-            <span wire:loading wire:target="delete">Menghapus...</span>
-        </x-button>
+        </x-ui.button>
+        <x-ui.button size="sm" variant="danger" icon="trash" wire:click="delete" wire:target="delete"
+            wire:loading.attr="disabled" wire:loading.class="is-loading" loading-text="Menghapus...">
+            Hapus Kelas
+        </x-ui.button>
     </div>
-
 </div>

@@ -1,105 +1,62 @@
-<div>
-    <x-header>
-        Data Guru
-    </x-header>
+{{--
+    Admin teachers (App\Livewire\Admin\Teacher\IndexTeacher, T039 part B), B2 "Tinta", after the
+    mockup's admin "Data Siswa": head with the actions, the counts, the table, and the dialogs.
 
-    <div class="grid gap-4 md:grid-cols-3">
-        <x-card class="border border-b-4 border-secondary-400 border-r-8">
-            <p class="text-sm font-semibold text-slate-500">Total Guru</p>
-            <p class="mt-3 text-3xl font-bold text-secondary-400">{{ $stats['total'] }}</p>
-        </x-card>
-        <x-card class="border border-b-4 border-secondary-400 border-r-8">
-            <p class="text-sm font-semibold text-slate-500">Guru Laki-Laki</p>
-            <p class="mt-3 text-3xl font-bold text-secondary-400">{{ $stats['male'] }}</p>
-        </x-card>
-        <x-card class="border border-b-4 border-secondary-400 border-r-8">
-            <p class="text-sm font-semibold text-slate-500">Guru Perempuan</p>
-            <p class="mt-3 text-3xl font-bold text-secondary-400">{{ $stats['female'] }}</p>
-        </x-card>
-    </div>
+    The dialogs stay bound to the class's booleans (modalAdd, modalEdit, modalDelete, modalUpload)
+    with wire:model, so the open-/close-teacher-* events of the child components keep working.
+    Add and edit open in an x-ui.side-panel, the upload in an x-ui.modal, delete in an x-ui.confirm
+    whose action runs DeleteTeacher::delete() on the child component inside it.
 
-    <x-card class="mt-6 border border-b-4 border-secondary-400 border-r-8 bg-white/95">
-        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-                <x-tag class="mb-2">Direktori Guru</x-tag>
-                <p class="text-sm text-slate-500">Kelola profil guru dengan modal untuk tambah, edit, dan hapus data.</p>
-            </div>
-            <div class="inline-flex overflow-hidden rounded-lg border border-slate-300 shadow">
-                <button type="button" wire:click="openAddModal"
-                    class="inline-flex items-center gap-2 bg-secondary-400 px-4 py-2 text-sm font-semibold text-white transition hover:bg-secondary-500">
-                    <span class="text-lg leading-none">+</span>
-                    Tambah Guru
-                </button>
-                <button type="button" wire:click="openUploadModal"
-                    class="inline-flex items-center gap-2 border-l border-success-600 bg-success-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-success-700">
-                    <span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" class="lucide lucide-file-up-icon lucide-file-up">
-                            <path
-                                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-                            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-                            <path d="M12 12v6" />
-                            <path d="m15 15-3-3-3 3" />
-                        </svg>
-                    </span>
-                    Upload
-                </button>
-                <a href="{{ route('admin.download.teachers') }}"
-                    class="inline-flex items-center gap-2 border-l border-slate-300 bg-primary-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-800">
-                    <span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" class="lucide lucide-file-down-icon lucide-file-down">
-                            <path
-                                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-                            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-                            <path d="M12 18v-6" />
-                            <path d="m9 15 3 3 3-3" />
-                        </svg>
-                    </span>
-                    Download
-                </a>
-            </div>
+    Toasts: the children dispatch `show-toast` with [{ message, type: success | failed }]; the
+    root turns it into the layout's `toast` event (ok | bad).
+--}}
+<div class="flex min-w-0 flex-col gap-4"
+    x-on:show-toast.window="const toast = $event.detail?.[0] ?? {}; $dispatch('toast', { type: ({ success: 'ok', warning: 'warn', failed: 'bad' })[toast.type] ?? 'info', message: toast.message ?? '' })">
+
+    <div class="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div class="grid min-w-0 gap-1">
+            <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">Data Guru</h1>
+            <p class="m-0 text-ink-2">Tambah, sunting dan hapus guru, atau impor banyak guru sekaligus dari file Excel.</p>
         </div>
-    </x-card>
-
-    <div class="mt-6">
-        <livewire:admin.teacher.index-teacher-data-table />
-    </div>
-
-    <div x-data="{ modalform: $wire.entangle('modalAdd') }" x-cloak>
-        <x-modal-form formName="Tambahkan Guru">
-            <livewire:admin.teacher.add-teacher />
-        </x-modal-form>
-    </div>
-
-    <div x-data="{ modalform: $wire.entangle('modalUpload') }" x-cloak>
-        <x-modal-form formName="Upload Data Guru">
-            <livewire:admin.teacher.upload />
-        </x-modal-form>
-    </div>
-
-    @if ($selectedTeacherId)
-        <div x-data="{ modalform: $wire.entangle('modalEdit') }" x-cloak>
-            <x-modal-form formName="Sunting Data Guru">
-                <livewire:admin.teacher.edit-teacher :teacher-id="$selectedTeacherId" :key="'edit-teacher-' . $selectedTeacherId" />
-            </x-modal-form>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-ui.button icon="file-up" wire:click="openUploadModal" wire:target="openUploadModal"
+                wire:loading.attr="disabled" wire:loading.class="is-loading">Impor Excel</x-ui.button>
+            <x-ui.link-button icon="download" :href="route('admin.download.teachers')">Ekspor</x-ui.link-button>
+            <x-ui.button variant="primary" icon="plus" wire:click="openAddModal" wire:target="openAddModal"
+                wire:loading.attr="disabled" wire:loading.class="is-loading">Tambah Guru</x-ui.button>
         </div>
-
-        <div x-data="{ modalform: $wire.entangle('modalDelete') }" x-cloak>
-            <x-modal-form formName="Hapus Guru">
-                <livewire:admin.teacher.delete-teacher :teacher-id="$selectedTeacherId" :key="'delete-teacher-' . $selectedTeacherId" />
-            </x-modal-form>
-        </div>
-    @endif
-
-    <div x-data="{ toast: false, message: '', type: 'success' }"
-        x-on:show-toast.window="
-            toast = true;
-            message = $event.detail[0].message || '';
-            type = $event.detail[0].type || 'success';
-        ">
-        <x-toast />
     </div>
+
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+        <x-ui.stat :value="number_format($stats['total'], 0, ',', '.')" label="Guru" hint="terdaftar di sekolah" />
+        <x-ui.stat :value="number_format($stats['male'], 0, ',', '.')" label="Laki-laki" hint="guru laki-laki" />
+        <x-ui.stat :value="number_format($stats['female'], 0, ',', '.')" label="Perempuan" hint="guru perempuan" />
+    </div>
+
+    <livewire:admin.teacher.index-teacher-data-table />
+
+    <x-ui.side-panel name="tambah-guru" wire:model="modalAdd" title="Tambah Guru"
+        description="Akun masuk guru dibuat dengan email dari NIP-nya.">
+        <livewire:admin.teacher.add-teacher />
+    </x-ui.side-panel>
+
+    <x-ui.side-panel name="sunting-guru" wire:model="modalEdit" title="Sunting Guru"
+        description="Mengubah NIP juga mengubah email akun masuk guru.">
+        @if ($selectedTeacherId)
+            <livewire:admin.teacher.edit-teacher :teacher-id="$selectedTeacherId" :key="'edit-teacher-' . $selectedTeacherId" />
+        @endif
+    </x-ui.side-panel>
+
+    <x-ui.modal name="impor-guru" wire:model="modalUpload" title="Impor Data Guru"
+        description="Guru dari file Excel ditambahkan ke daftar.">
+        <livewire:admin.teacher.upload />
+    </x-ui.modal>
+
+    <x-ui.confirm name="hapus-guru" wire:model="modalDelete" tone="bad" title="Hapus guru ini?"
+        confirm-label="Ya, hapus" loading-text="Menghapus..."
+        action="Livewire.find(document.getElementById('hapus-guru-isi').getAttribute('wire:id')).delete()">
+        @if ($selectedTeacherId)
+            <livewire:admin.teacher.delete-teacher :teacher-id="$selectedTeacherId" :key="'delete-teacher-' . $selectedTeacherId" />
+        @endif
+    </x-ui.confirm>
 </div>

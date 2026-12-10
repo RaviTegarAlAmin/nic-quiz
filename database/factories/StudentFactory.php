@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Student>
+ * @extends Factory<Student>
  */
 class StudentFactory extends Factory
 {
@@ -17,9 +19,12 @@ class StudentFactory extends Factory
     public function definition(): array
     {
         return [
-            'nis' => fake()->numberBetween(00000000,999999999),
+            'user_id' => User::factory(),
+            'name' => fake()->name(),
+            'gender' => fake()->randomElement(['Laki-Laki', 'Perempuan']),
+            'nis' => fake()->numberBetween(00000000, 999999999),
             'born_date' => fake()->dateTimeBetween('-14 years', '-12 years'),
-            'address' => fake()->address()
+            'address' => fake()->address(),
 
         ];
     }

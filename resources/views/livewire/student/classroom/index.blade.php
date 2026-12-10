@@ -1,167 +1,140 @@
-<div>
-    <x-header>Data Kelas</x-header>
+{{--
+    Student classroom page (route student.classrooms.index), B2 "Tinta" on
+    components/layouts/student (layout set on App\Livewire\Student\Classroom\Index).
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+    Data from Index::mount(), as arrays: $classroom (with homeroom_teacher), $teachings of the
+    class (with teacher, course and schedules, ordered by teacher name) and $students of the
+    class (id, name, nis, gender, ordered by name). Nothing here runs a query of its own.
 
-        {{-- Info Kelas --}}
-        <x-card class=" border border-gray-300 border-b-4">
-            <div class=" flex gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-info-icon lucide-info text-secondary-200">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 16v-4" />
-                    <path d="M12 8h.01" />
-                </svg>
-                <p class="text-md font-bold text-secondary-400 mb-3">
-                    Info Kelas
-                </p>
-            </div>
+    Only what the server passes is shown. The old page's school year ("T.A. 2025/2026") was
+    typed into the view and is left out. A schedule row holds only its period id (the period's
+    day, time and code are not loaded), so a subject shows how many periods it has per week,
+    not when they are.
+--}}
+@php
+    $students = collect($students);
+    $teachings = collect($teachings);
+    $currentStudentId = auth()->user()?->student?->id;
 
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-full bg-secondary-100 border-2 border-secondary-900 flex items-center justify-center font-semibold text-lg text-secondary-800 shrink-0"
-                    style="box-shadow: 2px 2px 0 #3C3489">
-                    {{ $classroom['grade'] }}
-                </div>
-                <div>
-                    <p class="font-semibold text-base text-gray-800">Kelas {{ $classroom['name'] }}</p>
-                    <p class="text-xs text-gray-400">T.A. 2025/2026</p>
-                </div>
-            </div>
+    $className = filled($classroom['name'] ?? null) ? 'Kelas '.$classroom['name'] : 'Kelasmu';
+    $homeroomTeacherName = $classroom['homeroom_teacher']['name'] ?? null;
+    $homeroomTeacherId = $classroom['homeroom_teacher']['id'] ?? null;
 
-            <div class="border-t border-gray-100 pt-3 space-y-2 text-sm mb-4">
-                <div class="flex justify-between">
-                    <span class="text-gray-400">Wali Kelas</span>
-                    <span class="font-medium text-gray-700">
-                        {{ $classroom['homeroom_teacher']['name'] ?? 'Belum Ditentukan' }}
-                    </span>
-                </div>
-            </div>
+    $femaleCount = $students->where('gender', 'Perempuan')->count();
+    $maleCount = $students->where('gender', 'Laki-Laki')->count();
+    $teacherCount = $teachings->pluck('teacher.id')->filter()->unique()->count();
 
-            <div class="grid grid-cols-3 gap-2">
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center"
-                    style="box-shadow: 2px 2px 0 #D1D5DB">
-                    <p class="text-xl font-semibold text-secondary-700">{{ count($students) }}</p>
-                    <p class="text-xs text-gray-400 mt-0.5">Total Siswa</p>
-                </div>
-                <div class="bg-pink-50 border border-pink-200 rounded-lg p-3 text-center"
-                    style="box-shadow: 2px 2px 0 #F9A8D4">
-                    <p class="text-xl font-semibold text-pink-700">
-                        {{ collect($students)->where('gender', 'Perempuan')->count() }}
-                    </p>
-                    <p class="text-xs text-pink-400 mt-0.5">Perempuan</p>
-                </div>
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center"
-                    style="box-shadow: 2px 2px 0 #93C5FD">
-                    <p class="text-xl font-semibold text-blue-700">
-                        {{ collect($students)->where('gender', 'Laki-Laki')->count() }}
-                    </p>
-                    <p class="text-xs text-blue-400 mt-0.5">Laki-laki</p>
-                </div>
-            </div>
-        </x-card>
+    $summary = collect([
+        filled($classroom['grade'] ?? null) ? 'Tingkat '.$classroom['grade'] : null,
+        $homeroomTeacherName ? 'Wali kelas '.$homeroomTeacherName : 'Wali kelas belum ditentukan',
+    ])->filter()->implode(' · ');
+@endphp
 
-        {{-- Daftar Guru --}}
-        <x-card class="border border-gray-300 border-b-4">
-            <div class=" flex gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-users-round-icon lucide-users-round text-secondary-200">
-                    <path d="M18 21a8 8 0 0 0-16 0" />
-                    <circle cx="10" cy="8" r="5" />
-                    <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
-                </svg>
-                <p class="text-md font-bold text-secondary-400 mb-3">
-                    Daftar Guru
-                </p>
-            </div>
+<div class="grid min-w-0 grid-cols-1 gap-[18px]">
+    <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 class="m-0 min-w-0 text-title font-bold leading-tight [font-stretch:85%]">{{ $className }}</h1>
+        <p class="m-0 text-ink-2 [overflow-wrap:anywhere]">{{ $summary }}</p>
+    </div>
 
+    <div class="grid grid-cols-2 gap-[1.5px] overflow-hidden rounded-ui border-line border-ink bg-ink sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+        <x-ui.stat :value="$students->count()" label="Siswa" hint="termasuk kamu" />
+        <x-ui.stat :value="$femaleCount" label="Perempuan" :hint="$femaleCount.' dari '.$students->count().' siswa'" />
+        <x-ui.stat :value="$maleCount" label="Laki-laki" :hint="$maleCount.' dari '.$students->count().' siswa'" />
+    </div>
 
-            <div class="space-y-4">
-                @foreach ($teachings as $teaching)
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-start gap-2">
-                            <div
-                                class="w-8 h-8 rounded-full bg-secondary-100 border border-secondary-300 flex items-center justify-center text-xs font-semibold text-secondary-700 shrink-0 mt-0.5">
-                                {{ strtoupper(substr($teaching['teacher']['name'], 0, 2)) }}
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-700">{{ $teaching['teacher']['name'] }}</p>
-                                <div class="flex flex-wrap gap-1 mt-1">
-                                    @if (empty($teaching['schedules']))
-                                        <span
-                                            class="text-xs bg-gray-100 text-gray-400 border border-gray-200 rounded-full px-2 py-0.5">
-                                            Jadwal belum ditentukan
-                                        </span>
-                                    @else
-                                        @foreach ($teaching['schedules'] as $schedule)
-                                            <span
-                                                class="text-xs bg-secondary-50 text-secondary-700 border border-secondary-200 rounded-full px-2 py-0.5">
-                                                {{ $schedule['code'] }}
-                                            </span>
-                                        @endforeach
-                                    @endif
+    <div class="grid min-w-0 grid-cols-1 items-start gap-[18px] xl:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+        <x-ui.card id="guru" :title="'Guru dan mata pelajaran ('.$teachings->count().')'" :level="2" flush>
+            @if ($teachings->isEmpty())
+                <x-ui.empty-state title="Belum ada guru" :level="3" compact>
+                    Guru dan mata pelajaranmu akan muncul di sini setelah sekolah mengatur jadwal mengajar kelasmu.
+                    <x-slot:icon>
+                        <x-ui.icon name="users" size="lg" />
+                    </x-slot:icon>
+                </x-ui.empty-state>
+            @else
+                <ul class="m-0 list-none p-0">
+                    @foreach ($teachings as $teaching)
+                        @php
+                            $teacherName = $teaching['teacher']['name'] ?? null;
+                            $courseName = $teaching['course']['name'] ?? null;
+                            $courseCode = $teaching['course']['code'] ?? null;
+                            $periodCount = count($teaching['schedules'] ?? []);
+                            $isHomeroomTeacher = $homeroomTeacherId !== null && ($teaching['teacher']['id'] ?? null) === $homeroomTeacherId;
+                        @endphp
+                        <li wire:key="guru-{{ $teaching['id'] }}"
+                            class="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 border-t border-rule px-3 py-3 first:border-t-0 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:px-4">
+                            @if (filled($courseCode))
+                                <span class="min-w-0">
+                                    <x-ui.tag code aria-hidden="true">{{ $courseCode }}</x-ui.tag>
+                                </span>
+                            @else
+                                <span aria-hidden="true"></span>
+                            @endif
+
+                            <div class="min-w-0">
+                                <h3 class="m-0 text-body font-semibold leading-snug [overflow-wrap:anywhere]">{{ $courseName ?? 'Mata pelajaran tanpa nama' }}</h3>
+                                <div class="mt-1 flex min-w-0 items-center gap-2 text-meta text-ink-2">
+                                    <x-ui.avatar :name="$teacherName ?? ''" size="sm" />
+                                    <span class="min-w-0 [overflow-wrap:anywhere]"><span class="sr-only">Guru: </span>{{ $teacherName ?? 'Guru belum ditentukan' }}</span>
                                 </div>
                             </div>
-                        </div>
-                        <span
-                            class="text-xs bg-secondary-50 text-secondary-700 border border-secondary-200 rounded-full px-3 py-1 shrink-0">
-                            {{ $teaching['course']['name'] }}
-                        </span>
-                    </div>
-                @endforeach
-            </div>
-        </x-card>
 
-    </div>
-
-    {{-- Daftar Siswa --}}
-
-    <p class="text-md font-bold text-secondary-400 mb-3">Daftar Siswa</p>
-
-
-
-    <div class="overflow-x-auto">
-        <div class="overflow-x-auto rounded-lg border border-gray-200" style="box-shadow: 3px 3px 0 #D1D5DB">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class=" bg-secondary-400/80 border-b-2 border-b-secondary-400">
-                        <th class="text-left text-sm font-semibold text-secondary-50 px-4 py-3 w-12">No</th>
-                        <th class="text-left text-sm font-semibold text-secondary-50 px-4 py-3">Nama Siswa</th>
-                        <th class="text-left text-sm font-semibold text-secondary-50 px-4 py-3">NIS</th>
-                        <th class="text-left text-sm font-semibold text-secondary-50 px-4 py-3">L/P</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($students as $index => $student)
-                        <tr
-                            class="{{ $index % 2 === 0 ? 'bg-white' : 'bg-gray-200' }} hover:bg-gray-300 transition-colors">
-                            <td class="px-4 py-2.5 text-gray-400 text-xs border-b border-gray-100">
-                                {{ $index + 1 }}
-                            </td>
-                            <td class="px-4 py-2.5 text-gray-700 border-b border-gray-100">
-                                {{ $student['name'] ?? 'Tidak Ada Data' }}
-                            </td>
-                            <td class="px-4 py-2.5 text-gray-400 text-xs font-mono border-b border-gray-100">
-                                {{ $student['nis'] ?? '-' }}
-                            </td>
-                            <td class="px-4 py-2.5 border-b border-gray-100">
-                                @if (($student['gender'] ?? null) === 'Laki-Laki')
-                                    <span
-                                        class="text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2.5 py-0.5">L</span>
-                                @elseif (($student['gender'] ?? null) === 'Perempuan')
-                                    <span
-                                        class="text-xs bg-pink-50 text-pink-700 border border-pink-200 rounded-full px-2.5 py-0.5">P</span>
-                                @else
-                                    <span class="text-xs text-gray-400">-</span>
+                            <div class="col-start-2 flex flex-wrap gap-1.5 justify-self-start sm:col-start-auto sm:justify-self-end">
+                                @if ($isHomeroomTeacher)
+                                    <x-ui.tag status="ok">Wali kelas</x-ui.tag>
                                 @endif
-                            </td>
-                        </tr>
+                                @if ($periodCount > 0)
+                                    <x-ui.tag>{{ $periodCount }} jam pelajaran/minggu</x-ui.tag>
+                                @else
+                                    <x-ui.tag>Jadwal belum ada</x-ui.tag>
+                                @endif
+                            </div>
+                        </li>
                     @endforeach
-                </tbody>
-            </table>
-        </div>
+                </ul>
+            @endif
+            @if ($teacherCount > 0)
+                <x-slot:footer>
+                    <span>{{ $teacherCount }} guru mengajar di kelas ini.</span>
+                </x-slot:footer>
+            @endif
+        </x-ui.card>
+
+        <x-ui.card id="siswa" :title="'Daftar siswa ('.$students->count().')'" :level="2" flush>
+            <x-ui.table :caption="'Daftar siswa '.$className" min-width="360px" :framed="false">
+                <x-slot:head>
+                    <th scope="col" class="w-12 text-right">No</th>
+                    <th scope="col">Nama</th>
+                    <th scope="col">NIS</th>
+                    <th scope="col"><abbr title="Laki-laki atau perempuan" class="no-underline">L/P</abbr></th>
+                </x-slot:head>
+                @foreach ($students as $student)
+                    @php
+                        $isCurrentStudent = $currentStudentId !== null && ($student['id'] ?? null) === $currentStudentId;
+                        $gender = $student['gender'] ?? null;
+                    @endphp
+                    <tr wire:key="siswa-{{ $student['id'] }}" @if ($isCurrentStudent) data-selected @endif>
+                        <td class="text-right tabular-nums text-ink-2">{{ $loop->iteration }}</td>
+                        <th scope="row" class="[overflow-wrap:anywhere]">
+                            {{ filled($student['name'] ?? null) ? $student['name'] : 'Nama belum diisi' }}
+                            @if ($isCurrentStudent)
+                                <span class="ml-1.5 align-middle"><x-ui.tag status="ok">Kamu</x-ui.tag></span>
+                            @endif
+                        </th>
+                        <td class="whitespace-nowrap tabular-nums text-meta text-ink-2">{{ filled($student['nis'] ?? null) ? $student['nis'] : '-' }}</td>
+                        <td>
+                            @if ($gender === 'Laki-Laki')
+                                <span aria-hidden="true">L</span><span class="sr-only">Laki-laki</span>
+                            @elseif ($gender === 'Perempuan')
+                                <span aria-hidden="true">P</span><span class="sr-only">Perempuan</span>
+                            @else
+                                <span aria-hidden="true">-</span><span class="sr-only">Belum diisi</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                <x-slot:empty>Belum ada siswa di kelas ini.</x-slot:empty>
+            </x-ui.table>
+        </x-ui.card>
     </div>
-
-
 </div>

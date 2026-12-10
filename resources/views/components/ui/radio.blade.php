@@ -14,7 +14,8 @@
     - invalid: error styling (the message belongs to the group).
     - preview: hover | focus. Gallery only: shows that state without a pointer or keyboard.
     Everything else (id, name, value, checked, wire:model, x-model, disabled, ...) goes on the
-    <input>. The id defaults to one built from name or wire:model plus value.
+    <input>. The id defaults to one built from name or wire:model plus value. In an Alpine x-for
+    give each copy its own id with x-bind:id (and its group x-bind:name); the label follows it.
 --}}
 @props([
     'label' => null,
@@ -65,7 +66,7 @@
     @if (filled($label) || filled($help))
         <x-ui.field :for="$radioId" :help="$help">
             @if (filled($label))
-                <label for="{{ $radioId }}" class="cursor-pointer text-body leading-snug text-ink group-has-[:disabled]/radio:cursor-not-allowed group-has-[:disabled]/radio:text-ink-2">{{ $label }}</label>
+                <label for="{{ $radioId }}" @if ($attributes->has('x-bind:id')) x-bind:for="{{ $attributes->get('x-bind:id') }}" @endif class="cursor-pointer text-body leading-snug text-ink group-has-[:disabled]/radio:cursor-not-allowed group-has-[:disabled]/radio:text-ink-2">{{ $label }}</label>
             @endif
         </x-ui.field>
     @endif

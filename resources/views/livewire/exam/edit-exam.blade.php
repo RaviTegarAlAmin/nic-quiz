@@ -1,54 +1,36 @@
+{{--
+    Exam data on the edit page (App\Livewire\Exam\EditExam, T036). Locked: the title is read-only
+    and the buttons are "Sunting data ujian" and "Hapus ujian" (behind a confirm). Unlocked: save,
+    reset and cancel. The subject cannot change here. Actions and properties are the class's own.
+--}}
 <div>
-    <x-card>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="col-span-2 flex flex-col lg:flex-row">
-                <div><x-label for="title" class="mr-3">Judul</x-label></div>
-                <div class="flex-1">
-                    <x-form-input name="title" type="text" id="title" wire:model.blur="title" :disabled="$examlocked" />
-                </div>
-            </div>
-
-            <div class="flex flex-col lg:flex-row">
-                <div class="flex gap-0">
-                    <x-label for="courseId" class="mr-0">Mata Pelajaran</x-label>
-                    <div class=" p-1.5 mr-3 text-secondary-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" class="lucide lucide-lock-keyhole-icon lucide-lock-keyhole">
-                            <circle cx="12" cy="16" r="1" />
-                            <rect x="3" y="10" width="18" height="12" rx="2" />
-                            <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-                        </svg>
-
-                    </div>
-                </div>
-                <div class="flex-1">
-                    <x-form-input name="{{ $courseName }}" :value="$courseName" disabled></x-form-input>
-                </div>
-            </div>
-
+    <x-ui.card id="data-ujian" title="Data ujian" level="2">
+        <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <x-ui.input wire:model.blur="title" id="judul-ujian" label="Judul ujian" required :disabled="$examlocked" />
+            <x-ui.input id="mapel-ujian" label="Mata pelajaran" :value="$courseName" disabled
+                help="Mata pelajaran tidak bisa diubah setelah ujian dibuat." />
         </div>
 
-        @if ($examlocked)
-            <div class=" flex gap-2" x-data="{ modal: false }">
-                <x-button class=" w-full" variant="secondary" wire:click="unlockExam">Sunting Ujian</x-button>
-                <x-button class=" w-full" variant="danger" x-on:click="modal = !modal">Hapus
-                    Ujian</x-button>
+        <x-slot:footer>
+            @if ($examlocked)
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button icon="pencil" wire:click="unlockExam" wire:target="unlockExam"
+                        wire:loading.attr="disabled" wire:loading.class="is-loading">Sunting data ujian</x-ui.button>
+                    <x-ui.button variant="danger" icon="trash-2" x-on:click="$dispatch('open-modal', 'hapus-ujian')">Hapus ujian</x-ui.button>
+                </div>
+            @else
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button variant="primary" icon="save" wire:click="updateExam" wire:target="updateExam"
+                        wire:loading.attr="disabled" wire:loading.class="is-loading" loading-text="Menyimpan...">Simpan perubahan</x-ui.button>
+                    <x-ui.button icon="rotate-ccw" wire:click="resetData">Kosongkan judul</x-ui.button>
+                    <x-ui.button variant="ghost" wire:click="lockExam">Batal</x-ui.button>
+                </div>
+            @endif
+        </x-slot:footer>
+    </x-ui.card>
 
-                <x-modal message="Hapus Ujian?">
-                    <x-button class=" w-full" variant="danger" wire:click="deleteExam">Ya</x-button>
-                </x-modal>
-            </div>
-        @else
-            <div class=" flex gap-2">
-                <x-submit-button wire:click="updateExam">Simpan Perubahan</x-submit-button>
-                <x-submit-button class=" w-1/5" wire:click="resetData">Reset Data</x-submit-button>
-                <x-submit-button class=" w-1/5" wire:click="lockExam">Batal</x-submit-button>
-            </div>
-        @endif
-
-
-    </x-card>
-
-
+    <x-ui.confirm name="hapus-ujian" tone="bad" title="Hapus ujian ini?" confirm-label="Ya, hapus ujian"
+        loading-text="Menghapus..." action="$wire.deleteExam()">
+        <strong>{{ $exam->title }}</strong> dihapus beserta semua soalnya. Ini tidak bisa dibatalkan.
+    </x-ui.confirm>
 </div>

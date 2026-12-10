@@ -64,6 +64,7 @@
         <x-ui.card title="Konfirmasi">
             <x-slot:actions>
                 <x-ui.button size="sm" icon="eye" x-on:click="$dispatch('open-modal', 'galeri-konfirmasi')">Coba konfirmasi</x-ui.button>
+                <x-ui.button size="sm" icon="circle-alert" x-on:click="$dispatch('open-modal', 'galeri-konfirmasi-gagal')">Coba gagal</x-ui.button>
             </x-slot:actions>
             <div class="grid gap-3">
                 <p class="{{ $labelClass }}">Perhatian: langkah yang tidak bisa diulang</p>
@@ -149,7 +150,12 @@
             <x-slot:actions>
                 <x-ui.button size="sm" icon="circle-check" x-on:click="$dispatch('toast', { type: 'ok', message: 'Jawaban tersimpan.' })">Coba berhasil</x-ui.button>
                 <x-ui.button size="sm" icon="circle-alert" x-on:click="$dispatch('toast', { type: 'bad', message: 'Jawaban belum terkirim.' })">Coba gagal</x-ui.button>
+                <x-ui.button size="sm" icon="triangle-alert" x-on:click="$dispatch('toast', { type: 'warn', message: 'Sisa waktu 5 menit.' })">Coba peringatan</x-ui.button>
             </x-slot:actions>
+            <p class="m-0 mb-4 text-meta text-ink-2" id="galeri-toast-waktu">
+                Gagal dan peringatan tetap tampil sampai ditutup. Berhasil dan info hilang setelah 5 detik;
+                hitungannya berhenti selama kursor di atas toast atau fokus ada di dalamnya.
+            </p>
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="grid content-start gap-2">
                     <p class="{{ $labelClass }}">Empat jenis: bentuk ikon berbeda, bukan hanya warna</p>
@@ -189,6 +195,12 @@
     <x-ui.confirm name="galeri-konfirmasi" title="Akhiri ujian sekarang?" confirm-label="Ya, kirim"
         action="new Promise((selesai) => setTimeout(selesai, 1200)).then(() => $dispatch('toast', { type: 'ok', message: 'Ujian terkirim.' }))">
         <b>10 soal belum dijawab.</b> Jawaban tidak bisa diubah setelah dikirim.
+    </x-ui.confirm>
+
+    {{-- P23: the request fails; the dialog stays open, focus returns to the confirm button. --}}
+    <x-ui.confirm name="galeri-konfirmasi-gagal" title="Akhiri ujian sekarang?" confirm-label="Ya, kirim"
+        action="new Promise((selesai, gagal) => setTimeout(gagal, 1200)).catch((alasan) => { $dispatch('toast', { type: 'bad', message: 'Ujian belum terkirim. Coba lagi.' }); throw alasan })">
+        Contoh permintaan yang gagal: dialog tetap terbuka dan fokus kembali ke tombol kirim.
     </x-ui.confirm>
 
     <x-ui.side-panel name="galeri-panel" title="Tambah Siswa" description="Masuk ke kelas VIII B">
