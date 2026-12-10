@@ -9,14 +9,6 @@
             "env": {
                 "APP_ENV": "local"
             }
-        },
-        "context7": {
-            "type": "http",
-            "url": "https://mcp.context7.com/mcp"
-        },
-        "playwright": {
-            "command": ".agentic/scripts/playwright-mcp.sh",
-            "args": []
         }
     }
 }
