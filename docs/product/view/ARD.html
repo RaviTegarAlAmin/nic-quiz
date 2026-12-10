@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARD: NIC-Quiz architecture decisions · NIC-Quiz product documents</title><style>
+:root{--bg:#f5f6f8;--panel:#fff;--text:#1b2230;--muted:#5b6475;--line:#e2e5ea;--soft:#f0f2f5;
+--accent:#2f5bea;--accent-soft:#e8eeff;--ok:#18794e;--ok-bg:#e7f6ee;--warn:#8a5a00;--warn-bg:#fff4d6;
+--bad:#b42318;--bad-bg:#fdecea;--info:#3b4fb8;--info-bg:#eceffd;--mark:#fff3b0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111418;--panel:#191d23;--text:#e5e8ed;
+--muted:#9aa3b2;--line:#2b313a;--soft:#20252d;--accent:#8aa6ff;--accent-soft:#232c45;--ok:#5fd394;--ok-bg:#16301f;
+--warn:#f0c062;--warn-bg:#352a12;--bad:#ff8a80;--bad-bg:#3a1a18;--info:#a9b6ff;--info-bg:#232a48;--mark:#4a4214}}
+:root[data-theme=dark]{--bg:#111418;--panel:#191d23;--text:#e5e8ed;--muted:#9aa3b2;--line:#2b313a;--soft:#20252d;
+--accent:#8aa6ff;--accent-soft:#232c45;--ok:#5fd394;--ok-bg:#16301f;--warn:#f0c062;--warn-bg:#352a12;--bad:#ff8a80;
+--bad-bg:#3a1a18;--info:#a9b6ff;--info-bg:#232a48;--mark:#4a4214}
+*{box-sizing:border-box}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:20px 16px;font-size:14px}
+aside .brand{font-weight:700;font-size:15px;margin:0 0 14px}
+aside h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+aside a{display:block;color:var(--text);text-decoration:none;padding:4px 8px;border-radius:6px;line-height:1.35}
+aside a:hover{background:var(--soft)}aside a.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
+aside .toc a{color:var(--muted);font-size:13px}aside .toc a.l3{padding-left:20px}
+main{padding:32px 40px 80px;min-width:0}
+article{max-width:860px;margin:0 auto;overflow-wrap:break-word}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:22px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:30px 0 8px}h4{font-size:16px;margin:22px 0 6px}
+h2 .hl,h3 .hl,h4 .hl{float:left;margin-left:-22px;width:22px;color:var(--muted);text-decoration:none;opacity:0}
+h2:hover .hl,h3:hover .hl,h4:hover .hl{opacity:1}
+.meta{color:var(--muted);font-size:14px;margin:0 0 24px}
+p{margin:10px 0}a{color:var(--accent)}
+ul,ol{padding-left:24px;margin:8px 0}li{margin:5px 0}li>ul,li>ol{margin:4px 0}
+li.finding{list-style:none;margin:14px 0 14px -24px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px}
+li.finding:has(.s-crit){border-left-color:var(--bad)}li.finding:has(.s-major){border-left-color:var(--warn)}
+li.finding:has(.s-minor){border-left-color:var(--muted)}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto}pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:6px 16px;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:80vh}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th{position:sticky;top:0;z-index:1;background:var(--soft);text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;letter-spacing:.02em;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}tbody tr:hover td{background:var(--soft)}
+td.long{min-width:280px}td.rid{white-space:nowrap;font-weight:600}
+tr:target td,li:target,h2:target,h3:target{background:var(--mark)!important}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 8px;border-radius:99px;vertical-align:1px}
+.p-today{background:var(--info-bg);color:var(--info)}.p-must{background:var(--bad-bg);color:var(--bad)}
+.p-rec{background:var(--ok-bg);color:var(--ok)}.p-open{background:var(--warn-bg);color:var(--warn)}.p-ok{background:var(--ok-bg);color:var(--ok)}
+.sev{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;padding:0 7px;border-radius:4px;vertical-align:1px}
+.s-crit{background:var(--bad);color:#fff}.s-major{background:var(--warn-bg);color:var(--warn)}.s-minor{background:var(--soft);color:var(--muted)}
+.state{font-weight:600;font-size:13px}.c-ok .state{color:var(--ok)}.c-warn .state{color:var(--warn)}.c-bad .state{color:var(--bad)}
+a.id{text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:1px dotted currentColor}
+a.id.ext{color:var(--info)}
+.top{display:none}
+.theme{float:right;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+@media (max-width:900px){.layout{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+aside .toc,aside .toc-h{display:none}main{padding:20px 16px 60px}h2 .hl,h3 .hl,h4 .hl{display:none}
+li.finding{margin-left:-24px}}
+@media print{aside{display:none}.layout{display:block}.tw{max-height:none;overflow:visible}}
+</style><script>(function(){var k='mdview-theme',r=document.documentElement;try{var t=localStorage.getItem(k);if(t)r.dataset.theme=t}catch(e){}
+document.addEventListener('click',function(e){if(!e.target.classList.contains('theme'))return;var d=matchMedia('(prefers-color-scheme: dark)').matches;
+var cur=r.dataset.theme||(d?'dark':'light'),nx=cur==='dark'?'light':'dark';r.dataset.theme=nx;try{localStorage.setItem(k,nx)}catch(e){}})})();</script></head>
+<body><div class="layout"><aside><button class="theme" type="button">theme</button><p class="brand">NIC-Quiz product documents</p>
+<h4>Documents</h4><nav><a href="index.html">NIC-Quiz product documents</a><a href="PRD.html">PRD: NIC-Quiz</a><a href="audit/auth.html">Audit: authentication and authorization</a><a href="audit/data.html">Audit: data (tables, models, factories, seeders)</a><a href="audit/backend.html">Audit: backend</a><a href="audit/frontend.html">Audit: frontend</a><a href="ERD.html">ERD: NIC-Quiz data model</a><a href="ARD.html" class="cur">ARD: NIC-Quiz architecture decisions</a><a href="TRD.html">TRD: NIC-Quiz technical requirements and roadmap</a><a href="../erd.html">erd.html</a></nav><h4 class="toc-h">On this page</h4><nav class="toc"><a class="l2" href="#how-to-read-this">How to read this</a><a class="l2" href="#ARD-1">ARD-1 Authentication: harden the hand-written login, or move to Fortify</a><a class="l2" href="#ARD-2">ARD-2 Authorization: one place for &quot;who may do what&quot;</a><a class="l2" href="#ARD-3">ARD-3 Role model</a><a class="l2" href="#ARD-4">ARD-4 Where logic lives</a><a class="l2" href="#ARD-5">ARD-5 Essay scoring: queue, retries, what users see, cost limits</a><a class="l2" href="#ARD-6">ARD-6 Embedding storage</a><a class="l2" href="#ARD-7">ARD-7 Front-end structure</a><a class="l2" href="#ARD-8">ARD-8 Tests</a><a class="l2" href="#ARD-9">ARD-9 Deployment and configuration</a><a class="l2" href="#open-differences-found-while-writing-this">Open: differences found while writing this</a></nav></aside>
+<main><article><h1 id="ard-nic-quiz-architecture-decisions">ARD: NIC-Quiz architecture decisions</h1>
+<p>The nine architecture decisions that the later milestones depend on (T027). Each record says what the code does today, the options, the recommended option with its reason and cost, what follows from it, and which audit findings it answers. Every record has the status <span class="pill p-open">proposed</span> until the owner accepts or changes it; the owner's decisions of 2026-12-09 (<code>docs/DECISIONS.md:5-6</code>) are marked <span class="pill p-ok">accepted</span> in <a class="id" href="#ARD-4">ARD-4</a>, <a class="id" href="#ARD-7">ARD-7</a> and <a class="id" href="#ARD-9">ARD-9</a> (rewritten for containers in T029). Requirement-level detail (limits, messages, file lists) belongs in the TRD (T028).</p>
+<h2 id="how-to-read-this"><a class="hl" href="#how-to-read-this" aria-hidden="true">#</a>How to read this</h2>
+<ul>
+<li>Each sentence is <span class="pill p-today">today</span> (cited), <span class="pill p-must">must</span> (requirement), <span class="pill p-ok">accepted</span> (decided by the owner), <span class="pill p-rec">recommended</span> (reason and cost) or <span class="pill p-open">open</span> (question with a recommended answer). An open question the owner has settled is marked <strong>answered</strong>.</li>
+<li>Unlabelled lines under <span class="pill p-rec">Recommended</span> and <strong>Consequences</strong> are recommended and hold only if the owner accepts the record. A line marked "depends on Q-n" also holds only if the owner answers that open question as recommended.</li>
+<li><code>A-n</code> cites <a href="audit/auth.html"><code>audit/auth.md</code></a>, <code>D-n</code> <a href="audit/data.html"><code>audit/data.md</code></a>, <code>B-n</code> <a href="audit/backend.html"><code>audit/backend.md</code></a>, <code>F-n</code> <a href="audit/frontend.html"><code>audit/frontend.md</code></a>. Job ids (<code>S-1</code>, <code>T-11</code>, <code>AD-9</code>) and <code>Q-n</code> without a file cite <a href="PRD.html"><code>PRD.md</code></a>. <code>P16</code> is the security item in <code>docs/TASKS.md</code> (section "Proposed").</li>
+<li>Costs are rough guesses for planning, not measurements.</li>
+<li>Terms used here and not explained in the audits:<ul>
+<li><strong>Policy</strong>: a Laravel class that answers "may this user do this to this record?" (for example <code>ExamPolicy::update</code>). Code asks it with <code>$this-&gt;authorize(...)</code>.</li>
+<li><strong>Persistent middleware</strong>: a route check that Livewire runs again on every later action request (<code>/livewire/update</code>), not only when the page first loads (<code>auth.md</code> section 5).</li>
+<li><strong>Action class</strong>: one small class per use case (for example "submit an attempt") with one public method, called by controllers and Livewire components.</li>
+<li><strong>Job</strong>: a unit of work put on the queue and run later by a worker process.</li>
+<li><strong>Supervised queue worker</strong>: the <code>php artisan queue:work</code> process that runs jobs, kept alive by something that restarts it if it stops; in <a class="id" href="#ARD-9">ARD-9</a> that is Docker's restart policy on the <code>worker</code> container.</li>
+<li><strong>Back-off</strong>: waiting longer before each new try of a failed call, so a busy service can recover.</li>
+<li><strong>Cron</strong>: the server's timer that starts a command at fixed times, here <code>php artisan schedule:run</code> every minute. In <a class="id" href="#ARD-9">ARD-9</a> the <code>scheduler</code> container runs <code>php artisan schedule:work</code>, which does the same without cron.</li>
+<li><strong>Image, container, compose</strong>: an image is the app packed with PHP and everything it needs, built once; a container is a running copy of an image; <code>compose.yaml</code> lists the containers that make up the app and starts them together.</li>
+<li><strong>FrankenPHP</strong>: a web server with PHP built in (based on Caddy), so one container serves HTTP and runs the app. <strong>Octane</strong> keeps the app in memory between requests.</li>
+<li><strong>Reverse proxy</strong>: a web server (for example nginx) in front of the app that receives the HTTPS traffic and forwards it.</li>
+<li><strong>Redis</strong>: an in-memory store, here for cache, sessions and the queue.</li>
+<li><strong>CI</strong>: continuous integration, the automatic GitHub Actions runs on each push (<code>.github/workflows/ci.yml</code>).</li>
+<li><strong>Fortify</strong>: Laravel's official login back end without views. It brings login, rate limiting, password reset by e-mail, password change and two-factor login.</li>
+</ul></li>
+</ul>
+<hr>
+<h2 id="ARD-1"><a class="hl" href="#ARD-1" aria-hidden="true">#</a>ARD-1 Authentication: harden the hand-written login, or move to Fortify</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Login is a hand-written controller with two forms, NIS or NIP at <code>/login</code> and e-mail at <code>/login/admin</code> (<code>routes/web.php:37-41</code>; <code>auth.md</code> section 1). No starter kit is installed (<code>composer.json:11-18</code>).</li>
+<li><span class="pill p-today">today</span>: There is no rate limit or lockout (<a class="id ext" href="audit/auth.html#A-1" title="Audit: authentication and authorization">A-1</a>). Every account starts with <code>password</code> and is never forced to change it (<a class="id ext" href="audit/auth.html#A-2" title="Audit: authentication and authorization">A-2</a>, <a class="id ext" href="audit/auth.html#A-4" title="Audit: authentication and authorization">A-4</a>). Login allows 16 characters, change allows 24 (<a class="id" href="#A-3">A-3</a>). There is no password reset, and students have no real e-mail (<a class="id ext" href="audit/auth.html#A-8" title="Audit: authentication and authorization">A-8</a>).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Harden the hand-written controller: Laravel's built-in <code>RateLimiter</code>, one password rule, a forced first change, and an admin reset action.</li>
+<li>Move to Fortify and plug the NIS/NIP lookup into it (<code>Fortify::authenticateUsing</code>).</li>
+<li>Install a starter kit (Breeze or similar) that also brings its own views.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 1.</p>
+<ul>
+<li>Reason: the controller is small (<code>AuthController.php:27-120</code>). What Fortify adds beyond that, reset by e-mail, e-mail verification and two-factor login, does not fit students without e-mail (<a class="id ext" href="audit/auth.html#A-8" title="Audit: authentication and authorization">A-8</a>). The reset the school needs is "an admin sets a one-time password" (Q-2), which is custom code under either option. Option 3 brings views that clash with the m3 login page. Option 1 adds no dependency.</li>
+<li>Cost: medium, about the size of <code>auth.md</code> section 12, step 4 plus step 6, with tests.</li>
+<li>Throttle on the login identifier plus the IP address, not the IP alone: a whole class logs in from one school address. No account lock: the throttle is the lockout, so one student cannot lock out another.</li>
+<li>A stored <code>users.must_change_password</code> flag (ERD section 3.3) and a middleware force the first change (<a class="id ext" href="audit/auth.html#A-2" title="Audit: authentication and authorization">A-2</a>, <a class="id ext" href="audit/auth.html#A-4" title="Audit: authentication and authorization">A-4</a>; depends on Q-3). An admin action sets a one-time password (<a class="id ext" href="audit/auth.html#A-8" title="Audit: authentication and authorization">A-8</a>, <a class="id ext" href="PRD.html#AD-9" title="PRD: NIC-Quiz">AD-9</a>, <a class="id ext" href="PRD.html#H-3" title="PRD: NIC-Quiz">H-3</a>; depends on Q-2; a homeroom teacher action depends on Q-1).</li>
+<li id="A-3" class="finding"><a class="id" href="#A-3">A-3</a>, <a class="id ext" href="audit/auth.html#A-5" title="Audit: authentication and authorization">A-5</a> to <a class="id ext" href="audit/auth.html#A-7" title="Audit: authentication and authorization">A-7</a>, <a class="id ext" href="audit/auth.html#A-9" title="Audit: authentication and authorization">A-9</a>, <a class="id ext" href="audit/auth.html#A-10" title="Audit: authentication and authorization">A-10</a> and <a class="id ext" href="audit/auth.html#A-35" title="Audit: authentication and authorization">A-35</a> are bug fixes under any option; their rules go into the TRD.</li>
+<li>Session during an exam: as PRD Q-10.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li><span class="pill p-must">must</span>: Tests for login per role, throttling and the forced change exist before the controller changes (<a class="id" href="#ARD-8">ARD-8</a>).</li>
+<li>Login looks up <code>users.login_id</code> once the role change lands (ERD section 3.1); until then it keeps the <code>students</code> and <code>teachers</code> lookups. Cost: the login code is touched twice; the throttle comes first because <a class="id ext" href="audit/auth.html#A-1" title="Audit: authentication and authorization">A-1</a> is critical.</li>
+<li>The project owns the login code; a security fix in Fortify does not reach it.</li>
+<li><span class="pill p-open">open</span>: Should admins get two-factor login later? Recommended answer: not now; if wanted, revisit this record, as Fortify is the cheapest way to add it.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/auth.html#A-1" title="Audit: authentication and authorization">A-1</a>, <a class="id ext" href="audit/auth.html#A-2" title="Audit: authentication and authorization">A-2</a>, <a class="id" href="#A-3">A-3</a>, <a class="id ext" href="audit/auth.html#A-4" title="Audit: authentication and authorization">A-4</a>, <a class="id ext" href="audit/auth.html#A-5" title="Audit: authentication and authorization">A-5</a>, <a class="id ext" href="audit/auth.html#A-6" title="Audit: authentication and authorization">A-6</a>, <a class="id ext" href="audit/auth.html#A-7" title="Audit: authentication and authorization">A-7</a>, <a class="id ext" href="audit/auth.html#A-8" title="Audit: authentication and authorization">A-8</a>, <a class="id ext" href="audit/auth.html#A-9" title="Audit: authentication and authorization">A-9</a>, <a class="id ext" href="audit/auth.html#A-10" title="Audit: authentication and authorization">A-10</a>, <a class="id ext" href="audit/auth.html#A-35" title="Audit: authentication and authorization">A-35</a>.</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-2"><a class="hl" href="#ARD-2" aria-hidden="true">#</a>ARD-2 Authorization: one place for "who may do what"</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Role middleware <code>admin</code>, <code>teacher</code>, <code>student</code> runs on page load only (<code>bootstrap/app.php:18-26</code>). On Livewire action requests it does not run, because the app adds nothing to Livewire's persistent list (<code>vendor/livewire/livewire/src/Mechanisms/PersistentMiddleware/PersistentMiddleware.php:16-25</code>, <code>app/Providers/AppServiceProvider.php:23-28</code>; <a class="id ext" href="audit/auth.html#A-19" title="Audit: authentication and authorization">A-19</a>).</li>
+<li><span class="pill p-today">today</span>: Only one Livewire action calls a policy (<code>app/Livewire/Exam/EditExam.php:39</code>). No property uses <code>#[Locked]</code> (<code>auth.md</code> section 5). Teachers reach other teachers' records (<a class="id ext" href="audit/auth.html#A-14" title="Audit: authentication and authorization">A-14</a> to <a class="id ext" href="audit/auth.html#A-18" title="Audit: authentication and authorization">A-18</a>, <a class="id ext" href="audit/auth.html#A-26" title="Audit: authentication and authorization">A-26</a>), students reach other students' attempts (<a class="id ext" href="audit/auth.html#A-11" title="Audit: authentication and authorization">A-11</a>), and admin actions have no admin check (<a class="id ext" href="audit/auth.html#A-20" title="Audit: authentication and authorization">A-20</a> to <a class="id ext" href="audit/auth.html#A-25" title="Audit: authentication and authorization">A-25</a>, P16). Existing policies and a gate are unused or broken (<a class="id ext" href="audit/auth.html#A-32" title="Audit: authentication and authorization">A-32</a>).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Policies per model plus role middleware made persistent, and every action authorizes itself.</li>
+<li>Only checks inside each action, no persistent middleware.</li>
+<li>A permissions package (for example <code>spatie/laravel-permission</code>) with roles and permissions in the database.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 1.</p>
+<ul>
+<li>Reason: two layers. The persistent middleware closes most of <a class="id ext" href="audit/auth.html#A-19" title="Audit: authentication and authorization">A-19</a> to <a class="id ext" href="audit/auth.html#A-25" title="Audit: authentication and authorization">A-25</a> in one change; the per-action check is the safety net when a component is reused elsewhere. Option 3 is built for many roles with editable permissions; this app has three fixed roles (ERD section 3.1) and its real problem is ownership ("this teacher's exam"), which a package does not solve.</li>
+<li>Cost: medium, <code>auth.md</code> section 12 steps 2 and 3 with their tests.</li>
+<li>One policy per model a user acts on (<code>Exam</code>, <code>ExamAssignment</code>, <code>ExamTaker</code>, <code>Classroom</code>, <code>User</code>; questions through their exam); <code>admin</code>, <code>teacher</code>, <code>student</code> registered with <code>Livewire::addPersistentMiddleware</code>; every action calls <code>$this-&gt;authorize(...)</code> first.</li>
+<li>Never take <code>teacher_id</code>, <code>student_id</code> or <code>status</code> from the request (<a class="id ext" href="audit/auth.html#A-17" title="Audit: authentication and authorization">A-17</a>, <a class="id ext" href="audit/auth.html#A-26" title="Audit: authentication and authorization">A-26</a>, <a class="id ext" href="audit/backend.html#B-7" title="Audit: backend">B-7</a>, <a class="id ext" href="audit/backend.html#B-12" title="Audit: backend">B-12</a>).</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li><span class="pill p-must">must</span>: A test per route and per Livewire action proves a wrong-role or wrong-owner caller gets 403 (<code>auth.md</code> section 10; <a class="id" href="#ARD-8">ARD-8</a>).</li>
+<li><span class="pill p-must">must</span>: A code review rejects a new action without an <code>authorize</code> call.</li>
+<li>The unused gate and <code>QuestionPolicy</code> are removed or rewritten (<a class="id ext" href="audit/auth.html#A-32" title="Audit: authentication and authorization">A-32</a>).</li>
+<li>Role checks read <code>users.role</code> once <a class="id" href="#ARD-3">ARD-3</a> lands, which removes the 8-hour role cache (<a class="id ext" href="audit/auth.html#A-29" title="Audit: authentication and authorization">A-29</a>). Until then, clear that cache when a role row changes. Cost: small.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/auth.html#A-11" title="Audit: authentication and authorization">A-11</a>, <a class="id ext" href="audit/auth.html#A-13" title="Audit: authentication and authorization">A-13</a>, <a class="id ext" href="audit/auth.html#A-14" title="Audit: authentication and authorization">A-14</a>, <a class="id ext" href="audit/auth.html#A-15" title="Audit: authentication and authorization">A-15</a>, <a class="id ext" href="audit/auth.html#A-16" title="Audit: authentication and authorization">A-16</a>, <a class="id ext" href="audit/auth.html#A-17" title="Audit: authentication and authorization">A-17</a>, <a class="id ext" href="audit/auth.html#A-18" title="Audit: authentication and authorization">A-18</a>, <a class="id ext" href="audit/auth.html#A-19" title="Audit: authentication and authorization">A-19</a>, <a class="id ext" href="audit/auth.html#A-20" title="Audit: authentication and authorization">A-20</a>, <a class="id ext" href="audit/auth.html#A-21" title="Audit: authentication and authorization">A-21</a>, <a class="id ext" href="audit/auth.html#A-22" title="Audit: authentication and authorization">A-22</a>, <a class="id ext" href="audit/auth.html#A-23" title="Audit: authentication and authorization">A-23</a>, <a class="id ext" href="audit/auth.html#A-24" title="Audit: authentication and authorization">A-24</a>, <a class="id ext" href="audit/auth.html#A-25" title="Audit: authentication and authorization">A-25</a>, <a class="id ext" href="audit/auth.html#A-26" title="Audit: authentication and authorization">A-26</a>, <a class="id ext" href="audit/auth.html#A-27" title="Audit: authentication and authorization">A-27</a>, <a class="id ext" href="audit/auth.html#A-28" title="Audit: authentication and authorization">A-28</a>, <a class="id ext" href="audit/auth.html#A-32" title="Audit: authentication and authorization">A-32</a>, <a class="id ext" href="audit/backend.html#B-7" title="Audit: backend">B-7</a>, <a class="id ext" href="audit/backend.html#B-11" title="Audit: backend">B-11</a>, <a class="id ext" href="audit/backend.html#B-14" title="Audit: backend">B-14</a>, <a class="id ext" href="audit/backend.html#B-25" title="Audit: backend">B-25</a>, P16.</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-3"><a class="hl" href="#ARD-3" aria-hidden="true">#</a>ARD-3 Role model</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: A person is a <code>users</code> row plus one of <code>students</code>, <code>teachers</code> or <code>admins</code>, and the role is "whichever row is found first", cached for 8 hours (<a class="id ext" href="audit/data.html#D-07" title="Audit: data (tables, models, factories, seeders)">D-07</a>, <a class="id ext" href="audit/auth.html#A-29" title="Audit: authentication and authorization">A-29</a>, <a class="id ext" href="audit/auth.html#A-31" title="Audit: authentication and authorization">A-31</a>). The details, options and migration steps are in <a href="ERD.html"><code>ERD.md</code></a> sections 1 to 4.</li>
+</ul>
+<p><strong>Options</strong>: the two in <a href="ERD.html"><code>ERD.md</code></a> section 3.2: A, nullable columns on <code>users</code>; B, one profile table per role.</p>
+<p><span class="pill p-rec">Recommended</span>: option A, as <a href="ERD.html"><code>ERD.md</code></a> section 3.2 recommends (the owner's direction). Reason and cost are given there: about 40 files change, and code checks the role whenever it stores a user id as a student or a teacher.</p>
+<p><strong>Consequences</strong></p>
+<ul>
+<li><code>HasEntity</code> and <code>EntityResolver</code> go, and with them the stale cache and the "wrong user" bug (<a class="id ext" href="audit/auth.html#A-29" title="Audit: authentication and authorization">A-29</a>, <a class="id ext" href="audit/auth.html#A-30" title="Audit: authentication and authorization">A-30</a>, <a class="id ext" href="audit/backend.html#B-38" title="Audit: backend">B-38</a>, <a class="id ext" href="audit/backend.html#B-41" title="Audit: backend">B-41</a>, <a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a>).</li>
+<li><span class="pill p-must">must</span>: The policies of <a class="id" href="#ARD-2">ARD-2</a> check <code>users.role</code> before storing a user id as a student or a teacher, because the database cannot (ERD section 3.2, "Database guards").</li>
+<li><span class="pill p-must">must</span>: The migration follows the five steps of <a href="ERD.html"><code>ERD.md</code></a> section 4, each a separate release, with a backup in step 0 and another just before step 4.</li>
+<li>Login uses <code>users.login_id</code> (<a class="id" href="#ARD-1">ARD-1</a>).</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/data.html#D-02" title="Audit: data (tables, models, factories, seeders)">D-02</a>, <a class="id ext" href="audit/data.html#D-05" title="Audit: data (tables, models, factories, seeders)">D-05</a>, <a class="id ext" href="audit/data.html#D-07" title="Audit: data (tables, models, factories, seeders)">D-07</a>, <a class="id ext" href="audit/data.html#D-08" title="Audit: data (tables, models, factories, seeders)">D-08</a>, <a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a>, <a class="id ext" href="audit/auth.html#A-29" title="Audit: authentication and authorization">A-29</a>, <a class="id ext" href="audit/auth.html#A-30" title="Audit: authentication and authorization">A-30</a>, <a class="id ext" href="audit/auth.html#A-31" title="Audit: authentication and authorization">A-31</a>, <a class="id ext" href="audit/auth.html#A-34" title="Audit: authentication and authorization">A-34</a>, <a class="id ext" href="audit/backend.html#B-38" title="Audit: backend">B-38</a>, <a class="id ext" href="audit/backend.html#B-41" title="Audit: backend">B-41</a>.</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-4"><a class="hl" href="#ARD-4" aria-hidden="true">#</a>ARD-4 Where logic lives</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Logic is spread over controllers, 45 Livewire classes, 11 service classes and models, with no rule for which goes where; Livewire actions write to the database directly (<code>backend.md</code> section 1). Starting, saving and submitting an exam exist twice, once per attempt page (<a class="id ext" href="audit/backend.html#B-5" title="Audit: backend">B-5</a>). The server checks neither the exam window nor the time limit (<a class="id ext" href="audit/backend.html#B-13" title="Audit: backend">B-13</a>, <a class="id ext" href="audit/backend.html#B-16" title="Audit: backend">B-16</a>, <a class="id ext" href="audit/auth.html#A-13" title="Audit: authentication and authorization">A-13</a>). Models read the logged-in user (<a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a>). Errors are caught and dropped (<a class="id ext" href="audit/backend.html#B-43" title="Audit: backend">B-43</a>).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Keep the current mix and fix bugs in place.</li>
+<li>Thin controllers and Livewire components that call one action class per use case; read queries stay in the existing query services.</li>
+<li>Move the logic into the models.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 2.</p>
+<ul>
+<li>Reason: the exam life cycle is the part that must be right during an exam, and today it is written twice (<a class="id ext" href="audit/backend.html#B-5" title="Audit: backend">B-5</a>). One action class per step (start attempt, save answer, submit attempt, close expired attempts, grade assignment) gives one place to fix and to test, and the same class can run from a web request, a queued job or a scheduled command. Option 3 makes models depend on the request, which is the <a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a> bug.</li>
+<li>Cost: a refactor per area, done only after that area has tests (<a class="id" href="#ARD-8">ARD-8</a>).</li>
+<li>A controller or Livewire action validates, authorizes (<a class="id" href="#ARD-2">ARD-2</a>) and calls one action class; it does not write to the database. Actions take the user as an argument and never call <code>auth()</code> (<a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a>).</li>
+<li>Starting an attempt and saving an answer check the window, status and time limit on the server (<a class="id ext" href="audit/backend.html#B-13" title="Audit: backend">B-13</a>, <a class="id ext" href="audit/backend.html#B-16" title="Audit: backend">B-16</a>, <a class="id ext" href="audit/auth.html#A-13" title="Audit: authentication and authorization">A-13</a>). Exam status changes in one place, from a fixed list (<a class="id ext" href="audit/backend.html#B-12" title="Audit: backend">B-12</a>, <a class="id ext" href="audit/backend.html#B-17" title="Audit: backend">B-17</a>).</li>
+<li>An action throws on failure; the caller shows the message and calls <code>report()</code> (<a class="id ext" href="audit/backend.html#B-43" title="Audit: backend">B-43</a>, <a class="id ext" href="audit/backend.html#B-50" title="Audit: backend">B-50</a>). No <code>dd()</code> in application code (<a class="id ext" href="audit/backend.html#B-15" title="Audit: backend">B-15</a>).</li>
+<li><span class="pill p-open">open</span>: Where do action classes go? Recommended answer: <code>app/Actions/&lt;Area&gt;/</code>, for example <code>app/Actions/Attempt/SubmitAttempt.php</code>. It is a new base folder, so it needs the owner's approval (project rules).</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li><span class="pill p-ok">accepted</span> (Q-7, owner 2026-12-09, <code>docs/DECISIONS.md:6</code>): only the controller attempt page survives; the Livewire attempt page and its route go (<a class="id ext" href="audit/backend.html#B-5" title="Audit: backend">B-5</a>, <a class="id ext" href="audit/auth.html#A-11" title="Audit: authentication and authorization">A-11</a>, <a class="id ext" href="audit/auth.html#A-12" title="Audit: authentication and authorization">A-12</a>). This overturns the earlier line <code>docs/DECISIONS.md:28</code> (the Livewire attempt is live).</li>
+<li>Dead controllers, stub routes and the unused <code>AddQuestion</code> component go in the same area refactors (<a class="id ext" href="audit/backend.html#B-1" title="Audit: backend">B-1</a> to <a class="id ext" href="audit/backend.html#B-4" title="Audit: backend">B-4</a>, <a class="id ext" href="audit/auth.html#A-27" title="Audit: authentication and authorization">A-27</a>).</li>
+<li>A scheduled command closes expired attempts and opens or closes assignments on time (<a class="id ext" href="audit/backend.html#B-19" title="Audit: backend">B-19</a>, <a class="id ext" href="PRD.html#T-9" title="PRD: NIC-Quiz">T-9</a>); it needs the <code>scheduler</code> container (<a class="id" href="#ARD-9">ARD-9</a>).</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/backend.html#B-1" title="Audit: backend">B-1</a>, <a class="id ext" href="audit/backend.html#B-2" title="Audit: backend">B-2</a>, <a class="id ext" href="audit/backend.html#B-3" title="Audit: backend">B-3</a>, <a class="id ext" href="audit/backend.html#B-4" title="Audit: backend">B-4</a>, <a class="id ext" href="audit/backend.html#B-5" title="Audit: backend">B-5</a>, <a class="id ext" href="audit/backend.html#B-12" title="Audit: backend">B-12</a>, <a class="id ext" href="audit/backend.html#B-13" title="Audit: backend">B-13</a>, <a class="id ext" href="audit/backend.html#B-15" title="Audit: backend">B-15</a>, <a class="id ext" href="audit/backend.html#B-16" title="Audit: backend">B-16</a>, <a class="id ext" href="audit/backend.html#B-17" title="Audit: backend">B-17</a>, <a class="id ext" href="audit/backend.html#B-19" title="Audit: backend">B-19</a>, <a class="id ext" href="audit/backend.html#B-43" title="Audit: backend">B-43</a>, <a class="id ext" href="audit/data.html#D-14" title="Audit: data (tables, models, factories, seeders)">D-14</a>, <a class="id ext" href="audit/auth.html#A-12" title="Audit: authentication and authorization">A-12</a>, <a class="id ext" href="audit/auth.html#A-13" title="Audit: authentication and authorization">A-13</a>, <a class="id ext" href="audit/auth.html#A-27" title="Audit: authentication and authorization">A-27</a>.</p>
+<p><strong>Status: partly accepted</strong> (Q-7, owner 2026-12-09); the rest <span class="pill p-open">proposed</span>.</p>
+<hr>
+<h2 id="ARD-5"><a class="hl" href="#ARD-5" aria-hidden="true">#</a>ARD-5 Essay scoring: queue, retries, what users see, cost limits</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Grading runs inside the teacher's web request, one OpenAI call per essay question (<code>app/Livewire/Grade/Teacher/TeacherGradeIndex.php:21</code>, <code>app/Services/Grade/CorrectionService.php:222-243</code>; <a class="id ext" href="audit/backend.html#B-26" title="Audit: backend">B-26</a>). It has no timeout or retry (<a class="id ext" href="audit/backend.html#B-28" title="Audit: backend">B-28</a>), crashes on an API error (<a class="id" href="#B-27">B-27</a>), gives half the points to a blank essay (<a class="id ext" href="audit/backend.html#B-29" title="Audit: backend">B-29</a>), can give one student another's embedding (<a class="id ext" href="audit/backend.html#B-30" title="Audit: backend">B-30</a>), and can run while the exam is open (<a class="id ext" href="audit/backend.html#B-20" title="Audit: backend">B-20</a>).</li>
+<li><span class="pill p-today">today</span>: A queue is configured but unused (<code>config/queue.php:16</code>; <a class="id ext" href="audit/backend.html#B-37" title="Audit: backend">B-37</a>). Nothing counts calls or tokens (<a class="id ext" href="audit/backend.html#B-36" title="Audit: backend">B-36</a>). Grades are visible as soon as they exist (<a class="id ext" href="PRD.html#S-11" title="PRD: NIC-Quiz">S-11</a>).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Keep grading in the request; add a timeout, retries and error handling.</li>
+<li>One queued job per assignment: timeout, retries with back-off, a lock so one assignment is graded once at a time, and a state the teacher can see.</li>
+<li>One job per essay question, grouped in a Laravel job batch.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 2.</p>
+<ul>
+<li>Reason: it meets "scoring never blocks the teacher's page, and a failed run says so and can be retried" (PRD, Teacher, must) with the least moving parts. Assuming a class of about 32 students (class size is open, PRD section 6; the figure is from <code>data.md</code> <a class="id ext" href="audit/data.html#D-12" title="Audit: data (tables, models, factories, seeders)">D-12</a>, line 400), one job is a few API calls. Option 3 adds progress per question, which the school does not need yet. Option 1 still blocks the page and hits the web server time limit.</li>
+<li>Cost: medium: a job class (the grading action of <a class="id" href="#ARD-4">ARD-4</a>), a queue worker in production (<a class="id" href="#ARD-9">ARD-9</a>), and tests with <code>Http::fake()</code> (<a class="id" href="#ARD-8">ARD-8</a>).</li>
+<li>The job is unique per assignment (<code>ShouldBeUnique</code>), so a second click does not start a second run (<a class="id ext" href="audit/backend.html#B-26" title="Audit: backend">B-26</a>), and it runs only after the assignment window has closed (<a class="id ext" href="audit/backend.html#B-20" title="Audit: backend">B-20</a>).</li>
+<li>The teacher's state ("grading", "failed, retry", "done") is kept in the cache with the lock, so the ERD tables do not change; a column on <code>exam_assignments</code> would survive a cache clear but changes <a href="ERD.html"><code>ERD.md</code></a> section 3.3.</li>
+<li id="B-27" class="finding"><a class="id" href="#B-27">B-27</a> to <a class="id ext" href="audit/backend.html#B-30" title="Audit: backend">B-30</a> and <a class="id ext" href="audit/backend.html#B-32" title="Audit: backend">B-32</a> are fixed under any option; their rules go into the TRD.</li>
+<li>Depends on Q-6: the student sees "being graded" until the teacher releases results (<a class="id ext" href="PRD.html#T-14" title="PRD: NIC-Quiz">T-14</a>).</li>
+<li>What the essay score means is a PRD decision (Q-5); this record only stores the AI score.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li>Re-grading uses stored vectors (<a class="id" href="#ARD-6">ARD-6</a>), so it costs API calls only for new or changed answers.</li>
+<li>Each run logs one line with the assignment id, the number of API calls and the tokens used, no answer text (<a class="id ext" href="audit/backend.html#B-36" title="Audit: backend">B-36</a>, <a class="id ext" href="audit/backend.html#B-50" title="Audit: backend">B-50</a>). Cost: small.</li>
+<li><span class="pill p-must">must</span>: Production runs a supervised queue worker, or grading never happens (<a class="id" href="#ARD-9">ARD-9</a>).</li>
+<li><span class="pill p-open">open</span>: What is the spending limit? Recommended answer: a monthly budget on the OpenAI project that owns the key, read against the log line above; no limit in the app for now.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/backend.html#B-20" title="Audit: backend">B-20</a>, <a class="id ext" href="audit/backend.html#B-26" title="Audit: backend">B-26</a>, <a class="id" href="#B-27">B-27</a>, <a class="id ext" href="audit/backend.html#B-28" title="Audit: backend">B-28</a>, <a class="id ext" href="audit/backend.html#B-29" title="Audit: backend">B-29</a>, <a class="id ext" href="audit/backend.html#B-30" title="Audit: backend">B-30</a>, <a class="id ext" href="audit/backend.html#B-32" title="Audit: backend">B-32</a>, <a class="id ext" href="audit/backend.html#B-36" title="Audit: backend">B-36</a>, <a class="id ext" href="audit/backend.html#B-37" title="Audit: backend">B-37</a>.</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-6"><a class="hl" href="#ARD-6" aria-hidden="true">#</a>ARD-6 Embedding storage</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Two JSON places exist for vectors, <code>questions.ref_answer_embed</code> (<code>database/migrations/2025_07_10_063244_create_questions_table.php:27</code>) and <code>embeddings.answer_embedding</code> with <code>similarity_score</code> (<code>database/migrations/2025_08_16_042855_create_embeddings_table.php:20-21</code>). No code reads or writes them; every grading run pays for every vector again, and the similarity behind a score is lost (<a class="id ext" href="audit/data.html#D-12" title="Audit: data (tables, models, factories, seeders)">D-12</a>, <a class="id ext" href="audit/backend.html#B-31" title="Audit: backend">B-31</a>). <code>embeddings.answer_id</code> is not unique (<a class="id ext" href="audit/data.html#D-09" title="Audit: data (tables, models, factories, seeders)">D-09</a>).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Store nothing (today).</li>
+<li>JSON in the existing columns, with the model name and a unique <code>answer_id</code>.</li>
+<li>Binary columns with packed numbers, about four times smaller than JSON, not readable by hand.</li>
+<li>A vector database or a vector column type in the database.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 2, the columns already listed in <a href="ERD.html"><code>ERD.md</code></a> section 3.3.</p>
+<ul>
+<li>Reason: the app never searches by vector; it only compares one answer with one reference. A vector database is built for searching millions of vectors. At school scale (assumed one class of about 32 and a few essays per exam; class size is open, PRD section 6, <code>data.md</code> line 400) JSON is small enough, and it is already in the schema.</li>
+<li>Cost: small, one write in the grading action, the invalidation rules, and an additive migration in g1 (<a href="ERD.html"><code>ERD.md</code></a> section 4, <a href="TRD.html"><code>TRD.md</code></a> section 3).</li>
+<li>Vectors are stored with their model name; a changed answer drops its vector, a changed reference refetches only the reference vector, and a vector from another model counts as missing. The exact rules go into the TRD.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li>A score can be explained later, because the similarity behind it is kept (<a class="id ext" href="audit/data.html#D-12" title="Audit: data (tables, models, factories, seeders)">D-12</a>).</li>
+<li>The model name moves to configuration instead of code (<a class="id ext" href="audit/backend.html#B-36" title="Audit: backend">B-36</a>).</li>
+<li><span class="pill p-open">open</span>: Are stored vectors deleted after some time? Recommended answer: no; they are small, and keeping them lets a teacher re-check a disputed score.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/data.html#D-09" title="Audit: data (tables, models, factories, seeders)">D-09</a> (<code>embeddings.answer_id</code>), <a class="id ext" href="audit/data.html#D-12" title="Audit: data (tables, models, factories, seeders)">D-12</a>, <a class="id ext" href="audit/backend.html#B-31" title="Audit: backend">B-31</a>, <a class="id ext" href="audit/backend.html#B-36" title="Audit: backend">B-36</a>.</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-7"><a class="hl" href="#ARD-7" aria-hidden="true">#</a>ARD-7 Front-end structure</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: Five layouts, each with its own head (<code>frontend.md</code> section 4). Scripts come from the Vite bundle and two CDN hosts, jsDelivr and unpkg, some without a fixed version (<a class="id ext" href="audit/frontend.html#F-18" title="Audit: frontend">F-18</a>, <a class="id ext" href="audit/frontend.html#F-19" title="Audit: frontend">F-19</a>). One bundle loads every page's code, including an unused icon set (<code>resources/js/app.js:1-15</code>; <a class="id ext" href="audit/frontend.html#F-20" title="Audit: frontend">F-20</a>). Alpine is loaded two ways, the copy Livewire ships and a jsDelivr copy (<code>resources/views/exam-attempt/layout.blade.php:17-19</code>, <code>resources/views/layout/secondary.blade.php:9</code>; <a class="id ext" href="audit/frontend.html#F-19" title="Audit: frontend">F-19</a>); a third copy sits in dead files (<a class="id ext" href="audit/frontend.html#F-22" title="Audit: frontend">F-22</a>). Old components live next to the m2 ones (<a class="id ext" href="audit/frontend.html#F-28" title="Audit: frontend">F-28</a> to <a class="id ext" href="audit/frontend.html#F-30" title="Audit: frontend">F-30</a>).</li>
+<li><span class="pill p-today">today</span>: m2 fixed the target folders (<code>docs/specs/m2-ui-foundation.md</code>, "Target structure"); m4 in <code>docs/GOALS.md</code> is "one layout per context, views grouped by role and feature, page scripts loaded per page, unused views and duplicate components gone".</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Stay on Blade, Livewire and Alpine; carry out the m2 target structure in m4.</li>
+<li>Rewrite the front end as a single-page app (Inertia with Vue or React).</li>
+<li>Keep the current structure and only remove the CDN scripts.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 1.</p>
+<ul>
+<li>Reason: m2 built the B2 components in Blade, and m3, m5 and m6 build on them. Option 2 throws that work away and changes how every page talks to the server. Option 3 leaves five heads to fix every time (<a class="id ext" href="audit/frontend.html#F-14" title="Audit: frontend">F-14</a> to <a class="id ext" href="audit/frontend.html#F-17" title="Audit: frontend">F-17</a>).</li>
+<li>Cost: m4 itself, after m3. The CDN removal is small and comes earlier (below).</li>
+<li>One layout per context (<code>student</code>, <code>exam</code>, <code>auth</code>, then teacher and admin in m5 and m6), all with the same head. One Alpine, the copy Livewire ships, through Vite (<a class="id ext" href="audit/frontend.html#F-19" title="Audit: frontend">F-19</a>, <a class="id ext" href="audit/frontend.html#F-22" title="Audit: frontend">F-22</a>).</li>
+<li>Depends on Q-9: no script or stylesheet from a CDN (<a class="id ext" href="audit/frontend.html#F-18" title="Audit: frontend">F-18</a>); the CDN tags and unused Lucide go in m3 for the student and exam pages (<a class="id ext" href="audit/frontend.html#F-20" title="Audit: frontend">F-20</a>). Cost: small.</li>
+<li><span class="pill p-ok">accepted</span> (Q-7, owner 2026-12-09, <code>docs/DECISIONS.md:6</code>): m3 rebuilds the controller exam page with Alpine. This overturns <code>docs/DECISIONS.md:28</code> (the Livewire attempt is live, the controller one is not rebuilt).</li>
+<li>Upgrade Tailwind 4, Vite 7 and Livewire 4 (if released and supported) inside m4, in one step (<a class="id ext" href="audit/backend.html#B-54" title="Audit: backend">B-54</a>, <code>backend.md</code> section 10). Cost: about a day plus a visual check of every page.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li>Follows from Q-7 (accepted): the m3 spec is changed before m3 starts so that it rebuilds the controller exam page, not the Livewire one (<a class="id ext" href="audit/frontend.html#F-1" title="Audit: frontend">F-1</a>, <code>frontend.md</code> Q-F1).</li>
+<li>Folder moves and the removal of old components follow the m2 "Target structure" (<a class="id ext" href="audit/frontend.html#F-28" title="Audit: frontend">F-28</a> to <a class="id ext" href="audit/frontend.html#F-30" title="Audit: frontend">F-30</a>); the file list goes into the TRD.</li>
+<li>The exam page no longer depends on a CDN being reachable from the school network (<a class="id ext" href="audit/frontend.html#F-19" title="Audit: frontend">F-19</a>).</li>
+<li>Teacher and admin pages keep the old look until m5 and m6 (<code>frontend.md</code> section 6).</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/frontend.html#F-1" title="Audit: frontend">F-1</a>, <a class="id ext" href="audit/frontend.html#F-14" title="Audit: frontend">F-14</a>, <a class="id ext" href="audit/frontend.html#F-15" title="Audit: frontend">F-15</a>, <a class="id ext" href="audit/frontend.html#F-16" title="Audit: frontend">F-16</a>, <a class="id ext" href="audit/frontend.html#F-17" title="Audit: frontend">F-17</a>, <a class="id ext" href="audit/frontend.html#F-18" title="Audit: frontend">F-18</a>, <a class="id ext" href="audit/frontend.html#F-19" title="Audit: frontend">F-19</a>, <a class="id ext" href="audit/frontend.html#F-20" title="Audit: frontend">F-20</a>, <a class="id ext" href="audit/frontend.html#F-21" title="Audit: frontend">F-21</a>, <a class="id ext" href="audit/frontend.html#F-22" title="Audit: frontend">F-22</a>, <a class="id ext" href="audit/frontend.html#F-23" title="Audit: frontend">F-23</a>, <a class="id ext" href="audit/frontend.html#F-28" title="Audit: frontend">F-28</a>, <a class="id ext" href="audit/frontend.html#F-29" title="Audit: frontend">F-29</a>, <a class="id ext" href="audit/frontend.html#F-30" title="Audit: frontend">F-30</a>, <a class="id ext" href="audit/backend.html#B-52" title="Audit: backend">B-52</a>, <a class="id ext" href="audit/backend.html#B-54" title="Audit: backend">B-54</a>.</p>
+<p><strong>Status: partly accepted</strong> (Q-7, owner 2026-12-09); the rest <span class="pill p-open">proposed</span>.</p>
+<hr>
+<h2 id="ARD-8"><a class="hl" href="#ARD-8" aria-hidden="true">#</a>ARD-8 Tests</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: No test covers any business behaviour: not login, roles, the exam life cycle or grading (<a class="id ext" href="audit/backend.html#B-51" title="Audit: backend">B-51</a>; <code>backend.md</code> section 9 table; <code>auth.md</code> section 10). Tests run on PHPUnit 12 with in-memory SQLite (<code>phpunit.xml:26-27</code>); factories exist for 14 models but lag the schema (<a class="id ext" href="audit/data.html#D-16" title="Audit: data (tables, models, factories, seeders)">D-16</a>). <code>.agentic.json</code> switches on only the smoke suite.</li>
+<li><span class="pill p-today">today</span>: Agents may run tests inside agent worktrees (<code>docs/DECISIONS.md</code>, 2026-12-08).</li>
+</ul>
+<p><strong>Options</strong></p>
+<ol>
+<li>Feature tests (Laravel HTTP and Livewire test helpers) per area, written before that area is refactored, plus unit tests for pure logic; OpenAI faked with <code>Http::fake()</code>.</li>
+<li>Browser tests (Dusk or Playwright) for the main flows.</li>
+<li>Keep tests for the UI components only and test by hand.</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 1.</p>
+<ul>
+<li>Reason: the risks are on the server: who may call what, when an attempt opens and closes, how a score is computed. Feature tests reach all of that without a browser, run in seconds on SQLite, and fit the rule that nothing listens on a port (<code>.agentic/core/workflow.md</code> section 5). Option 2 needs a running server and is slow; option 3 is how the bugs in the audits went unnoticed.</li>
+<li>Cost: part of each milestone; the first set before the auth work is about a medium task.</li>
+<li><span class="pill p-must">must</span>: before an area is refactored, it has tests of its current correct behaviour and of the fixed bug: auth (<code>auth.md</code> section 10), the exam life cycle and grading (PRD section 6; <a class="id" href="#B-27">B-27</a>, <a class="id ext" href="audit/backend.html#B-29" title="Audit: backend">B-29</a>, <a class="id ext" href="audit/backend.html#B-30" title="Audit: backend">B-30</a>), and the step 0 tests of <a href="ERD.html"><code>ERD.md</code></a> section 4 for the role change.</li>
+<li><span class="pill p-rec">recommended</span> suites in <code>.agentic.json</code>: smoke stays on; switch on <code>integration</code> and <code>unit</code> from the auth milestone; <code>regression</code> means every bug fix adds its test.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li>Factories are completed first, because the tests need them (<a class="id ext" href="audit/data.html#D-16" title="Audit: data (tables, models, factories, seeders)">D-16</a>).</li>
+<li>Production runs MySQL in a container (<a class="id" href="#ARD-9">ARD-9</a>, accepted), and tests on SQLite miss where keys and indexes behave differently (<a class="id ext" href="audit/data.html#D-10" title="Audit: data (tables, models, factories, seeders)">D-10</a>). <span class="pill p-rec">recommended</span>: CI runs the whole suite on a MySQL 8 service as well, from o1 (<a class="id" href="#ARD-9">ARD-9</a>, deploy step 1); agents keep SQLite in their worktrees (<code>CLAUDE.md</code>). Cost: a few CI minutes per push.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/backend.html#B-51" title="Audit: backend">B-51</a>, <a class="id ext" href="audit/data.html#D-16" title="Audit: data (tables, models, factories, seeders)">D-16</a>, <a class="id ext" href="audit/auth.html#A-11" title="Audit: authentication and authorization">A-11</a>, <a class="id ext" href="audit/auth.html#A-14" title="Audit: authentication and authorization">A-14</a>, <a class="id ext" href="audit/auth.html#A-19" title="Audit: authentication and authorization">A-19</a>, <a class="id ext" href="audit/auth.html#A-1" title="Audit: authentication and authorization">A-1</a> (each through the tests that must exist first).</p>
+<p><strong>Status: proposed</strong></p>
+<hr>
+<h2 id="ARD-9"><a class="hl" href="#ARD-9" aria-hidden="true">#</a>ARD-9 Deployment and configuration</h2>
+<p><strong>Context</strong></p>
+<ul>
+<li><span class="pill p-today">today</span>: <code>.github/workflows/ci.yml</code> deploys on every push to <code>main</code> over SSH (<code>ci.yml:3-5</code>, <code>:16-23</code>). On the server it runs <code>php artisan down</code>, <code>git pull</code>, <code>composer install --no-dev --no-scripts</code>, <code>migrate --force</code>, <code>npm install</code>, <code>npm run build</code>, <code>optimize</code>, <code>up</code> and <code>queue:restart</code> (<code>ci.yml:26-43</code>). It runs no tests and takes no backup before migrating. <code>.agentic.json</code> says <code>deploy_target: none</code>.</li>
+<li><span class="pill p-today">today</span>: <code>--no-scripts</code> (<code>ci.yml:32</code>) means the <code>ide-helper</code> scripts of <a class="id ext" href="audit/backend.html#B-47" title="Audit: backend">B-47</a> do not run there; <code>package:discover</code> runs on its own (<code>ci.yml:34</code>).</li>
+<li><span class="pill p-today">today</span>: <code>.env.example</code> lacks the OpenAI key (<a class="id ext" href="audit/backend.html#B-46" title="Audit: backend">B-46</a>), sets debug on (<a class="id ext" href="audit/backend.html#B-48" title="Audit: backend">B-48</a>), uses the database for cache, queue and sessions (<a class="id ext" href="audit/backend.html#B-49" title="Audit: backend">B-49</a>), and sets <code>APP_TIMEZONE=UTC</code> (<code>.env.example:5</code>; <code>backend.md</code> section 7). The repo says nothing about the server's PHP version, database engine, queue worker, scheduler, HTTPS or backups.</li>
+<li><span class="pill p-today">today</span>: Redis is half set up: <code>predis/predis</code> is installed (<code>composer.json:17</code>, v3.8.0 in <code>composer.lock:3338-3339</code>), but the Redis client defaults to <code>phpredis</code> (<code>config/database.php:146</code>, <code>.env.example:46</code>), so the installed package is never used (<a class="id ext" href="audit/backend.html#B-49" title="Audit: backend">B-49</a>). Maintenance mode is kept in a file (<code>.env.example:12</code>), logs go to files (<code>.env.example:19</code>), and <code>bootstrap/app.php</code> trusts no proxy; the health route <code>/up</code> exists (<code>bootstrap/app.php:15</code>). The only uploads are the admin's student and teacher imports, held in Livewire's temporary folder under <code>storage/app</code> (<code>app/Livewire/Admin/Student/Upload.php:14</code>, <code>app/Livewire/Admin/Teacher/Upload.php:14</code>).</li>
+<li><span class="pill p-today">today</span>: No <code>Dockerfile</code> or compose file exists. Tests run on in-memory SQLite only (<a class="id" href="#ARD-8">ARD-8</a>).</li>
+</ul>
+<p><span class="pill p-ok">Accepted</span> (owner, 2026-12-09, <code>docs/DECISIONS.md:5-6</code>; recorded, not re-argued):</p>
+<ul>
+<li><span class="pill p-ok">accepted</span>: The project runs in Docker so it can move to any server: one <code>Dockerfile</code> and one <code>compose.yaml</code> in the repo; the database, Redis and the rest run as containers.</li>
+<li><span class="pill p-ok">accepted</span>: The app container is FrankenPHP: one process that serves HTTP and runs PHP. Laravel Octane stays possible later and is not turned on now.</li>
+<li><span class="pill p-ok">accepted</span>: Redis is used for cache, sessions and the queue. This answers Q-D5 (below).</li>
+<li><span class="pill p-ok">accepted</span>: The live exam page is the controller page with Alpine.js (PRD Q-7, answered as recommended; <a class="id" href="#ARD-4">ARD-4</a> and <a class="id" href="#ARD-7">ARD-7</a>).</li>
+</ul>
+<p><strong>Options</strong> (only for how a release reaches the server; the rest is accepted above):</p>
+<ol>
+<li>Keep the SSH deploy of today, but run <code>docker compose build</code> on the server after <code>git pull</code>.</li>
+<li>Build the image in CI, test it there, push it to a registry with the commit as its tag; the deploy step on the server only pulls that tag, backs up, migrates and swaps containers.</li>
+<li>A managed platform (Laravel Cloud, Forge with Docker). A cost and hosting decision for the owner; out of reach of the accepted "move to any server".</li>
+</ol>
+<p><span class="pill p-rec">Recommended</span>: option 2, with the parts below.</p>
+<ul>
+<li>Reason: the server then needs only Docker; it never runs Composer or npm, so a release cannot fail half-way through a build, and the image that passed the tests is the one that runs. Option 1 keeps today's gaps: the build and the tests happen on the live server, and a failed build leaves the site down.</li>
+<li>Cost: medium: a <code>Dockerfile</code>, a <code>compose.yaml</code>, a rewritten <code>ci.yml</code>, a registry, Docker on the server, and moving today's database into the MySQL container once. This is milestone o1; no Dockerfile or compose file is written in d1.</li>
+</ul>
+<p><em>Compared with today's deploy</em> (<code>ci.yml:26-43</code>):</p>
+<div class="tw"><table><thead><tr><th></th><th>Today: SSH, <code>git pull</code> on the server</th><th>Recommended: image built in CI</th></tr></thead><tbody><tr><td>Tests</td><td>none</td><td>full suite in CI, also on MySQL 8, before the image is pushed</td></tr><tr><td>Build</td><td>Composer and npm on the live server, during <code>down</code></td><td>once in CI; the server only pulls</td></tr><tr><td>Backup</td><td>none</td><td><code>mysqldump</code> before every <code>migrate</code></td></tr><tr><td>Roll back</td><td><code>git</code> by hand, rebuild on the server</td><td>start the previous image tag; the database comes back only from the backup</td></tr><tr><td>Server needs</td><td>PHP, Composer, Node, a worker and cron set up by hand</td><td>Docker and one env file</td></tr></tbody></table></div>
+<p>**Recommended: services in <code>compose.yaml</code>**</p>
+<ul>
+<li><code>app</code>: the FrankenPHP image, PHP 8.4 (Q-D1), serves HTTP. Health check: <code>GET /up</code> (<code>bootstrap/app.php:15</code>).</li>
+<li><code>worker</code>: the same image, command <code>php artisan queue:work redis --max-time=3600</code>. Docker's restart policy (<code>unless-stopped</code>) replaces Supervisor: a worker that stops is started again, and <code>--max-time</code> recycles it hourly. A new image means a new worker container, so <code>queue:restart</code> (<code>ci.yml:43</code>) is no longer needed. Needed by <a class="id" href="#ARD-5">ARD-5</a>.</li>
+<li><code>scheduler</code>: the same image, command <code>php artisan schedule:work</code>; exactly one of it. It replaces cron. Needed by <a class="id" href="#ARD-4">ARD-4</a> (opening and closing assignments on time).</li>
+<li><code>mysql</code>: MySQL 8 (the accepted "database as a container"; 8 is recommended, Q-D1), health check <code>mysqladmin ping</code>. Its port is not published to the outside.</li>
+<li><code>redis</code>: Redis 7 with append-only persistence on, health check <code>redis-cli ping</code>. Not published to the outside.</li>
+<li><code>app</code>, <code>worker</code> and <code>scheduler</code> wait for <code>mysql</code> and <code>redis</code> to be healthy (<code>depends_on: condition: service_healthy</code>).</li>
+<li>Volumes: <code>mysql-data</code>, <code>redis-data</code>, <code>storage</code> for <code>storage/app</code> (the import uploads above, and anything stored later), and, in the own-certificates case only (Q-D8), one for FrankenPHP's Caddy data so a restart keeps its certificates. Logs go to standard error (<code>LOG_CHANNEL=stderr</code>), so <code>docker compose logs</code> shows them and no log volume fills up.</li>
+<li>Cost: small once the image exists; three containers from one image cost no extra build.</li>
+</ul>
+<p><strong>Recommended: what is in the image and what comes from outside</strong></p>
+<ul>
+<li>Baked in: the code; <code>composer install --no-dev --optimize-autoloader --no-scripts</code>, then <code>php artisan package:discover</code>, because the <code>ide-helper</code> scripts fail without dev packages (<a class="id ext" href="audit/backend.html#B-47" title="Audit: backend">B-47</a>); assets built by <code>npm ci &amp;&amp; npm run build</code> in a separate Node build stage (Node is not in the final image); the PHP extensions the app needs, including <code>pdo_mysql</code>, <code>redis</code> and <code>pcntl</code> (the queue worker needs <code>pcntl</code> to enforce <code>--timeout</code> and to stop cleanly on SIGTERM when a deploy replaces it); OPcache on.</li>
+<li>From the environment: everything in <code>.env.example</code>, with <code>APP_KEY</code>, database and Redis passwords and <code>OPEN_AI_API_KEY</code> among them (<a class="id ext" href="audit/backend.html#B-46" title="Audit: backend">B-46</a>). <code>php artisan optimize</code> runs when the container starts, not at build time, because the cached config must hold the server's values.</li>
+<li>Secrets: one <code>.env</code> file on the server next to <code>compose.yaml</code>, readable only by root (mode 600), passed in with <code>env_file:</code>. Never in the image, the repo or a CI log. CI holds only the registry and SSH secrets. Cost: that file must be backed up with the database; losing <code>APP_KEY</code> logs everyone out and makes encrypted values unreadable. Docker secrets (one file per secret) are safer against <code>docker inspect</code> but need code to read files; not now.</li>
+</ul>
+<p><strong>Recommended: Redis client</strong>: phpredis, the PHP extension, built into the image; remove <code>predis/predis</code> (<a class="id ext" href="audit/backend.html#B-49" title="Audit: backend">B-49</a>, <a class="id ext" href="audit/backend.html#B-52" title="Audit: backend">B-52</a>).</p>
+<ul>
+<li>Reason: the config already selects phpredis (<code>config/database.php:146</code>, <code>.env.example:46</code>), so no config changes; the extension is faster than the PHP library; and the image is ours, so installing an extension is one line. Predis only helps where extensions cannot be installed, which is not this case.</li>
+<li>Cost: one extension in the <code>Dockerfile</code>; removing a Composer package needs the owner's approval (project rules).</li>
+</ul>
+<p><strong>Recommended: HTTPS, and does nginx need to be inside Docker?</strong></p>
+<ul>
+<li>In plain words: <strong>no</strong>. FrankenPHP is itself a web server (it is built on Caddy). It serves the pages, runs PHP, and gets and renews its own HTTPS certificates. No nginx container is added in any case.</li>
+<li>If the server hosts only this app: FrankenPHP listens on ports 80 and 443 and handles the certificates itself (<code>SERVER_NAME</code> set to the domain, its certificate data on a volume so a restart does not request new ones). Nothing else runs in front of it.</li>
+<li>If the server already hosts other sites behind its own nginx (or another proxy): keep that nginx on the host as it is, add one site that forwards this domain to the app container, whose port is published on <code>127.0.0.1</code> only. That nginx keeps the certificates; FrankenPHP serves plain HTTP behind it. Laravel must then trust that proxy (<code>trustProxies</code> in <code>bootstrap/app.php</code>, absent today) so it sees HTTPS, builds <code>https://</code> links and sends the <code>secure</code> session cookie. Cost: one nginx site and one line of code.</li>
+<li>Which case applies is Q-D8.</li>
+</ul>
+<p><strong>Recommended: sessions, deploys and exams</strong></p>
+<ul>
+<li>Sessions live in Redis, not in the app container, so replacing the app container on a deploy keeps every student logged in. Redis keeps them across its own restart because of append-only persistence on <code>redis-data</code>. Cost: Redis memory; a school's sessions are small.</li>
+<li>The switch from the database store to Redis (<code>.env.example:31</code>, <code>:39</code>, <code>:41</code>) logs every user out once and drops the cache; it happens with no exam open. Today nothing is queued (<a class="id ext" href="audit/backend.html#B-37" title="Audit: backend">B-37</a>), so the queue moves without loss.</li>
+<li>Maintenance mode moves to the cache: <code>APP_MAINTENANCE_DRIVER=cache</code> and <code>APP_MAINTENANCE_STORE=redis</code>, both needed, because the store is read only when the driver is <code>cache</code> (<code>config/app.php:122-123</code>); so <code>php artisan down</code> reaches every container and survives a container swap; the file driver (<code>.env.example:12</code>) would not.</li>
+<li><span class="pill p-must">must</span>: No deploy runs while an exam is open; <code>php artisan down</code> (<code>ci.yml:28</code>) takes the exam page away from every student sitting it. A container swap takes seconds, but a student's save in those seconds fails, and a migration may need <code>down</code> for longer. The deploy step asks the owner to confirm no assignment is open; a command that refuses when one is open is recommended once e1 has fixed the assignment states (<a class="id ext" href="TRD.html#R-14" title="TRD: NIC-Quiz technical requirements and roadmap">R-14</a>).</li>
+<li>APP_KEY and <code>SESSION_LIFETIME</code> stay the same across deploys; an exam longer than the session is PRD Q-10.</li>
+</ul>
+<p><strong>Recommended: the deploy, step by step</strong></p>
+<ol>
+<li>CI on every push: build the image, run the tests on SQLite and on a MySQL 8 service (several findings depend on MySQL behaviour, <a class="id ext" href="audit/data.html#D-10" title="Audit: data (tables, models, factories, seeders)">D-10</a>), run <code>composer audit</code> and <code>npm audit --omit=dev</code>, push the image tagged with the commit.</li>
+<li>Deploy, on <code>main</code> only, after the owner approves it (a GitHub environment with a required reviewer): over SSH, pull the tag; take a <code>mysqldump</code> backup and check that it is not empty; run <code>php artisan migrate --force</code> in a one-off container from the new image; then <code>docker compose up -d</code>, which replaces <code>app</code>, <code>worker</code> and <code>scheduler</code>.</li>
+<li>Roll back: start the previous tag with <code>docker compose up -d</code>. An image cannot undo a migration, so migrations stay additive (<a href="ERD.html"><code>ERD.md</code></a> section 4); a broken migration is undone by restoring the backup taken in step 2.</li>
+<li>Cost: medium, as above. The SSH secrets of today stay; the server no longer needs PHP, Composer or Node.</li>
+</ol>
+<p><strong>Recommended: backups</strong></p>
+<ul>
+<li>Daily <code>mysqldump</code> from the <code>mysql</code> container, kept 30 days, written outside the <code>mysql-data</code> volume and copied off the server (where is Q-D3); one more before every <code>migrate</code> (step 2 above). A copy of the server's <code>.env</code> is kept with them.</li>
+<li>A restore test: load a backup into a throwaway MySQL container and run the app's checks against it, before the role migration (ERD section 4, step 4) and then once a term.</li>
+<li>Cost: small: one scheduled command or host timer, disk space, and an hour per restore test.</li>
+</ul>
+<p><strong>Recommended: local and test use</strong></p>
+<ul>
+<li>Development uses the same <code>compose.yaml</code> plus a development file (<code>compose.dev.yaml</code>, started with <code>-f compose.yaml -f compose.dev.yaml</code>) that mounts the source and runs Vite. It is not named <code>compose.override.yaml</code>, which Docker would load on the server too.</li>
+<li><code>laravel/sail</code> (<code>composer.json:26</code>) is not used; the project's own compose file replaces it (<a class="id ext" href="audit/backend.html#B-52" title="Audit: backend">B-52</a>; removing it needs the owner's approval).</li>
+<li>Tests run on real MySQL 8 in CI (step 1). Agents keep in-memory SQLite in their worktrees, as project rules forbid them any real database (<code>CLAUDE.md</code>).</li>
+</ul>
+<p><strong>Recommended later, not now: Octane</strong></p>
+<ul>
+<li>FrankenPHP without Octane starts each request fresh, like PHP-FPM today. Octane keeps the app in memory between requests and is faster, but only safe when no request's data stays behind for the next one.</li>
+<li>Before it is turned on: no static properties or singletons that hold a user, request or per-run data (the grading service keeps state between runs today, <a class="id ext" href="audit/backend.html#B-32" title="Audit: backend">B-32</a>; <a class="id ext" href="TRD.html#R-24" title="TRD: NIC-Quiz technical requirements and roadmap">R-24</a> removes it); no runtime changes to <code>config()</code>; every package used is Octane-safe; the full test suite passes under Octane; and the load test of <a class="id ext" href="TRD.html#R-43" title="TRD: NIC-Quiz technical requirements and roadmap">R-43</a> shows it is needed.</li>
+<li>Cost: none now; the decision is reversible by one setting.</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li><span class="pill p-must">must</span>: Every deploy and every production migration stays an owner approval gate (<code>.agentic/core/workflow.md</code> section 6); agents only prepare the configuration.</li>
+<li><code>.env.example</code> gains every key the app reads, with safe production values and no secret (<a class="id ext" href="audit/backend.html#B-46" title="Audit: backend">B-46</a>, <a class="id ext" href="audit/backend.html#B-48" title="Audit: backend">B-48</a>), including the Redis and maintenance settings above.</li>
+<li>Moving today's database into the <code>mysql</code> container is a one-time dump and restore, done with no exam open, after a tested backup, as an owner approval gate.</li>
+<li>Until o1 ships, a push to <code>main</code> still deploys over SSH with <code>git pull</code> (<code>ci.yml:3-43</code>).</li>
+</ul>
+<p><strong>Open questions</strong> (each with a recommended answer):</p>
+<ul>
+<li><span class="pill p-open">open</span> Q-D1: Which PHP version, and which database engine runs today? The target engine is MySQL in a container (accepted). Recommended answer: PHP 8.4, fixed by the image's FrankenPHP tag, <code>^8.4</code> in <code>composer.json</code>; MySQL 8 (<code>backend.md</code> section 10, <code>data.md</code> Q-1). If today's database is not MySQL 8, the move needs a converted dump.</li>
+<li><span class="pill p-open">open</span> Q-D2: Does anything run on the server today that the move must keep (a queue worker, cron entries, other scripts)? <code>ci.yml:43</code> restarts workers, which suggests one exists. Recommended answer: list them before o1; in the target they are the <code>worker</code> and <code>scheduler</code> containers.</li>
+<li><span class="pill p-open">open</span> Q-D3: Are database backups taken today, has one been restored, and where do the copies go off the server? Recommended answer: as "backups" above; the off-server place is the owner's choice (another server or cloud storage).</li>
+<li><span class="pill p-open">open</span> Q-D4: Which time zone do teachers enter times in? Recommended answer: <code>APP_TIMEZONE=Asia/Jakarta</code>, the same in <code>app</code>, <code>worker</code> and <code>scheduler</code>, tested with a 07:30 WIB exam (<code>backend.md</code> section 7).</li>
+<li><strong>answered</strong> Q-D5: Is Redis planned? Yes (owner, 2026-12-09): cache, sessions and queue run on Redis. <span class="pill p-rec">recommended</span>: client phpredis, <code>predis/predis</code> removed with the owner's approval (above). The README's Redis line (<a class="id ext" href="audit/backend.html#B-55" title="Audit: backend">B-55</a>) becomes true.</li>
+<li><span class="pill p-open">open</span> Q-D6: Should <code>.agentic.json</code> record the deploy target? Recommended answer: yes: "ssh-github-actions" now, so agents know a push to <code>main</code> deploys; "docker-compose" when o1 ships.</li>
+<li><span class="pill p-open">open</span> Q-D7: How large is the server (CPU, memory, disk)? Recommended answer: at least 2 CPUs, 4 GB memory and 40 GB disk for one class at a time (<a class="id ext" href="TRD.html#R-43" title="TRD: NIC-Quiz technical requirements and roadmap">R-43</a>); MySQL takes most of the memory.</li>
+<li><span class="pill p-open">open</span> Q-D8: Does the server host other sites, and does it already run nginx or another proxy? Recommended answer: if yes, keep it in front (above); if no, FrankenPHP takes ports 80 and 443.</li>
+<li><span class="pill p-open">open</span> Q-D9: Which domain name, and who controls its DNS? Recommended answer: the school's subdomain pointed at the server before o1's first deploy, as both HTTPS cases need it.</li>
+<li><span class="pill p-open">open</span> Q-D10: Which image registry? Recommended answer: GitHub Container Registry, private, next to the repo; no new account.</li>
+</ul>
+<p><strong>Answers</strong>: <a class="id ext" href="audit/backend.html#B-37" title="Audit: backend">B-37</a>, <a class="id ext" href="audit/backend.html#B-46" title="Audit: backend">B-46</a>, <a class="id ext" href="audit/backend.html#B-47" title="Audit: backend">B-47</a>, <a class="id ext" href="audit/backend.html#B-48" title="Audit: backend">B-48</a>, <a class="id ext" href="audit/backend.html#B-49" title="Audit: backend">B-49</a>, <a class="id ext" href="audit/backend.html#B-52" title="Audit: backend">B-52</a>, <a class="id ext" href="audit/backend.html#B-55" title="Audit: backend">B-55</a>; <code>data.md</code> Q-1 (production engine).</p>
+<p><strong>Status: partly accepted</strong> (the four <span class="pill p-ok">accepted</span> lines above, owner 2026-12-09); the rest <span class="pill p-open">proposed</span>.</p>
+<hr>
+<h2 id="open-differences-found-while-writing-this"><a class="hl" href="#open-differences-found-while-writing-this" aria-hidden="true">#</a>Open: differences found while writing this</h2>
+<ul>
+<li><span class="pill p-open">open</span>: The audits do not cite <code>ci.yml</code>. <code>backend.md</code> section 4 says the repo has no deploy configuration that would start a queue worker; that stays true, as the workflow only restarts workers (<code>ci.yml:43</code>). <a class="id ext" href="audit/backend.html#B-47" title="Audit: backend">B-47</a> says <code>composer install --no-dev</code> fails at the <code>ide-helper</code> step; today's deploy avoids it with <code>--no-scripts</code> (<code>ci.yml:32</code>), so <a class="id ext" href="audit/backend.html#B-47" title="Audit: backend">B-47</a> is a risk for any other install. Recommended answer: keep both findings; the TRD cites <a class="id" href="#ARD-9">ARD-9</a> for the deploy facts.</li>
+<li><span class="pill p-open">open</span>: <a class="id" href="#ARD-5">ARD-5</a> keeps the grading state in the cache so that <a href="ERD.html"><code>ERD.md</code></a> section 3.3 does not change. If the owner prefers a column, <code>exam_assignments</code> in <a href="ERD.html"><code>ERD.md</code></a> section 3.3 and <code>erd.html</code> gain <code>grading_status</code>. Recommended answer: the cache.</li>
+</ul><p class="meta">Rendered from <code>ARD.md</code>. Edit the markdown, then run md-view again.</p></article></main></div></body></html>

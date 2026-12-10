@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit: data (tables, models, factories, seeders) · NIC-Quiz product documents</title><style>
+:root{--bg:#f5f6f8;--panel:#fff;--text:#1b2230;--muted:#5b6475;--line:#e2e5ea;--soft:#f0f2f5;
+--accent:#2f5bea;--accent-soft:#e8eeff;--ok:#18794e;--ok-bg:#e7f6ee;--warn:#8a5a00;--warn-bg:#fff4d6;
+--bad:#b42318;--bad-bg:#fdecea;--info:#3b4fb8;--info-bg:#eceffd;--mark:#fff3b0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111418;--panel:#191d23;--text:#e5e8ed;
+--muted:#9aa3b2;--line:#2b313a;--soft:#20252d;--accent:#8aa6ff;--accent-soft:#232c45;--ok:#5fd394;--ok-bg:#16301f;
+--warn:#f0c062;--warn-bg:#352a12;--bad:#ff8a80;--bad-bg:#3a1a18;--info:#a9b6ff;--info-bg:#232a48;--mark:#4a4214}}
+:root[data-theme=dark]{--bg:#111418;--panel:#191d23;--text:#e5e8ed;--muted:#9aa3b2;--line:#2b313a;--soft:#20252d;
+--accent:#8aa6ff;--accent-soft:#232c45;--ok:#5fd394;--ok-bg:#16301f;--warn:#f0c062;--warn-bg:#352a12;--bad:#ff8a80;
+--bad-bg:#3a1a18;--info:#a9b6ff;--info-bg:#232a48;--mark:#4a4214}
+*{box-sizing:border-box}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:20px 16px;font-size:14px}
+aside .brand{font-weight:700;font-size:15px;margin:0 0 14px}
+aside h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+aside a{display:block;color:var(--text);text-decoration:none;padding:4px 8px;border-radius:6px;line-height:1.35}
+aside a:hover{background:var(--soft)}aside a.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
+aside .toc a{color:var(--muted);font-size:13px}aside .toc a.l3{padding-left:20px}
+main{padding:32px 40px 80px;min-width:0}
+article{max-width:860px;margin:0 auto;overflow-wrap:break-word}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:22px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:30px 0 8px}h4{font-size:16px;margin:22px 0 6px}
+h2 .hl,h3 .hl,h4 .hl{float:left;margin-left:-22px;width:22px;color:var(--muted);text-decoration:none;opacity:0}
+h2:hover .hl,h3:hover .hl,h4:hover .hl{opacity:1}
+.meta{color:var(--muted);font-size:14px;margin:0 0 24px}
+p{margin:10px 0}a{color:var(--accent)}
+ul,ol{padding-left:24px;margin:8px 0}li{margin:5px 0}li>ul,li>ol{margin:4px 0}
+li.finding{list-style:none;margin:14px 0 14px -24px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px}
+li.finding:has(.s-crit){border-left-color:var(--bad)}li.finding:has(.s-major){border-left-color:var(--warn)}
+li.finding:has(.s-minor){border-left-color:var(--muted)}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto}pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:6px 16px;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:80vh}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th{position:sticky;top:0;z-index:1;background:var(--soft);text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;letter-spacing:.02em;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}tbody tr:hover td{background:var(--soft)}
+td.long{min-width:280px}td.rid{white-space:nowrap;font-weight:600}
+tr:target td,li:target,h2:target,h3:target{background:var(--mark)!important}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 8px;border-radius:99px;vertical-align:1px}
+.p-today{background:var(--info-bg);color:var(--info)}.p-must{background:var(--bad-bg);color:var(--bad)}
+.p-rec{background:var(--ok-bg);color:var(--ok)}.p-open{background:var(--warn-bg);color:var(--warn)}.p-ok{background:var(--ok-bg);color:var(--ok)}
+.sev{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;padding:0 7px;border-radius:4px;vertical-align:1px}
+.s-crit{background:var(--bad);color:#fff}.s-major{background:var(--warn-bg);color:var(--warn)}.s-minor{background:var(--soft);color:var(--muted)}
+.state{font-weight:600;font-size:13px}.c-ok .state{color:var(--ok)}.c-warn .state{color:var(--warn)}.c-bad .state{color:var(--bad)}
+a.id{text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:1px dotted currentColor}
+a.id.ext{color:var(--info)}
+.top{display:none}
+.theme{float:right;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+@media (max-width:900px){.layout{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+aside .toc,aside .toc-h{display:none}main{padding:20px 16px 60px}h2 .hl,h3 .hl,h4 .hl{display:none}
+li.finding{margin-left:-24px}}
+@media print{aside{display:none}.layout{display:block}.tw{max-height:none;overflow:visible}}
+</style><script>(function(){var k='mdview-theme',r=document.documentElement;try{var t=localStorage.getItem(k);if(t)r.dataset.theme=t}catch(e){}
+document.addEventListener('click',function(e){if(!e.target.classList.contains('theme'))return;var d=matchMedia('(prefers-color-scheme: dark)').matches;
+var cur=r.dataset.theme||(d?'dark':'light'),nx=cur==='dark'?'light':'dark';r.dataset.theme=nx;try{localStorage.setItem(k,nx)}catch(e){}})})();</script></head>
+<body><div class="layout"><aside><button class="theme" type="button">theme</button><p class="brand">NIC-Quiz product documents</p>
+<h4>Documents</h4><nav><a href="../index.html">NIC-Quiz product documents</a><a href="../PRD.html">PRD: NIC-Quiz</a><a href="auth.html">Audit: authentication and authorization</a><a href="data.html" class="cur">Audit: data (tables, models, factories, seeders)</a><a href="backend.html">Audit: backend</a><a href="frontend.html">Audit: frontend</a><a href="../ERD.html">ERD: NIC-Quiz data model</a><a href="../ARD.html">ARD: NIC-Quiz architecture decisions</a><a href="../TRD.html">TRD: NIC-Quiz technical requirements and roadmap</a><a href="../../erd.html">erd.html</a></nav><h4 class="toc-h">On this page</h4><nav class="toc"><a class="l2" href="#how-to-read-this">How to read this</a><a class="l2" href="#summary">Summary</a><a class="l2" href="#tables-as-the-migrations-leave-them">Tables as the migrations leave them</a><a class="l3" href="#framework-tables">Framework tables</a><a class="l3" href="#application-tables">Application tables</a><a class="l2" href="#model-relations-and-whether-the-schema-supports-them">Model relations and whether the schema supports them</a><a class="l2" href="#findings">Findings</a><a class="l3" href="#D-01">D-01 Hard deletes cascade into graded results critical</a><a class="l3" href="#D-02">D-02 nis and nip are not unique and not indexed critical</a><a class="l3" href="#D-03">D-03 New students get a random NIS and e-mail from 1000 values major</a><a class="l3" href="#D-04">D-04 ProductionSeeder and ClassroomSeeder cannot insert a classroom major</a><a class="l3" href="#D-05">D-05 Eight model relations point at nothing major</a><a class="l3" href="#D-06">D-06 Mass-assignment lists disagree with the columns major</a><a class="l3" href="#D-07">D-07 One user can have several role rows major</a><a class="l3" href="#D-08">D-08 Duplicated columns: name, e-mail, personal data major</a><a class="l3" href="#D-09">D-09 Missing unique rules beyond nis and nip major</a><a class="l3" href="#D-10">D-10 Missing indexes minor</a><a class="l3" href="#D-11">D-11 No academic year: class membership has no history major</a><a class="l3" href="#D-12">D-12 Embeddings are not stored; the storage that exists is unused major</a><a class="l3" href="#D-13">D-13 The schedules table was dropped and recreated major</a><a class="l3" href="#D-14">D-14 Model code that reads the logged-in user major</a><a class="l3" href="#D-15">D-15 Migration hygiene minor</a><a class="l3" href="#D-16">D-16 Factories and seeders are out of step with the schema minor</a><a class="l2" href="#open-questions-for-the-owner">Open questions for the owner</a></nav></aside>
+<main><article><h1 id="audit-data-tables-models-factories-seeders">Audit: data (tables, models, factories, seeders)</h1>
+<p>Part B of T024. What the database looks like today, how the models describe it, and what is wrong with it. Evidence comes from reading <code>database/migrations</code>, <code>app/Models</code>, <code>database/factories</code>, <code>database/seeders</code> and the code that writes to these tables. No database was queried, no migration was run.</p>
+<h2 id="how-to-read-this"><a class="hl" href="#how-to-read-this" aria-hidden="true">#</a>How to read this</h2>
+<ul>
+<li>Every finding has an id (<code>D-01</code>, ...), a severity and one or more <code>file:line</code> citations.</li>
+<li>Severity: <strong>critical</strong> = security or data loss, <strong>major</strong> = wrong or fragile behaviour, <strong>minor</strong> = cleanliness.</li>
+<li>Each statement is marked <span class="pill p-today">today</span> (what the code does, cited), <span class="pill p-must">must</span> (a requirement), <span class="pill p-rec">recommended</span> (with reason and cost) or <span class="pill p-open">open</span> (a question for the owner, with a recommended answer).</li>
+<li>Terms used below:<ul>
+<li><em>Primary key (PK)</em>: the column that identifies a row, here always <code>id</code>.</li>
+<li><em>Foreign key (FK)</em>: a column that points at a row in another table, with a rule the database enforces. <em>Cascade on delete</em> means deleting the parent row also deletes the child rows. <em>Null on delete</em> means the child keeps living and its pointer becomes empty.</li>
+<li><em>Index</em>: a lookup structure that makes searching a column fast. A <em>unique index</em> also forbids two rows with the same value.</li>
+<li><em>Soft delete</em>: a row is marked deleted (a <code>deleted_at</code> time) instead of being removed, so it can be restored.</li>
+<li><em>Embedding</em>: a list of numbers (a vector) that the OpenAI API returns for a text; two texts with similar meaning get similar vectors. Essay scoring compares these vectors.</li>
+<li><em>Relation</em>: a method on a model (<code>belongsTo</code>, <code>hasMany</code>, ...) that tells Laravel which column links two tables.</li>
+</ul></li>
+</ul>
+<h2 id="summary"><a class="hl" href="#summary" aria-hidden="true">#</a>Summary</h2>
+<ul>
+<li><span class="pill p-today">today</span>: 24 tables: 8 framework tables (users, sessions, cache, queue) and 16 application tables. No table has soft deletes (search for <code>softDeletes</code> in <code>database/migrations</code> and <code>SoftDeletes</code> in <code>app</code> finds nothing).</li>
+<li><span class="pill p-today">today</span>: Hard deletes of a classroom, teacher, exam or student cascade through the FKs down to answers and grades. Graded exam results can disappear with one click (<a class="id" href="#D-01">D-01</a>).</li>
+<li><span class="pill p-today">today</span>: The login identifiers <code>students.nis</code> and <code>teachers.nip</code> have no unique index and no index at all, and new students get a random NIS out of 1000 values (<a class="id" href="#D-02">D-02</a>, <a class="id" href="#D-03">D-03</a>).</li>
+<li><span class="pill p-today">today</span>: Eight model relations point at columns or tables that do not exist (<a class="id" href="#D-05">D-05</a>).</li>
+<li><span class="pill p-today">today</span>: Embeddings are not stored. The <code>embeddings</code> table and <code>questions.ref_answer_embed</code> column exist but no code writes or reads them; every grading run calls OpenAI again (<a class="id" href="#D-12">D-12</a>).</li>
+<li><span class="pill p-today">today</span>: <code>name</code> lives on <code>users</code> and again on <code>students</code>, <code>teachers</code> and <code>admins</code>; the e-mail of students and teachers is generated and carries no meaning (<a class="id" href="#D-08">D-08</a>).</li>
+</ul>
+<h2 id="tables-as-the-migrations-leave-them"><a class="hl" href="#tables-as-the-migrations-leave-them" aria-hidden="true">#</a>Tables as the migrations leave them</h2>
+<p>All migrations applied in file order. FK columns made with <code>foreignIdFor(...)-&gt;constrained()</code> get an FK constraint; Laravel adds no separate index for them. MySQL (InnoDB) creates an index for every FK by itself; SQLite does not. The default connection in config is <code>sqlite</code> (<code>config/database.php:19</code>); which engine production uses is an open question (<a class="id" href="#Q-1">Q-1</a>).</p>
+<h3 id="framework-tables"><a class="hl" href="#framework-tables" aria-hidden="true">#</a>Framework tables</h3>
+<div class="tw"><table><thead><tr><th>Table</th><th>Columns</th><th>Keys and indexes</th><th>Source</th></tr></thead><tbody><tr><td><code>users</code></td><td>id, name, email, email_verified_at null, password, remember_token, timestamps</td><td>PK id; unique email</td><td><code>database/migrations/0001_01_01_000000_create_users_table.php:14-21</code></td></tr><tr><td><code>password_reset_tokens</code></td><td>email, token, created_at null</td><td>PK email</td><td><code>0001_01_01_000000_create_users_table.php:24-27</code></td></tr><tr><td><code>sessions</code></td><td>id (string), user_id null, ip_address(45) null, user_agent null, payload, last_activity</td><td>PK id; index user_id; index last_activity; <strong>no FK</strong> on user_id (Laravel default)</td><td><code>0001_01_01_000000_create_users_table.php:30-36</code></td></tr><tr><td><code>cache</code>, <code>cache_locks</code></td><td>key, value / owner, expiration</td><td>PK key</td><td><code>0001_01_01_000001_create_cache_table.php:14-23</code></td></tr><tr><td><code>jobs</code></td><td>id, queue, payload, attempts, reserved_at null, available_at, created_at</td><td>PK id; index queue</td><td><code>0001_01_01_000002_create_jobs_table.php:14-21</code></td></tr><tr><td><code>job_batches</code></td><td class="long">id (string), name, counters, failed_job_ids, options, cancelled_at, created_at, finished_at</td><td>PK id</td><td><code>0001_01_01_000002_create_jobs_table.php:24-34</code></td></tr><tr><td><code>failed_jobs</code></td><td>id, uuid, connection, queue, payload, exception, failed_at</td><td>PK id; unique uuid</td><td><code>0001_01_01_000002_create_jobs_table.php:37-44</code></td></tr></tbody></table></div>
+<h3 id="application-tables"><a class="hl" href="#application-tables" aria-hidden="true">#</a>Application tables</h3>
+<p>Migration file names are shortened to their timestamp prefix; all live in <code>database/migrations/</code>.</p>
+<p>**<code>classrooms</code>**</p>
+<ul>
+<li>Columns: id, <code>homeroom_teacher_id</code> null, <code>grade</code> enum('7','8','9') not null, <code>name</code>, <code>capacity</code> unsigned tinyint not null, timestamps.</li>
+<li>Keys: PK id; unique <code>name</code>; FK <code>homeroom_teacher_id</code> -&gt; <code>teachers.id</code> null on delete.</li>
+<li>Source: <code>2025_07_10_062920...:14-19</code>, <code>2026_01_30_042307...:14-17</code>, <code>2026_06_05_014923...:16</code>.</li>
+</ul>
+<p>**<code>students</code>**</p>
+<ul>
+<li>Columns: id, <code>user_id</code>, <code>classroom_id</code> null, <code>name</code>, <code>nis</code> string, <code>gender</code> enum('Laki-Laki','Perempuan'), <code>born_date</code> date, <code>address</code> string(255), timestamps.</li>
+<li>Keys: PK id; FK <code>user_id</code> -&gt; users cascade; FK <code>classroom_id</code> -&gt; classrooms null on delete. **No unique and no index on <code>nis</code>; no unique on <code>user_id</code>.**</li>
+<li>Source: <code>2025_07_10_062921_create_students_table.php:18-29</code>.</li>
+</ul>
+<p>**<code>teachers</code>**</p>
+<ul>
+<li>Columns: id, <code>user_id</code>, <code>name</code>, <code>nip</code> string, <code>gender</code> enum, <code>born_date</code>, <code>address</code>, timestamps.</li>
+<li>Keys: PK id; FK <code>user_id</code> -&gt; users cascade. **No unique and no index on <code>nip</code>; no unique on <code>user_id</code>.**</li>
+<li>Source: <code>2025_07_10_062928_create_teachers_table.php:16-26</code>.</li>
+</ul>
+<p>**<code>admins</code>**</p>
+<ul>
+<li>Columns: id, <code>user_id</code>, <code>name</code>, <code>gender</code> enum, <code>born_date</code>, <code>address</code>, timestamps.</li>
+<li>Keys: PK id; FK <code>user_id</code> -&gt; users cascade. No unique on <code>user_id</code>.</li>
+<li>Source: <code>2025_07_10_062947_create_admins_table.php:16-26</code>.</li>
+</ul>
+<p>**<code>courses</code>**</p>
+<ul>
+<li>Columns: id, <code>name</code>, <code>code</code> string(10) null, timestamps.</li>
+<li>Keys: PK id. No unique on <code>name</code> or <code>code</code>.</li>
+<li>Source: <code>2025_07_10_063017...:16-20</code>, <code>2026_05_21_235334...:15</code>.</li>
+</ul>
+<p>**<code>teachings</code>** (a teacher teaches a course to a classroom)</p>
+<ul>
+<li>Columns: id, <code>course_id</code>, <code>teacher_id</code>, <code>classroom_id</code>, timestamps.</li>
+<li>Keys: PK id; FK all three -&gt; parent, cascade on delete. No unique on the triple.</li>
+<li>Source: <code>2025_07_10_063225_create_teachings_table.php:18-24</code>.</li>
+</ul>
+<p>**<code>exams</code>**</p>
+<ul>
+<li>Columns: id, <code>teacher_id</code>, <code>course_id</code>, <code>title</code> null, timestamps.</li>
+<li>Keys: PK id; FK <code>teacher_id</code> cascade; FK <code>course_id</code> cascade.</li>
+<li>Source: <code>2025_07_10_063226_create_exams_table.php:18-26</code>.</li>
+</ul>
+<p>**<code>questions</code>**</p>
+<ul>
+<li>Columns: id, <code>exam_id</code>, <code>teacher_id</code>, <code>question</code> text null, <code>question_delta</code> json null, <code>type</code> enum('multiple_choice','essay') null, <code>weight</code> unsigned int default 1, <code>ref_answer</code> text null, <code>ref_answer_embed</code> json null, timestamps, <code>is_rich_text</code> boolean null default false (added last, so it sits after <code>updated_at</code>).</li>
+<li>Keys: PK id; FK <code>exam_id</code> cascade; FK <code>teacher_id</code> cascade.</li>
+<li>Source: <code>2025_07_10_063244...:18-29</code>, <code>2026_03_27_134016...:15</code>, <code>2026_03_28_001839...:16</code>.</li>
+</ul>
+<p>**<code>options</code>** (choices of a multiple-choice question)</p>
+<ul>
+<li>Columns: id, <code>question_id</code>, <code>label</code> tinyint null, <code>option</code> string null, timestamps.</li>
+<li>Keys: PK id; FK <code>question_id</code> cascade. No unique on (<code>question_id</code>, <code>label</code>).</li>
+<li>Source: <code>2025_07_30_014159_create_options_table.php:16-22</code>.</li>
+</ul>
+<p>**<code>exam_assignments</code>** (an exam given to one teaching, i.e. one class, in a time window)</p>
+<ul>
+<li>Columns: id, <code>exam_id</code>, <code>teaching_id</code>, <code>start_at</code> null, <code>end_at</code> null, <code>duration</code> unsigned int null (minutes), <code>status</code> enum('finished','on_hold','not_started','ongoing'), <code>published</code> boolean default false, timestamps.</li>
+<li>Keys: PK id; FK <code>exam_id</code> cascade; FK <code>teaching_id</code> cascade. No unique on (<code>exam_id</code>, <code>teaching_id</code>), no index on <code>status</code>.</li>
+<li>Source: <code>2025_08_16_042852_create_exam_assignments_table.php:18-29</code>; the enum values come from <code>app/Models/ExamAssignment.php:13</code>.</li>
+</ul>
+<p>**<code>exam_takers</code>** (one student's attempt at one assignment)</p>
+<ul>
+<li>Columns: id, <code>exam_assignment_id</code>, <code>student_id</code>, <code>start_at</code> not null, <code>finished_at</code> null, <code>duration_used</code> null, <code>status</code> enum('ongoing','on_hold','finished','expired'), <code>last_active_at</code> null, <code>ip_address</code> null, timestamps.</li>
+<li>Keys: PK id; FK both cascade; unique (<code>exam_assignment_id</code>, <code>student_id</code>).</li>
+<li>Source: <code>2025_08_16_042853_create_exam_takers_table.php:18-32</code>.</li>
+</ul>
+<p>**<code>answers</code>**</p>
+<ul>
+<li>Columns: id, <code>exam_taker_id</code>, <code>question_id</code>, <code>answer</code> text null, <code>score</code> float null, <code>marked</code> boolean null, timestamps.</li>
+<li>Keys: PK id; FK both cascade; unique (<code>exam_taker_id</code>, <code>question_id</code>).</li>
+<li>Source: <code>2025_08_16_042854_create_answers_table.php:18-29</code>.</li>
+</ul>
+<p>**<code>embeddings</code>**</p>
+<ul>
+<li>Columns: id, <code>answer_id</code>, <code>answer_embedding</code> json null, <code>similarity_score</code> float null, timestamps.</li>
+<li>Keys: PK id; FK <code>answer_id</code> cascade. No unique on <code>answer_id</code> although the model says one per answer (<code>app/Models/Answer.php:23-25</code>).</li>
+<li>Source: <code>2025_08_16_042855_create_embeddings_table.php:16-23</code>.</li>
+</ul>
+<p>**<code>grades</code>** (the total score of one attempt)</p>
+<ul>
+<li>Columns: id, <code>exam_taker_id</code>, <code>exam_score</code> float not null, <code>feedback</code> string(255) null, timestamps.</li>
+<li>Keys: PK id; FK <code>exam_taker_id</code> cascade; unique <code>exam_taker_id</code>.</li>
+<li>Source: <code>2025_08_16_042856...:18-26</code>, <code>2025_10_16_025411...:15</code>.</li>
+</ul>
+<p>**<code>periods</code>** (time slots of the school week)</p>
+<ul>
+<li>Columns: id, <code>day</code> enum('Senin'..'Sabtu'), <code>start_at</code> time, <code>duration</code> unsigned int, <code>type</code> string default 'lecture', <code>code</code> string null, timestamps.</li>
+<li>Keys: PK id. No unique on (<code>day</code>, <code>start_at</code>).</li>
+<li>Source: <code>2026_06_14_120000_create_periods_table.php:14-22</code>.</li>
+</ul>
+<p>**<code>schedules</code>** (a teaching placed in a period; final version)</p>
+<ul>
+<li>Columns: id, <code>teaching_id</code>, <code>period_id</code>, timestamps.</li>
+<li>Keys: PK id; FK both cascade; unique (<code>teaching_id</code>, <code>period_id</code>).</li>
+<li>Source: <code>2026_06_14_120423_drop_and_recreate_scedules_table.php:15-23</code>. The first version (<code>2026_06_05_015028_create_schedules_table.php:15-24</code>, with <code>day</code>, <code>start_at</code>, <code>duration</code>, <code>code</code> and a nullable <code>teaching_id</code>) is dropped by it.</li>
+</ul>
+<h2 id="model-relations-and-whether-the-schema-supports-them"><a class="hl" href="#model-relations-and-whether-the-schema-supports-them" aria-hidden="true">#</a>Model relations and whether the schema supports them</h2>
+<p>"Works" means the column or table the relation needs exists. "Broken" means it does not; calling the relation returns nothing or raises an SQL error.</p>
+<div class="tw"><table><thead><tr><th>Model:line</th><th>Relation</th><th>Needs</th><th>Status</th></tr></thead><tbody><tr><td><code>User.php:21-34</code></td><td>student / admin / teacher hasOne</td><td><code>user_id</code> on role table</td><td>works; nothing stops two rows per user (<a class="id" href="#D-07">D-07</a>)</td></tr><tr><td><code>Student.php:22-30</code></td><td>user, classroom belongsTo</td><td><code>user_id</code>, <code>classroom_id</code></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Student.php:32-35</code></td><td>grades hasMany Grade</td><td><code>grades.student_id</code></td><td><strong>broken</strong>, column absent; no caller found</td></tr><tr><td><code>Student.php:37-40</code></td><td>answers hasMany Answer</td><td><code>answers.student_id</code></td><td><strong>broken</strong>, column absent</td></tr><tr><td><code>Student.php:42-45</code></td><td>examAssignments belongsToMany via <code>exam_takers</code></td><td>pivot columns</td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Teacher.php:16-34</code></td><td>teachings, courses (via teachings), user, questions</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Teacher.php:36-39</code></td><td>homeroomClass hasOne Classroom</td><td><code>classrooms.teacher_id</code></td><td><strong>broken</strong>, column is <code>homeroom_teacher_id</code>; no caller found</td></tr><tr><td><code>Admin.php:15-17</code></td><td>user belongsTo</td><td><code>user_id</code></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Classroom.php:21-24</code></td><td>students hasMany</td><td><code>students.classroom_id</code></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Classroom.php:26-29</code></td><td>teaching belongsTo Teaching</td><td><code>classrooms.teaching_id</code></td><td><strong>broken</strong>, column absent; should be hasMany teachings</td></tr><tr><td><code>Classroom.php:31-33</code></td><td>homeroomTeacher belongsTo Teacher</td><td><code>classrooms.homeroom_teacher_id</code> (key guessed from the method name)</td><td>works; used at <code>app/Livewire/Student/Classroom/Index.php:40</code></td></tr><tr><td><code>Course.php:21-27</code></td><td>exams, teachings hasMany</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Course.php:29-31</code></td><td>classrooms belongsToMany via <code>course_classrooms</code></td><td>table <code>course_classrooms</code></td><td><strong>broken</strong>, table absent; no caller found</td></tr><tr><td><code>Course.php:32-34</code></td><td>teachers belongsToMany via <code>teachings</code></td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Teaching.php:15-37</code></td><td>classroom, teacher, course, examAssignments, exams, schedules</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Exam.php:18-26, 34-47</code></td><td>questions, teacher, course, examAssignments, teachings</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Exam.php:29-32</code></td><td>students belongsToMany via <code>examtakers</code></td><td>table <code>examtakers</code> with <code>exam_id</code></td><td><strong>broken</strong>, table is <code>exam_takers</code> and has no <code>exam_id</code></td></tr><tr><td><code>ExamAssignment.php:20-39</code></td><td>exam, teaching, examTakers, students</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>ExamAssignment.php:43-48</code></td><td>examTakerForStudent hasOne</td><td></td><td>works, but reads <code>auth()</code> inside a relation (<a class="id" href="#D-14">D-14</a>)</td></tr><tr><td><code>ExamTaker.php:19-22</code></td><td>exam belongsTo Exam</td><td><code>exam_takers.exam_id</code></td><td><strong>broken</strong>, column absent</td></tr><tr><td><code>ExamTaker.php:24-40</code></td><td>student, examAssignment, answers, grade</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Answer.php:19-21</code></td><td>student belongsTo</td><td><code>answers.student_id</code></td><td><strong>broken</strong>, column absent</td></tr><tr><td><code>Answer.php:23-33</code></td><td>embedding hasOne, question, examTaker</td><td></td><td>works (embedding unused, <a class="id" href="#D-12">D-12</a>)</td></tr><tr><td><code>Question.php:23-36</code></td><td>exam, options, answers</td><td></td><td>works; no <code>teacher()</code> although <code>teacher_id</code> exists</td></tr><tr><td><code>Option.php:14-16</code></td><td>question</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Grade.php:15-17</code></td><td>examTaker</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Embedding.php:9-11</code></td><td>answer</td><td></td><td class="c-ok"><span class="state">works</span></td></tr><tr><td><code>Schedule.php:11-13</code></td><td>teaching</td><td></td><td>works; no <code>period()</code> relation</td></tr><tr><td><code>Period.php:7-10</code></td><td>(none)</td><td></td><td>empty model, no <code>schedules()</code></td></tr></tbody></table></div>
+<h2 id="findings"><a class="hl" href="#findings" aria-hidden="true">#</a>Findings</h2>
+<h3 id="D-01"><a class="hl" href="#D-01" aria-hidden="true">#</a>D-01 Hard deletes cascade into graded results <span class="sev s-crit">critical</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: No table has soft deletes (no <code>softDeletes</code> in any migration, no <code>SoftDeletes</code> trait in <code>app/Models</code>).</li>
+<li><span class="pill p-today">today</span>: The FK chain cascades all the way down: classroom -&gt; teachings (<code>2025_07_10_063225_create_teachings_table.php:22</code>) -&gt; exam_assignments (<code>2025_08_16_042852_create_exam_assignments_table.php:21</code>) -&gt; exam_takers (<code>2025_08_16_042853_create_exam_takers_table.php:20</code>) -&gt; answers (<code>2025_08_16_042854_create_answers_table.php:20</code>) and grades (<code>2025_08_16_042856_create_grades_table.php:20</code>). Teacher -&gt; exams and questions (<code>2025_07_10_063226_create_exams_table.php:20</code>, <code>2025_07_10_063244_create_questions_table.php:21</code>). User -&gt; student (<code>2025_07_10_062921_create_students_table.php:20</code>) -&gt; exam_takers (<code>2025_08_16_042853_create_exam_takers_table.php:21</code>).</li>
+<li><span class="pill p-today">today</span>: The app deletes these rows for real: <code>app/Services/Classroom/ClassroomActionService.php:62</code> (classroom), <code>app/Livewire/Admin/Teacher/DeleteTeacher.php:20</code> (teacher's user, which cascades to the teacher, their exams, questions and every student answer to those questions), <code>app/Livewire/Admin/Student/IndexStudent.php:120</code> (student), <code>app/Http/Controllers/ExamController.php:122</code> and <code>app/Livewire/Exam/EditExam.php:53</code> (exam), <code>app/Livewire/DataTable.php:30</code> (assignment), <code>app/Livewire/Question/AddQuestion.php:179</code> and <code>app/Http/Controllers/teacher/exam/QuestionEditorController.php:114</code> (question, takes its answers with it, so existing grades no longer add up).</li>
+<li><span class="pill p-must">must</span>: Deleting a classroom, teacher, student, exam or question never removes graded results.</li>
+<li><span class="pill p-rec">recommended</span>: Soft deletes on <code>users</code>, <code>students</code>, <code>teachers</code>, <code>classrooms</code>, <code>courses</code>, <code>exams</code>, <code>questions</code>, <code>exam_assignments</code>; change FKs below <code>exam_takers</code> to <code>restrictOnDelete</code> so the database refuses a delete that would take results with it. Cost: one migration per table plus checking every query that should hide deleted rows (Eloquent does that by itself; the raw SQL in <code>app/Services/**</code> does not).</li>
+</ul>
+<h3 id="D-02"><a class="hl" href="#D-02" aria-hidden="true">#</a>D-02 <code>nis</code> and <code>nip</code> are not unique and not indexed <span class="sev s-crit">critical</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>students.nis</code> is a plain string (<code>2025_07_10_062921_create_students_table.php:24</code>) and <code>teachers.nip</code> too (<code>2025_07_10_062928_create_teachers_table.php:21</code>). No unique, no index.</li>
+<li><span class="pill p-today">today</span>: Login looks up a user by these columns (<code>app/Http/Controllers/AuthController.php:41-42</code>) and takes the first match. Two students with the same NIS, or a NIS equal to a NIP, means one person can sign in as the other if they share a password (every new account gets <code>password</code>, <code>app/Livewire/Admin/Student/AddStudent.php:87</code>, <code>app/Livewire/Admin/Teacher/AddTeacher.php:40</code>).</li>
+<li><span class="pill p-today">today</span>: The NIP has a form-level unique rule (<code>app/Livewire/Admin/Teacher/AddTeacher.php:23</code>, <code>app/Livewire/Admin/Teacher/EditTeacher.php:36</code>); the NIS has none.</li>
+<li><span class="pill p-today">today</span>: Without an index, each login reads the whole <code>students</code> and <code>teachers</code> table.</li>
+<li><span class="pill p-must">must</span>: One login identifier maps to exactly one user.</li>
+<li><span class="pill p-rec">recommended</span>: Unique index on <code>students.nis</code> and <code>teachers.nip</code> (or on one identifier column on <code>users</code>, see the ERD); a <code>unique:students,nis</code> rule in the student form. Cost: small, but existing duplicates must be found and fixed before the index can be added.</li>
+</ul>
+<h3 id="D-03"><a class="hl" href="#D-03" aria-hidden="true">#</a>D-03 New students get a random NIS and e-mail from 1000 values <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>$rand = fake()-&gt;numberBetween(1, 1000)</code> (<code>app/Livewire/Admin/Student/AddStudent.php:78</code>) builds both the e-mail <code>student{$rand}@nic.com</code> (line 86) and the NIS <code>202600{$rand}</code> (line 99). The admin cannot type the real NIS.</li>
+<li><span class="pill p-today">today</span>: <code>users.email</code> is unique (<code>0001_01_01_000000_create_users_table.php:17</code>), so once about 40 students exist a clash becomes likely and the insert fails with a database error; the NIS itself can repeat silently (<a class="id" href="#D-02">D-02</a>). <code>fake()</code> is a test-data helper (Faker), not meant for production.</li>
+<li><span class="pill p-rec">recommended</span>: The admin enters the real NIS; validate it as unique; derive nothing from a random number. Cost: form field, rule, and a fix for already created students.</li>
+</ul>
+<h3 id="D-04"><a class="hl" href="#D-04" aria-hidden="true">#</a>D-04 <code>ProductionSeeder</code> and <code>ClassroomSeeder</code> cannot insert a classroom <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>classrooms.grade</code> and <code>classrooms.capacity</code> are NOT NULL with no default (<code>2026_01_30_042307_add_level_and_capacity_to_classrooms_table.php:14-15</code>).</li>
+<li><span class="pill p-today">today</span>: <code>database/seeders/ProductionSeeder.php:57-60</code> creates a classroom with <code>name</code> and <code>capacity</code> only; <code>database/seeders/ClassroomSeeder.php:21-22</code> passes <code>name</code> only and <code>database/factories/ClassroomFactory.php:19-20</code> returns an empty array. With <code>strict =&gt; true</code> (<code>config/database.php:58</code>) MySQL rejects these inserts.</li>
+<li><span class="pill p-rec">recommended</span>: Give <code>ClassroomFactory</code> real defaults and pass <code>grade</code> in both seeders. Cost: small.</li>
+</ul>
+<h3 id="D-05"><a class="hl" href="#D-05" aria-hidden="true">#</a>D-05 Eight model relations point at nothing <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: See the table above: <code>Student.php:32-35</code>, <code>Student.php:37-40</code>, <code>Teacher.php:36-39</code>, <code>Classroom.php:26-29</code>, <code>Course.php:29-31</code>, <code>Exam.php:29-32</code>, <code>ExamTaker.php:19-22</code>, <code>Answer.php:19-21</code>.</li>
+<li><span class="pill p-today">today</span>: <code>Teacher::homeroomClass</code> (<code>app/Models/Teacher.php:36-39</code>) is <code>hasOne(Classroom::class)</code> without a key, so it looks for <code>classrooms.teacher_id</code>; the column is <code>homeroom_teacher_id</code>. Its counterpart <code>Classroom::homeroomTeacher</code> (<code>app/Models/Classroom.php:31-33</code>) works: a <code>belongsTo</code> without a key takes the key from the method name, <code>homeroom_teacher_id</code> (<code>vendor/laravel/framework/src/Illuminate/Database/Eloquent/Concerns/HasRelationships.php:376</code>), so the eager load at <code>app/Livewire/Student/Classroom/Index.php:40</code> is fine.</li>
+<li><span class="pill p-today">today</span>: <code>app/Services/Student/StudentQueryService.php:27</code> queries <code>students.homeroom_teacher_id</code>, a column that does not exist; calling it raises an SQL error.</li>
+<li><span class="pill p-rec">recommended</span>: Give <code>Teacher::homeroomClass</code> the explicit key (<code>hasOne(Classroom::class, &#x27;homeroom_teacher_id&#x27;)</code>), turn <code>Classroom::teaching</code> into <code>hasMany(Teaching::class)</code>, and delete the others or rebuild them as <code>hasManyThrough</code>. Cost: small; a model test per relation catches it next time.</li>
+</ul>
+<h3 id="D-06"><a class="hl" href="#D-06" aria-hidden="true">#</a>D-06 Mass-assignment lists disagree with the columns <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>Teaching::$fillable = [&#x27;day&#x27;, &#x27;clock&#x27;]</code> (<code>app/Models/Teaching.php:13</code>); neither column exists, and <code>course_id</code>, <code>teacher_id</code>, <code>classroom_id</code> are not fillable. So <code>Teaching::create([...])</code> in <code>database/seeders/TeacherTestDataSeeder.php:82-86</code> drops all three keys and the insert fails. <code>TeachingSeeder</code> works only because it uses <code>Teaching::insert</code>, which skips the list (<code>database/seeders/TeachingSeeder.php:41</code>).</li>
+<li><span class="pill p-today">today</span>: <code>Grade::$fillable = [&#x27;score&#x27;, &#x27;feedback&#x27;]</code> (<code>app/Models/Grade.php:13</code>); the column is <code>exam_score</code> and <code>exam_taker_id</code> is missing. Grading works only because it uses <code>Grade::upsert</code> (<code>app/Services/Grade/CorrectionService.php:198-202</code>), which skips the list.</li>
+<li><span class="pill p-today">today</span>: <code>Embedding</code> has no <code>$fillable</code> or <code>$guarded</code> (<code>app/Models/Embedding.php:7-12</code>); <code>Schedule</code> has <code>$guarded = []</code>, everything fillable (<code>app/Models/Schedule.php:9</code>).</li>
+<li><span class="pill p-today">today</span>: <code>Question::$fillable</code> leaves out <code>ref_answer_embed</code> (<code>app/Models/Question.php:16</code>) while <code>database/factories/QuestionFactory.php:28</code> sets it.</li>
+<li><span class="pill p-rec">recommended</span>: Align each list with the columns, and turn on <code>Model::preventSilentlyDiscardingAttributes()</code> outside production so such drift fails loudly (no <code>shouldBeStrict</code> or similar call exists in <code>app/</code>). Cost: small.</li>
+</ul>
+<h3 id="D-07"><a class="hl" href="#D-07" aria-hidden="true">#</a>D-07 One user can have several role rows <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>user_id</code> on <code>students</code>, <code>teachers</code> and <code>admins</code> has no unique index (<code>2025_07_10_062921...:20</code>, <code>2025_07_10_062928...:18</code>, <code>2025_07_10_062947...:18</code>).</li>
+<li><span class="pill p-today">today</span>: The role is decided by which row exists first: student, then teacher, then admin (<code>app/Services/User/EntityResolver.php:17</code>), and the result is cached for 8 hours (<code>app/Services/User/EntityResolver.php:16</code>). A user with a student and a teacher row is treated as a student.</li>
+<li><span class="pill p-today">today</span>: <code>AddTeacher</code> uses <code>User::updateOrCreate</code> on the e-mail derived from the NIP (<code>app/Livewire/Admin/Teacher/AddTeacher.php:36-37</code>), so it can attach a new teacher row to an existing user.</li>
+<li><span class="pill p-rec">recommended</span>: Unique <code>user_id</code> on each role table now; the target model in the ERD keeps one <code>role</code> column on <code>users</code>. Cost: small migration once duplicates are checked.</li>
+</ul>
+<h3 id="D-08"><a class="hl" href="#D-08" aria-hidden="true">#</a>D-08 Duplicated columns: name, e-mail, personal data <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>name</code> is on <code>users</code> (<code>0001_01_01_000000_create_users_table.php:16</code>) and again on <code>students</code> (<code>2025_07_10_062921...:23</code>), <code>teachers</code> (<code>2025_07_10_062928...:20</code>) and <code>admins</code> (<code>2025_07_10_062947...:20</code>). Writers copy it by hand (<code>app/Livewire/Admin/Student/AddStudent.php:85,91</code>, <code>app/Livewire/Admin/Teacher/AddTeacher.php:39,46</code>); the app shows the role-table copy (<code>app/Models/User.php:58</code>).</li>
+<li><span class="pill p-today">today</span>: <code>gender</code>, <code>born_date</code>, <code>address</code> are repeated on all three role tables.</li>
+<li><span class="pill p-today">today</span>: The e-mail of students and teachers is generated (<code>app/Livewire/Admin/Student/AddStudent.php:86</code>; <code>nip@mtsnic.com</code> at <code>app/Livewire/Admin/Teacher/AddTeacher.php:37</code>), so it is a second copy of the identifier, not a way to reach the person. Password reset by e-mail (<code>password_reset_tokens</code>) cannot work for them.</li>
+<li><span class="pill p-today">today</span>: <code>questions.teacher_id</code> (<code>2025_07_10_063244_create_questions_table.php:21</code>) repeats <code>exams.teacher_id</code> (<code>2025_07_10_063226_create_exams_table.php:20</code>).</li>
+<li><span class="pill p-today">today</span>: <code>exam_assignments.status</code> (<code>2025_08_16_042852...:26</code>) is stored next to <code>start_at</code>/<code>end_at</code> that already define it; <code>exam_takers.duration_used</code> repeats <code>finished_at - start_at</code>.</li>
+<li><span class="pill p-rec">recommended</span>: Keep <code>name</code> and personal fields in one place (ERD decides where), drop <code>questions.teacher_id</code>, derive assignment status from the times or document who updates it. Cost: part of the role and schema milestone.</li>
+</ul>
+<h3 id="D-09"><a class="hl" href="#D-09" aria-hidden="true">#</a>D-09 Missing unique rules beyond nis and nip <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: No unique on <code>teachings(teacher_id, course_id, classroom_id)</code> (<code>2025_07_10_063225_create_teachings_table.php:20-22</code>); the seeder can create duplicates because it picks random classrooms per course (<code>database/seeders/TeachingSeeder.php:28</code>).</li>
+<li><span class="pill p-today">today</span>: No unique on <code>exam_assignments(exam_id, teaching_id)</code> (<code>2025_08_16_042852...:20-21</code>); the same exam can be assigned twice to one class.</li>
+<li><span class="pill p-today">today</span>: No unique on <code>options(question_id, label)</code> (<code>2025_07_30_014159...:17-19</code>); the correct answer is stored as a label in <code>questions.ref_answer</code> (<code>database/seeders/QuestionSeeder.php:41</code>), so two options with one label make grading ambiguous.</li>
+<li><span class="pill p-today">today</span>: No unique on <code>embeddings.answer_id</code> (<code>2025_08_16_042855...:18</code>) though <code>Answer::embedding</code> is <code>hasOne</code> (<code>app/Models/Answer.php:24</code>).</li>
+<li><span class="pill p-today">today</span>: No unique on <code>periods(day, start_at)</code> (<code>2026_06_14_120000...:16-17</code>) or on <code>courses.name</code> / <code>courses.code</code> (<code>2025_07_10_063017...:18</code>, <code>2026_05_21_235334...:15</code>).</li>
+<li><span class="pill p-rec">recommended</span>: Add these unique indexes after a duplicate check. Cost: small each.</li>
+</ul>
+<h3 id="D-10"><a class="hl" href="#D-10" aria-hidden="true">#</a>D-10 Missing indexes <span class="sev s-minor">minor</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: Columns filtered on with no index: <code>students.nis</code>, <code>teachers.nip</code> (<a class="id" href="#D-02">D-02</a>), <code>exam_assignments.status</code> and <code>exam_takers.status</code> (enums, <code>2025_08_16_042852...:26</code>, <code>2025_08_16_042853...:26</code>), <code>exam_assignments.start_at</code>/<code>end_at</code>.</li>
+<li><span class="pill p-today">today</span>: FK columns have no explicit index. On MySQL the engine adds one per FK; on SQLite (the configured default, <code>config/database.php:19</code>) they have none.</li>
+<li><span class="pill p-today">today</span>: <code>sessions.user_id</code> has an index but no FK (<code>0001_01_01_000000...:32</code>); that is the Laravel default.</li>
+<li><span class="pill p-rec">recommended</span>: Index <code>exam_assignments(teaching_id, status)</code> and <code>exam_takers(student_id, status)</code> once the backend audit confirms the hot queries. Cost: small.</li>
+</ul>
+<h3 id="D-11"><a class="hl" href="#D-11" aria-hidden="true">#</a>D-11 No academic year: class membership has no history <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: A student has one <code>classroom_id</code> (<code>2025_07_10_062921...:21</code>); a classroom is just a unique name (<code>2026_01_30_042307...:17</code>) with a grade. There is no school year or semester table. Moving a student to grade 8 overwrites grade 7 membership.</li>
+<li><span class="pill p-today">today</span>: Exam results stay attached through <code>exam_takers.student_id</code>, but the class a result belonged to is only reachable through the current <code>teachings</code> row, which a deleted or reused classroom changes (<a class="id" href="#D-01">D-01</a>).</li>
+<li><span class="pill p-open">open</span>: <a class="id" href="#Q-2">Q-2</a>.</li>
+</ul>
+<h3 id="D-12"><a class="hl" href="#D-12" aria-hidden="true">#</a>D-12 Embeddings are not stored; the storage that exists is unused <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: Two places were made for vectors, both JSON: <code>questions.ref_answer_embed</code> (<code>2025_07_10_063244_create_questions_table.php:27</code>) for the teacher's reference answer, and <code>embeddings.answer_embedding</code> plus <code>similarity_score</code> (<code>2025_08_16_042855_create_embeddings_table.php:20-21</code>) for each student answer.</li>
+<li><span class="pill p-today">today</span>: No code in <code>app/</code> reads or writes <code>ref_answer_embed</code>, <code>answer_embedding</code>, <code>similarity_score</code> or the <code>Embedding</code> model (search of <code>app/</code>, <code>resources/views</code>, <code>routes</code>). Only test data touches them: <code>database/factories/QuestionFactory.php:28</code>, <code>database/seeders/ExamTest001Seeder.php:97</code>.</li>
+<li><span class="pill p-today">today</span>: Grading sends the reference answer and every essay answer of a question to OpenAI on each run (<code>app/Services/Grade/CorrectionService.php:226-237</code>), keeps the vectors in memory, and writes only the final <code>answers.score</code> and <code>grades.exam_score</code> (<code>app/Services/Grade/CorrectionService.php:189-202</code>). A re-grade pays for the same vectors again, and the similarity that produced a score is not kept, so a score cannot be explained later.</li>
+<li><span class="pill p-today">today</span>: <code>answers.score</code> and <code>grades.exam_score</code> are <code>float</code> (<code>2025_08_16_042854...:24</code>, <code>2025_08_16_042856...:22</code>); the code rounds to 2 decimals (<code>app/Services/Grade/CorrectionService.php:113</code>).</li>
+<li><span class="pill p-rec">recommended</span>: Store the reference vector when the reference answer is saved (with the model name), and the answer vector plus similarity per answer in <code>embeddings</code> with a unique <code>answer_id</code>. JSON is fine at school scale (a class of 32 times a few essays); a vector database is not needed. Use <code>decimal(5,2)</code> for scores. Cost: one migration, a write in the scoring service, invalidation when the answer text changes. The decision belongs in ARD "Embedding storage".</li>
+</ul>
+<h3 id="D-13"><a class="hl" href="#D-13" aria-hidden="true">#</a>D-13 The <code>schedules</code> table was dropped and recreated <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>2026_06_14_120423_drop_and_recreate_scedules_table.php:15</code> drops <code>schedules</code> and recreates it with a different shape (lines 17-23); its <code>down()</code> only drops the new table (line 32), so a rollback does not bring the old one back.</li>
+<li><span class="pill p-today">today</span>: Any rows in the first <code>schedules</code> table were lost on the database where this ran.</li>
+<li><span class="pill p-today">today</span>: No seeder or factory fills <code>periods</code>; <code>ScheduleService</code> reads <code>Period::all()</code> (<code>app/Services/Schedule/ScheduleService.php:15</code>). How production got its periods is not in the repo.</li>
+<li><span class="pill p-open">open</span>: <a class="id" href="#Q-3">Q-3</a>.</li>
+</ul>
+<h3 id="D-14"><a class="hl" href="#D-14" aria-hidden="true">#</a>D-14 Model code that reads the logged-in user <span class="sev s-major">major</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>HasEntity::entity()</code> resolves <code>auth()-&gt;user()</code>, not <code>$this</code> (<code>app/Traits/Models/HasEntity.php:17</code>). So <code>$anyUser-&gt;isTeacher()</code> (<code>app/Models/User.php:43-46</code>) answers for whoever is logged in, not for <code>$anyUser</code>.</li>
+<li><span class="pill p-today">today</span>: <code>ExamAssignment::examTakerForStudent()</code> defaults to <code>auth()-&gt;user()-&gt;student</code> inside a relation (<code>app/Models/ExamAssignment.php:45</code>); it breaks in a queue job or console command where nobody is logged in.</li>
+<li><span class="pill p-today">today</span>: The whole role model is cached for 8 hours (<code>app/Services/User/EntityResolver.php:16</code>); <code>Student</code> clears a different cache key on save (<code>app/Models/Student.php:51-59</code>), so a student moved to another class keeps the old <code>classroom_id</code> in that cached copy until it expires or is cleared elsewhere.</li>
+<li><span class="pill p-rec">recommended</span>: Resolve from <code>$this</code>; pass the student id explicitly; cache ids, not models. Cost: small, but touches login and dashboards.</li>
+</ul>
+<h3 id="D-15"><a class="hl" href="#D-15" aria-hidden="true">#</a>D-15 Migration hygiene <span class="sev s-minor">minor</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: <code>2026_01_30_042307_add_level_and_capacity_to_classrooms_table.php:28</code> drops <code>level</code> in <code>down()</code>, but <code>up()</code> added <code>grade</code> (line 14); rollback fails.</li>
+<li><span class="pill p-today">today</span>: Enum values are read from model code at migration time (<code>2025_07_10_063244_create_questions_table.php:24</code> uses <code>Question::$type</code>, <code>2025_08_16_042852_create_exam_assignments_table.php:26</code> uses <code>ExamAssignment::$status</code>). Changing the model array later changes what a fresh database gets without a migration.</li>
+<li><span class="pill p-today">today</span>: <code>exam_assignments.status</code> and <code>exam_takers.status</code> use different value sets (<code>app/Models/ExamAssignment.php:13</code> vs <code>2025_08_16_042853...:26</code>).</li>
+<li><span class="pill p-today">today</span>: <code>classrooms.grade</code> is an enum of '7','8','9' (<code>2026_01_30_042307...:14</code>); the form only checks <code>required|string</code> (<code>app/Livewire/Admin/Classroom/AddClassroom.php:29</code>), so a wrong value reaches the database and fails there.</li>
+<li><span class="pill p-today">today</span>: Typos in file names: <code>scedules</code>, <code>colum</code>.</li>
+<li><span class="pill p-today">today</span>: <code>grades.feedback</code> is <code>string</code> (255 characters) (<code>2025_08_16_042856...:24</code>), short for written feedback.</li>
+</ul>
+<h3 id="D-16"><a class="hl" href="#D-16" aria-hidden="true">#</a>D-16 Factories and seeders are out of step with the schema <span class="sev s-minor">minor</span></h3>
+<ul>
+<li><span class="pill p-today">today</span>: Empty factory definitions: <code>ClassroomFactory.php:19-20</code>, and likewise <code>CourseFactory</code>, <code>TeachingFactory</code>, <code>GradeFactory</code> (each <code>definition()</code> at line 17 returns no required column). <code>StudentFactory.php:20-22</code> and <code>TeacherFactory.php:21-24</code> omit <code>user_id</code>, <code>name</code> and (student) <code>gender</code>, all NOT NULL.</li>
+<li><span class="pill p-today">today</span>: <code>ExamTakerFactory</code> exists but <code>ExamTaker</code> has no <code>HasFactory</code> trait (<code>app/Models/ExamTaker.php:9-11</code>), so <code>ExamTaker::factory()</code> does not exist.</li>
+<li><span class="pill p-today">today</span>: <code>StudentFactory.php:20</code> draws <code>nis</code> from a range without <code>unique()</code>.</li>
+<li><span class="pill p-today">today</span>: <code>database/seeders/ExamTest001Seeder.php:45</code> writes status <code>&#x27;finished   &#x27;</code> (with spaces), not an enum value.</li>
+<li><span class="pill p-today">today</span>: <code>ProductionSeeder</code> reads passwords with <code>env()</code> (<code>database/seeders/ProductionSeeder.php:27,44,66</code>); if config is cached and these values come only from the <code>.env</code> file (not from the real process environment), <code>env()</code> returns null and the account gets the hash of an empty string.</li>
+<li><span class="pill p-today">today</span>: <code>Classroom::scopemaleStudents</code> / <code>scopefemaleStudents</code> (<code>app/Models/Classroom.php:36-44</code>) are named as query scopes but count a loaded collection; called as scopes they return an integer instead of a query.</li>
+<li><span class="pill p-rec">recommended</span>: Complete the factories before the schema refactor, because tests for the refactor will depend on them. Cost: small.</li>
+</ul>
+<h2 id="open-questions-for-the-owner"><a class="hl" href="#open-questions-for-the-owner" aria-hidden="true">#</a>Open questions for the owner</h2>
+<ul>
+<li id="Q-1" class="finding"><strong><a class="id" href="#Q-1">Q-1</a> open</strong>: Which database engine runs in production (MySQL, MariaDB, SQLite)? It decides whether FK columns are indexed today (<a class="id" href="#D-10">D-10</a>). Recommended answer: MySQL 8; state it in the deployment docs.</li>
+<li id="Q-2" class="finding"><strong><a class="id" href="#Q-2">Q-2</a> open</strong>: Must results and class membership be kept per school year (grade 7, then 8, then 9)? Recommended answer: yes; add an academic year table and a student-in-class table per year in the schema milestone, because report cards need the class of that year.</li>
+<li id="Q-3" class="finding"><strong><a class="id" href="#Q-3">Q-3</a> open</strong>: Did the production database have rows in the old <code>schedules</code> table before <code>2026_06_14_120423</code> ran, and how are <code>periods</code> filled there? Recommended answer: check the production backup once; add a seeder for the school's period grid so new installs match.</li>
+<li id="Q-4" class="finding"><strong><a class="id" href="#Q-4">Q-4</a> open</strong>: May one class have two teachers for the same course (team teaching)? Recommended answer: no; add the unique on <code>teachings</code> (<a class="id" href="#D-09">D-09</a>).</li>
+</ul><p class="meta">Rendered from <code>audit/data.md</code>. Edit the markdown, then run md-view again.</p></article></main></div></body></html>
