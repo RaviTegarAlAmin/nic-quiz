@@ -4,37 +4,6 @@
             "mcp__laravel-boost__database-query",
             "mcp__laravel-boost__database-schema",
             "mcp__laravel-boost__tinker"
-        ],
-        "additionalDirectories": [
-            "/home/reidgear/projects/.worktrees/nic-quiz"
         ]
-    },
-    "hooks": {
-        "SessionStart": [
-            {
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "\"$CLAUDE_PROJECT_DIR\"/.agentic/scripts/session-start.sh"
-                    }
-                ]
-            }
-        ],
-        "PreToolUse": [
-            {
-                "matcher": "Bash|Read|Write|Edit|NotebookEdit",
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "\"$CLAUDE_PROJECT_DIR\"/.agentic/scripts/gate.py"
-                    }
-                ]
-            }
-        ]
-    },
-    "attribution": {
-        "commit": "",
-        "pr": ""
-    },
-    "includeCoAuthoredBy": false
+    }
 }
